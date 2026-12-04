@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Growa | Mazatlán trip planner</title><style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:#18201e;font:16px/1.5 "DM Sans",Arial,sans-serif}header,main{max-width:1440px;margin:auto;padding:20px clamp(20px,5vw,80px)}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{border-bottom:1px solid #e9eae6}.brand{font-size:33px;color:#244b42;letter-spacing:-2px}.brand:before{content:"G";display:inline-grid;place-items:center;color:#fff;background:#244b42;width:38px;height:38px;margin-right:9px;border-radius:13px;font-size:22px;vertical-align:4px}nav a{color:#244b42;text-decoration:none;font-weight:650}nav a:last-child{border:1px solid #cad3ce;padding:8px 17px;border-radius:24px}.hero{padding:32px 0 25px;border-bottom:1px solid #e9eae6}.hero small,article small{font-size:12px;color:#244b42;font-weight:700}.hero small:before{content:"";display:inline-block;background:#f36c51;width:8px;height:8px;border-radius:50%;margin-right:8px}h1,h2,h3{line-height:1.12;margin:0}h1{font-size:clamp(38px,5vw,70px);letter-spacing:-.065em;margin:10px 0}h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.045em}h3{font-size:20px;letter-spacing:-.035em;margin:5px 0}.hero p,article p{color:#53615a;margin:6px 0}main>p{color:#58635d;font-size:13px;margin:14px 0 30px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:20px 0 48px}article img{width:100%;aspect-ratio:1.66;object-fit:cover;border-radius:18px;background:#eef2ef}article div{padding:9px 1px}article button{margin-top:10px}button,input,select{font:inherit}button,select,input{border:1px solid #cad3ce;border-radius:22px;padding:9px 16px;background:white;color:#244b42}button{cursor:pointer;font-size:14px;font-weight:700}button:hover,button[aria-pressed=true],#print{background:#244b42;color:white}.row label,.plan label{font-size:14px;font-weight:600}.plan{border-top:3px solid #f36c51;padding:26px 0}.plan label{display:inline-grid;gap:5px;margin:16px 16px 0 0}li{margin:6px 0}:focus-visible{outline:3px solid #bc4d33;outline-offset:3px}@media(max-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.grid{grid-template-columns:1fr}header,nav{gap:10px}nav{font-size:13px}header,main{padding:16px}.hero{padding-top:16px}}@media print{header,.hero,main>p,#care,#stays,button{display:none}}
-</style><header><b class="brand">growa.</b><nav aria-label="Main navigation"><a href="#care">Specialists</a><a href="#stays">Stays</a><a href="#trip">My trip ↗</a></nav></header><main><section class="hero"><small>Mazatlán · Mexico</small><h1>Plan your visit to Mazatlán</h1><p>Explore specialists, compare places to stay and build a personal itinerary for your visit.</p></section><p><small>Planning demo · Illustrative providers and rates. Selections are saved on this device.</small></p><section id="care"><div class="row"><h2>Find a specialist</h2><label>Specialty <select id="filter"><option>All specialties</option><option>Dental care</option><option>Eye care</option><option>Orthopedics</option></select></label></div><div class="grid" id="providers"></div></section><section id="stays"><h2>Compare your stay</h2><div class="grid" id="hotels"></div></section><section class="plan" id="trip"><h2>My trip itinerary</h2><label>Arrival date<input id="arrival" type="date"></label><label>Nights<select id="nights"></select></label><ul id="summary" aria-live="polite"></ul><button id="print">Print or save PDF</button></section></main><script>
+</style><header><b class="brand">growa.</b><nav aria-label="Main navigation"><a href="#care">Specialists</a><a href="#stays">Stays</a><a href="#trip">My trip ↗</a></nav></header><main><section class="hero"><small>Mazatlán · Mexico</small><h1>Plan your visit to Mazatlán</h1><p>Explore specialists, compare places to stay and build a personal itinerary for your visit.</p></section><p><small>Planning demo · Illustrative providers and rates. Selections are saved on this device.</small></p><section id="care"><div class="row"><h2>Find a specialist</h2><label>Specialty <select id="filter"><option>All specialties</option><option>Dental care</option><option>Eye care</option><option>Orthopedics</option></select></label></div><div class="grid" id="providers"></div></section><section id="stays"><h2>Compare your stay</h2><div class="grid" id="hotels"></div></section><section class="plan" id="trip"><h2>My trip itinerary</h2><label>Arrival date<input id="arrival" type="date"></label><label>Nights<select id="nights"></select></label><label>Lodging budget (USD)<input id="budget" type="number" min="0" max="1000000" step="1" value="500" required></label><button id="compare">Compare trip costs</button><div id="costs" aria-live="polite"></div><ul id="summary" aria-live="polite"></ul><div id="checklist"><h3>Before you travel</h3></div><button id="calendar">Add trip to calendar</button> <button id="print">Print or save PDF</button></section></main><script>
 const specialists=[
 ['Marina Dental Studio','Dental care','Explore a dental consultation near the marina.','photo-1629909613654-28e377c37b09'],
 ['Pacific Eye Center','Eye care','Plan an eye consultation in the Golden Zone.','photo-1579684385127-1ef15d508118'],
@@ -17,7 +17,72 @@ for(let i=1;i<=30;i++)nights.add(new Option(i,i));
 nights.value=Number(trip.nights)>=1&&Number(trip.nights)<=30?trip.nights:1;arrival.value=trip.arrival||'';
 function renderCards(items,container,key){const root=byId(container);root.replaceChildren();for(const [name,type,details,photo] of items){if(key==='specialist'&&byId('filter').value!=='All specialties'&&type!==byId('filter').value)continue;
 const card=document.createElement('article');card.innerHTML='<img alt="" loading="lazy" src="https://images.unsplash.com/'+photo+'?w=640&q=80"><div><small></small><h3></h3><p></p><button></button></div>';card.querySelector('small').textContent=key==='stay'?'US$'+type+' / night':type;card.querySelector('h3').textContent=name;card.querySelector('p').textContent=details;const button=card.querySelector('button'),selected=trip[key]===name;button.textContent=selected?'Remove from trip':'Add to trip';button.setAttribute('aria-pressed',selected);button.onclick=()=>{trip[key]=selected?'':name;save();render();[...root.querySelectorAll('h3')].find(h=>h.textContent===name)?.parentElement.querySelector('button').focus()};root.append(card)}}
-function render(){renderCards(specialists,'providers','specialist');renderCards(stays,'hotels','stay');const hotel=stays.find(s=>s[0]===trip.stay);const lines=[trip.specialist||'Choose a specialist',hotel?hotel[0]+' · '+nights.value+' night(s) · US$'+hotel[1]*Number(nights.value)+' estimated lodging':'Choose a stay',arrival.value?'Arrival · '+arrival.value:'Set your arrival date'];byId('summary').replaceChildren(...lines.map(line=>{const li=document.createElement('li');li.textContent=line;return li}))}
+function render(){byId("costs").replaceChildren();renderCards(specialists,'providers','specialist');renderCards(stays,'hotels','stay');const hotel=stays.find(s=>s[0]===trip.stay);const lines=[trip.specialist||'Choose a specialist',hotel?hotel[0]+' · '+nights.value+' night(s) · US$'+hotel[1]*Number(nights.value)+' estimated lodging':'Choose a stay',arrival.value?'Arrival · '+arrival.value:'Set your arrival date'];byId('summary').replaceChildren(...lines.map(line=>{const li=document.createElement('li');li.textContent=line;return li}))}
 function save(){trip.arrival=arrival.value;trip.nights=nights.value;try{localStorage.setItem('growa-trip-en',JSON.stringify(trip))}catch{}}
 for(const control of [arrival,nights])control.onchange=()=>{save();render()};byId('filter').onchange=render;byId('print').onclick=()=>window.print();render();
+
+const budget = byId('budget');
+budget.value = trip.budget ?? 500;
+budget.oninput = () => {
+  trip.budget = budget.value;
+  byId('costs').replaceChildren();
+  save();
+};
+byId('compare').onclick = async () => {
+  if (!budget.reportValidity()) return;
+  const amount = Number(budget.value);
+  const duration = Number(nights.value);
+  const results = byId('costs');
+  let options;
+  if (location.protocol === 'file:') {
+    options = stays.map(([name, rate]) => ({name, total: rate * duration, balance: amount - rate * duration})).sort((a,b) => a.total-b.total);
+  } else {
+    results.textContent = 'Comparing stays…';
+    try {
+      const response = await fetch('/api/trip-planner/stays?' + new URLSearchParams({budget:amount,nights:duration}));
+      if (!response.ok) throw Error();
+      options = (await response.json()).options;
+    } catch {
+      results.textContent = 'Comparison unavailable. Try again.';
+      return;
+    }
+  }
+  if (Number(budget.value) !== amount || Number(nights.value) !== duration) return;
+  results.replaceChildren();
+  for (const option of options) {
+    const row = document.createElement('p');
+    row.textContent = option.name + ' · USD ' + option.total + ' · USD ' + Math.abs(option.balance) + (option.balance < 0 ? ' over budget ' : ' left ');
+    const choose = document.createElement('button');
+    choose.textContent = 'Select stay';
+    choose.onclick = () => {trip.stay = option.name; save(); render();};
+    row.append(choose);
+    results.append(row);
+  }
+};
+const tasks = ['Confirm appointment with specialist','Confirm lodging with host','Arrange airport transfer'];
+for (const task of tasks) {
+  const label = document.createElement('label');
+  label.style.display = 'flex';
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = Boolean(trip.tasks?.[task]);
+  checkbox.onchange = () => {
+    trip.tasks = {...trip.tasks,[task]:checkbox.checked};
+    save();
+  };
+  label.append(checkbox,task);
+  byId('checklist').append(label);
+}
+byId('calendar').onclick = () => {
+  if (!arrival.value) {arrival.focus();arrival.setCustomValidity('Choose your arrival date first.');arrival.reportValidity();arrival.setCustomValidity('');return;}
+  const start = new Date(arrival.value + 'T00:00:00Z');
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + Number(nights.value));
+  const day = date => date.toISOString().slice(0,10).replaceAll('-','');
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Growa//Travel planner//EN','BEGIN:VEVENT','UID:growa-'+day(start)+'@trip-planner.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day(start),'DTEND;VALUE=DATE:'+day(end),'SUMMARY:Mazatlan travel itinerary','STATUS:TENTATIVE','END:VEVENT','END:VCALENDAR'];
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar'}));
+  const link = document.createElement('a');link.href=url;link.download='growa-trip.ics';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 </script></html>

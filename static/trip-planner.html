@@ -1,88 +1,53 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Growa | Mazatlán trip planner</title><style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:#18201e;font:16px/1.5 "DM Sans",Arial,sans-serif}header,main{max-width:1440px;margin:auto;padding:20px clamp(20px,5vw,80px)}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{border-bottom:1px solid #e9eae6}.brand{font-size:33px;color:#244b42;letter-spacing:-2px}.brand:before{content:"G";display:inline-grid;place-items:center;color:#fff;background:#244b42;width:38px;height:38px;margin-right:9px;border-radius:13px;font-size:22px;vertical-align:4px}nav a{color:#244b42;text-decoration:none;font-weight:650}nav a:last-child{border:1px solid #cad3ce;padding:8px 17px;border-radius:24px}.hero{padding:32px 0 25px;border-bottom:1px solid #e9eae6}.hero small,article small{font-size:12px;color:#244b42;font-weight:700}.hero small:before{content:"";display:inline-block;background:#f36c51;width:8px;height:8px;border-radius:50%;margin-right:8px}h1,h2,h3{line-height:1.12;margin:0}h1{font-size:clamp(38px,5vw,70px);letter-spacing:-.065em;margin:10px 0}h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.045em}h3{font-size:20px;letter-spacing:-.035em;margin:5px 0}.hero p,article p{color:#53615a;margin:6px 0}main>p{color:#58635d;font-size:13px;margin:14px 0 30px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:20px 0 48px}article img{width:100%;aspect-ratio:1.66;object-fit:cover;border-radius:18px;background:#eef2ef}article div{padding:9px 1px}article button{margin-top:10px}button,input,select{font:inherit}button,select,input{border:1px solid #cad3ce;border-radius:22px;padding:9px 16px;background:white;color:#244b42}button{cursor:pointer;font-size:14px;font-weight:700}button:hover,button[aria-pressed=true],#print{background:#244b42;color:white}.row label,.plan label{font-size:14px;font-weight:600}.plan{border-top:3px solid #f36c51;padding:26px 0}.plan label{display:inline-grid;gap:5px;margin:16px 16px 0 0}li{margin:6px 0}:focus-visible{outline:3px solid #bc4d33;outline-offset:3px}@media(max-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.grid{grid-template-columns:1fr}header,nav{gap:10px}nav{font-size:13px}header,main{padding:16px}.hero{padding-top:16px}}@media print{header,.hero,main>p,#care,#stays,button{display:none}}
-</style><header><b class="brand">growa.</b><nav aria-label="Main navigation"><a href="#care">Specialists</a><a href="#stays">Stays</a><a href="#trip">My trip ↗</a></nav></header><main><section class="hero"><small>Mazatlán · Mexico</small><h1>Plan your visit to Mazatlán</h1><p>Explore specialists, compare places to stay and build a personal itinerary for your visit.</p></section><p><small>Planning demo · Illustrative providers and rates. Selections are saved on this device.</small></p><section id="care"><div class="row"><h2>Find a specialist</h2><label>Specialty <select id="filter"><option>All specialties</option><option>Dental care</option><option>Eye care</option><option>Orthopedics</option></select></label></div><div class="grid" id="providers"></div></section><section id="stays"><h2>Compare your stay</h2><div class="grid" id="hotels"></div></section><section class="plan" id="trip"><h2>My trip itinerary</h2><label>Arrival date<input id="arrival" type="date"></label><label>Nights<select id="nights"></select></label><label>Lodging budget (USD)<input id="budget" type="number" min="0" max="1000000" step="1" value="500" required></label><button id="compare">Compare trip costs</button><div id="costs" aria-live="polite"></div><ul id="summary" aria-live="polite"></ul><div id="checklist"><h3>Before you travel</h3></div><button id="calendar">Add trip to calendar</button> <button id="print">Print or save PDF</button></section></main><script>
-const specialists=[
-['Marina Dental Studio','Dental care','Explore a dental consultation near the marina.','photo-1629909613654-28e377c37b09'],
-['Pacific Eye Center','Eye care','Plan an eye consultation in the Golden Zone.','photo-1579684385127-1ef15d508118'],
-['Centro Mobility Clinic','Orthopedics','Plan an orthopedic consultation near Centro.','photo-1519494026892-80bbd2d6fd0d']];
-const stays=[
-['Marina Suites',95,'Kitchenette · Elevator · Marina district','photo-1611892440504-42a792e24d32'],
-['Centro Courtyard',70,'Ground-floor rooms · Historic center','photo-1566073771259-6a8506099945'],
-['Pacific Terrace',125,'Step-free entrance · Oceanfront','photo-1571896349842-33c89424de2d']];
-
-const byId=id=>document.getElementById(id);let trip={};
-try{trip=JSON.parse(localStorage.getItem('growa-trip-en'))||{}}catch{}
-const nights=byId('nights'),arrival=byId('arrival');
-for(let i=1;i<=30;i++)nights.add(new Option(i,i));
-nights.value=Number(trip.nights)>=1&&Number(trip.nights)<=30?trip.nights:1;arrival.value=trip.arrival||'';
-function renderCards(items,container,key){const root=byId(container);root.replaceChildren();for(const [name,type,details,photo] of items){if(key==='specialist'&&byId('filter').value!=='All specialties'&&type!==byId('filter').value)continue;
-const card=document.createElement('article');card.innerHTML='<img alt="" loading="lazy" src="https://images.unsplash.com/'+photo+'?w=640&q=80"><div><small></small><h3></h3><p></p><button></button></div>';card.querySelector('small').textContent=key==='stay'?'US$'+type+' / night':type;card.querySelector('h3').textContent=name;card.querySelector('p').textContent=details;const button=card.querySelector('button'),selected=trip[key]===name;button.textContent=selected?'Remove from trip':'Add to trip';button.setAttribute('aria-pressed',selected);button.onclick=()=>{trip[key]=selected?'':name;save();render();[...root.querySelectorAll('h3')].find(h=>h.textContent===name)?.parentElement.querySelector('button').focus()};root.append(card)}}
-function render(){byId("costs").replaceChildren();renderCards(specialists,'providers','specialist');renderCards(stays,'hotels','stay');const hotel=stays.find(s=>s[0]===trip.stay);const lines=[trip.specialist||'Choose a specialist',hotel?hotel[0]+' · '+nights.value+' night(s) · US$'+hotel[1]*Number(nights.value)+' estimated lodging':'Choose a stay',arrival.value?'Arrival · '+arrival.value:'Set your arrival date'];byId('summary').replaceChildren(...lines.map(line=>{const li=document.createElement('li');li.textContent=line;return li}))}
-function save(){trip.arrival=arrival.value;trip.nights=nights.value;try{localStorage.setItem('growa-trip-en',JSON.stringify(trip))}catch{}}
-for(const control of [arrival,nights])control.onchange=()=>{save();render()};byId('filter').onchange=render;byId('print').onclick=()=>window.print();render();
-
-const budget = byId('budget');
-budget.value = trip.budget ?? 500;
-budget.oninput = () => {
-  trip.budget = budget.value;
-  byId('costs').replaceChildren();
-  save();
-};
-byId('compare').onclick = async () => {
-  if (!budget.reportValidity()) return;
-  const amount = Number(budget.value);
-  const duration = Number(nights.value);
-  const results = byId('costs');
-  let options;
-  if (location.protocol === 'file:') {
-    options = stays.map(([name, rate]) => ({name, total: rate * duration, balance: amount - rate * duration})).sort((a,b) => a.total-b.total);
-  } else {
-    results.textContent = 'Comparing stays…';
-    try {
-      const response = await fetch('/api/trip-planner/stays?' + new URLSearchParams({budget:amount,nights:duration}));
-      if (!response.ok) throw Error();
-      options = (await response.json()).options;
-    } catch {
-      results.textContent = 'Comparison unavailable. Try again.';
-      return;
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Growa Hospitality · Travel workspace</title><style>
+*{box-sizing:border-box}body{margin:0;color:#172e29;background:#fff;font:15px/1.5 "Segoe UI",Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1520px;margin:auto;padding:0 clamp(18px,4vw,64px)}header{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce3de}.brand{font-size:33px;font-weight:750;letter-spacing:-2.7px}.brand i{color:#f36c51}header small,.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}.layout{display:grid;grid-template-columns:175px minmax(0,1fr);gap:36px}nav{padding:35px 15px 0 0;border-right:1px solid #e1e6e2;min-height:84vh}nav button{display:block;width:100%;text-align:left;border:0;background:white;color:#425750;padding:12px;border-radius:8px;margin:4px 0;font-weight:600}nav button.active{background:#eaf2ec;color:#194b40;box-shadow:inset 3px 0 #244b42}main{padding:32px 0 55px;min-width:0}.hero{position:relative;isolation:isolate;overflow:hidden;background:#214b43;border-radius:18px;color:white;padding:32px;min-height:195px}.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#173e37 10%,#173e37bb 52%,transparent),url("https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1400&q=85") center 60%/cover}.hero h1{font:normal clamp(40px,5vw,72px)/1 Georgia;margin:12px 0}.hero p{margin:0}.sub{color:#607069}.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.bar{margin:26px 0 15px}h2,h3,p{margin:0}h2{font-size:27px;letter-spacing:-1px}h3{font-size:19px;letter-spacing:-.5px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:16px}.box,article{border:1px solid #dbe3dd;border-radius:14px;padding:18px;background:white}.box p,article p{margin:7px 0}.metric{font-size:28px;font-weight:650;letter-spacing:-1px}.action,.secondary{border-radius:8px;padding:9px 14px;background:#244b42;color:white;border:1px solid #244b42;font-weight:600}.secondary{background:white;color:#244b42;border-color:#c8d5cd}button:hover{filter:brightness(.94)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f36c51;outline-offset:2px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin:15px 0}label{display:grid;gap:5px;font-size:13px;font-weight:650}input,select{padding:10px;border:1px solid #b9c9c0;border-radius:7px;background:white;color:inherit;min-width:0;width:100%}.photo{width:100%;height:150px;object-fit:cover;border-radius:9px;background:#edf2ed;margin-bottom:10px}.line{padding:13px 0;border-bottom:1px solid #e3e8e4}.note{color:#86412f;background:#fff3ed;border-left:3px solid #f36c51;padding:12px;margin:15px 0}.pill{display:inline-block;background:#edf4ee;padding:3px 9px;border-radius:14px;font-size:12px;color:#244b42}.footer{border-top:1px solid #ddd;padding:14px 0;color:#68766e;font-size:12px}.split{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.empty{padding:12px 0;color:#607069}dialog{max-width:min(580px,94vw);border:1px solid #bfcfc6;border-radius:17px;padding:24px;color:inherit}dialog::backdrop{background:#172e2977}@media(max-width:900px){.layout{display:block}nav{min-height:0;display:flex;border:0;border-bottom:1px solid #ddd;overflow:auto;padding:8px 0}nav button{width:auto;white-space:nowrap}.split{grid-template-columns:1fr}main{padding-top:16px}}@media(max-width:520px){header{height:58px}.hero{padding:22px}.shell{padding:0 14px}.grid{grid-template-columns:1fr}}@media print{header,nav,.hero,button,.footer,dialog{display:none}.layout,.split{display:block}.box{break-inside:avoid}.shell,main{padding:0}}
+</style><div class="shell"><header><div class="brand">growa<i>.</i></div><small>Hospitality &nbsp; / &nbsp; Mazatlán</small></header><div class="layout"><nav aria-label="Workspace" id="nav"></nav><main><section class="hero"><small class="kicker">Sinaloa, Mexico</small><h1>Mazatlán</h1><p>Your travel workspace</p></section><div id="view"></div></main></div><div class="footer">Planning workspace · Sample providers and USD estimates · Saved on this device</div></div><dialog id="dialog"><form id="editor"><h2 id="heading"></h2><div id="fields" class="fields"></div><div class="row"><button type="button" class="secondary" id="cancel">Cancel</button><button class="action">Save changes</button></div></form></dialog><script>
+const $=id=>document.getElementById(id);
+const catalog=[['Marina Dental Studio','Dental care','Marina','photo-1629909613654-28e377c37b09'],['Pacific Eye Center','Eye care','Golden Zone','photo-1579684385127-1ef15d508118'],['Centro Mobility Clinic','Orthopedics','Centro','photo-1519494026892-80bbd2d6fd0d']];
+const hotels=[['Marina Suites',95,'Marina','Elevator · Kitchenette','photo-1611892440504-42a792e24d32'],['Centro Courtyard',70,'Centro','Ground-floor rooms · Courtyard','photo-1566073771259-6a8506099945'],['Pacific Terrace',125,'Golden Zone','Step-free entrance · Terrace','photo-1571896349842-33c89424de2d']];
+const tabs=['Overview','Care visits','Places to stay','Itinerary','Travel budget'];
+let tab='Overview',filter='All specialties',order='Near my visit',notice='';
+let t={arrival:'',nights:3,budget:500,stay:'',visits:[],transfers:[],expenses:[]};
+try{const current=JSON.parse(localStorage.getItem('growa-workspace-2'));if(current)Object.assign(t,current);else{const old=JSON.parse(localStorage.getItem('growa-trip-en')||'{}');for(const k of ['arrival','nights','stay','budget'])if(old[k]!==undefined)t[k]=old[k];if(old.specialist)t.visits.push({name:old.specialist,date:'',time:'',duration:60});}}catch{}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function button(label,action,id='',primary=false){return '<button class="'+(primary?'action':'secondary')+'" data-do="'+action+'" data-id="'+esc(id)+'">'+esc(label)+'</button>'}
+function persist(){try{localStorage.setItem('growa-workspace-2',JSON.stringify(t))}catch{notice='Device storage is unavailable.'}render()}
+function datePlus(s,n){if(!s)return '';const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+Number(n));return d.toISOString().slice(0,10)}
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+function items(){return [...t.visits.map((v,i)=>({...v,kind:'visit',i})),...t.transfers.map((v,i)=>({...v,kind:'ride',i}))].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function issues(){const list=[],events=items(),end=datePlus(t.arrival,t.nights);if(!t.arrival)list.push('Set your arrival and length of stay.');if(!t.stay)list.push('Choose lodging to complete your estimate.');for(const e of events){if(!e.date){list.push('Choose a date for '+e.name+'.');continue}const start=Date.parse(e.date+'T'+e.time+'Z');if(t.arrival&&(e.date<t.arrival||e.date>end))list.push(e.name+' falls outside your travel dates.');for(const f of events.slice(0,events.indexOf(e))){const other=Date.parse(f.date+'T'+f.time+'Z');if(start<other+f.duration*60000&&other<start+e.duration*60000)list.push(e.name+' overlaps '+f.name+'.');}}return list}
+function costs(){return [['Lodging',Number(hotels.find(h=>h[0]===t.stay)?.[1]||0)*Number(t.nights)],['Transfers',t.transfers.reduce((s,x)=>s+Number(x.cost||0),0)],...t.expenses.map(e=>[e.name,Number(e.cost)])]}
+function agenda(){return items().map(e=>'<div class="line row"><div><span class="pill">'+(e.kind==='ride'?'Transfer':'Care visit')+'</span><h3>'+esc(e.name)+'</h3><small>'+esc(e.date||'Date pending')+' · '+esc(e.time)+' · '+esc(e.duration)+' min'+(e.kind==='ride'?' · '+esc(e.from)+' → '+esc(e.to):'')+'</small></div><div>'+button('Edit',e.kind,e.i)+' '+button('Remove','remove-'+e.kind,e.i)+'</div></div>').join('')||'<p class="empty">Your scheduled visits and transfers will appear here.</p>'}
+function title(a,b=''){return '<div class="bar"><h2>'+a+'</h2>'+b+'</div>'}
+function picture(id){return '<img class="photo" alt="" src="https://images.unsplash.com/'+id+'?w=680&q=80" loading="lazy">'}
+function choices(options,selected){return options.map(o=>'<option '+(o===selected?'selected':'')+'>'+esc(o)+'</option>').join('')}
+let queryVersion=0;
+function render(){const version=++queryVersion;document.title=tab+' · Growa';$('nav').innerHTML=tabs.map(n=>'<button data-do="tab" data-id="'+n+'" class="'+(n===tab?'active':'')+'" '+(n===tab?'aria-current="page"':'')+'>'+n+'</button>').join('');
+const c=costs(),total=c.reduce((s,x)=>s+x[1],0),warnings=issues();let out='';
+if(tab==='Overview'){out=title('Trip overview',button('Edit trip dates','settings','',true))+'<div class="grid">'+[['Travel window',t.arrival||'Dates pending',t.arrival?'Departure '+datePlus(t.arrival,t.nights):'Set dates to check your itinerary'],['Lodging',t.stay||'Choose a stay',t.nights+' nights'],['Planned spend',money(total),'of '+money(t.budget)+' budget']].map(a=>'<div class="box"><small>'+a[0]+'</small><h3 class="metric">'+esc(a[1])+'</h3><p class="sub">'+esc(a[2])+'</p></div>').join('')+'</div>'+title('Trip coordination')+'<div class="split"><div class="box"><h3>Visits & transfers</h3>'+agenda()+'<div class="bar">'+button('Plan a visit','tab','Care visits',true)+button('Add transfer','ride')+'</div></div><div class="box"><h3>Planning review</h3>'+warnings.map(x=>'<p class="note">'+esc(x)+'</p>').join('')+(!warnings.length?'<p>Your current dates and times fit together.</p>':'')+button('Review stays','tab','Places to stay')+'</div></div>'}
+if(tab==='Care visits'){out=title('Care visits','<label>Specialty<select id="specialty">'+choices(['All specialties',...catalog.map(c=>c[1])],filter)+'</select></label>')+'<div class="grid">'+catalog.filter(c=>filter==='All specialties'||c[1]===filter).map(c=>'<article>'+picture(c[3])+'<small class="pill">'+c[1]+'</small><h3>'+c[0]+'</h3><p>'+c[2]+' district</p>'+button('Plan visit','newvisit',c[0],true)+'</article>').join('')+'</div>'}
+if(tab==='Places to stay'){const zones=t.visits.map(v=>catalog.find(c=>c[0]===v.name)?.[2]);const ranked=[...hotels].sort((a,b)=>(order==='Near my visit'?Number(zones.includes(b[2]))-Number(zones.includes(a[2])):0)||a[1]-b[1]);out=title('Places to stay','<label>Sort by<select id="sort">'+choices(['Near my visit','Lowest trip cost'],order)+'</select></label>')+'<div class="grid">'+ranked.map(h=>'<article>'+picture(h[4])+'<small class="pill">'+(zones.includes(h[2])?'Same district as your visit':h[2])+'</small><h3>'+h[0]+'</h3><p>'+h[3]+'</p><p><b>'+money(h[1]*t.nights)+'</b> for '+esc(t.nights)+' nights</p>'+'<p class="sub" data-quote="'+h[0]+'">'+money(Math.abs(t.budget-(total-c[0][1]+h[1]*t.nights)))+(t.budget>=total-c[0][1]+h[1]*t.nights?' left in trip budget':' over trip budget')+'</p>'+button(t.stay===h[0]?'Remove from trip':'Choose stay','hotel',h[0],t.stay!==h[0])+'</article>').join('')+'</div>'}
+if(tab==='Itinerary'){out=title('Trip itinerary',button('Print itinerary','print'))+'<p>'+esc(t.arrival||'Arrival pending')+' → '+esc(datePlus(t.arrival,t.nights)||'Departure pending')+' · '+esc(t.stay||'Lodging pending')+'</p>'+warnings.map(x=>'<p class="note">'+esc(x)+'</p>').join('')+agenda()+'<div class="bar">'+button('Add care visit','tab','Care visits')+button('Add transfer','ride','',true)+button('Export calendar','ics')+'</div>'}
+if(tab==='Travel budget'){out=title('Travel budget',button('Edit budget','settings'))+'<div class="split"><div class="box"><h3>Estimated costs</h3>'+c.map(([name,cost],i)=>'<div class="line row"><span>'+esc(name)+'</span><span>'+money(cost)+' '+(i>1?button('Remove','expense-remove',i-2):'')+'</span></div>').join('')+'<div class="bar">'+button('Add expense','expense','',true)+'</div></div><div class="box"><small>Estimated trip total</small><div class="metric">'+money(total)+'</div><p>'+money(Math.abs(t.budget-total))+(total>t.budget?' over budget':' remaining')+'</p><p class="sub">Includes selected lodging, transfers and expenses you enter. Add quoted appointment costs separately.</p>'+button('Compare lodging','tab','Places to stay')+'</div></div>'}
+$('view').innerHTML=(notice?'<p role="status" class="note">'+esc(notice)+'</p>':'')+out;
+if(tab==='Places to stay' && location.protocol!=='file:'){
+  const remaining=Math.max(0,Math.floor(Number(t.budget)));
+  fetch('/api/trip-planner/stays?'+new URLSearchParams({nights:t.nights,budget:remaining})).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+    if(version!==queryVersion)return;
+    for(const node of document.querySelectorAll('[data-quote]')){
+      const quote=data.options.find(q=>q.name===node.dataset.quote);
+      if(!quote)continue;
+      const balance=Number(t.budget)-quote.total-(total-c[0][1]);
+      node.textContent=money(Math.abs(balance))+(balance>=0?' left in trip budget':' over trip budget');
     }
-  }
-  if (Number(budget.value) !== amount || Number(nights.value) !== duration) return;
-  results.replaceChildren();
-  for (const option of options) {
-    const row = document.createElement('p');
-    row.textContent = option.name + ' · USD ' + option.total + ' · USD ' + Math.abs(option.balance) + (option.balance < 0 ? ' over budget ' : ' left ');
-    const choose = document.createElement('button');
-    choose.textContent = 'Select stay';
-    choose.onclick = () => {trip.stay = option.name; save(); render();};
-    row.append(choose);
-    results.append(row);
-  }
-};
-const tasks = ['Confirm appointment with specialist','Confirm lodging with host','Arrange airport transfer'];
-for (const task of tasks) {
-  const label = document.createElement('label');
-  label.style.display = 'flex';
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  checkbox.checked = Boolean(trip.tasks?.[task]);
-  checkbox.onchange = () => {
-    trip.tasks = {...trip.tasks,[task]:checkbox.checked};
-    save();
-  };
-  label.append(checkbox,task);
-  byId('checklist').append(label);
-}
-byId('calendar').onclick = () => {
-  if (!arrival.value) {arrival.focus();arrival.setCustomValidity('Choose your arrival date first.');arrival.reportValidity();arrival.setCustomValidity('');return;}
-  const start = new Date(arrival.value + 'T00:00:00Z');
-  const end = new Date(start);
-  end.setUTCDate(end.getUTCDate() + Number(nights.value));
-  const day = date => date.toISOString().slice(0,10).replaceAll('-','');
-  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Growa//Travel planner//EN','BEGIN:VEVENT','UID:growa-'+day(start)+'@trip-planner.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day(start),'DTEND;VALUE=DATE:'+day(end),'SUMMARY:Mazatlan travel itinerary','STATUS:TENTATIVE','END:VEVENT','END:VCALENDAR'];
-  const url = URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar'}));
-  const link = document.createElement('a');link.href=url;link.download='growa-trip.ics';link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+  }).catch(()=>{});
+}}
+function field(name,label,type,value,attrs=''){return '<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+attrs+' required></label>'}
+function edit(kind,id,name){let fields='',label='',record={};const isEdit=id!==''&&id!==undefined;
+if(kind==='settings'){label='Travel dates & budget';fields=field('arrival','Arrival in Mazatlán','date',t.arrival)+field('nights','Nights','number',t.nights,'min="1" max="30"')+field('budget','Total budget (USD)','number',t.budget,'min="0" max="1000000" step=".01"')}
+else if(kind==='expense'){label='Add an expense';fields=field('name','Expense description','text','','maxlength="80"')+field('cost','Amount (USD)','number','','min="0" max="1000000" step=".01"')}
+else{record=isEdit?(kind==='ride'?t.transfers:t.visits)[id]:{};label=kind==='ride'?'Plan a transfer':(record.name||name);if(kind==='ride')fields=field('from','Pickup location','text',record.from||'Mazatlán airport','maxlength="80"')+field('to','Drop-off location','text',record.to||t.stay,'maxlength="80"')+field('cost','Estimated fare (USD)','number',record.cost??'','min="0" max="100000" step=".01"');fields+=field('date','Local date','date',record.date||t.arrival)+field('time','Mazatlán time','time',record.time||'09:00')+field('duration','Duration (minutes)','number',record.duration||60,'min="5" max="1440"')}
+$('heading').textContent=label;$('fields').innerHTML=fields;$('editor').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));if(kind==='settings')Object.assign(t,values);else if(kind==='expense')t.expenses.push(values);else{const list=kind==='ride'?t.transfers:t.visits;values.name=kind==='ride'?'Private transfer':(record.name||name);if(isEdit)list[id]=values;else list.push(values);tab='Itinerary'}$('dialog').close();persist()};$('dialog').showModal()}
+function exportCalendar(){const events=items().filter(e=>e.date&&e.time);if(!events.length){notice='Schedule a dated visit or transfer to export your calendar.';render();return}const stamp=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Growa//Trip//EN'];for(const e of events){const start=new Date(e.date+'T'+e.time+':00-07:00');lines.push('BEGIN:VEVENT','UID:'+e.kind+e.i+'-'+e.date+'@growa.local','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),'DTEND:'+stamp(new Date(+start+e.duration*60000)),'SUMMARY:'+e.name.replace(/[\r\n,;]/g,' '),'STATUS:TENTATIVE','END:VEVENT')}lines.push('END:VCALENDAR');const u=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download='growa-itinerary.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+document.onclick=e=>{const btn=e.target.closest('[data-do]');if(!btn)return;const {do:action,id}=btn.dataset;notice='';if(action==='tab'){tab=id;render()}else if(action==='hotel'){t.stay=t.stay===id?'':id;persist()}else if(action==='print')window.print();else if(action==='ics')exportCalendar();else if(action==='newvisit')edit('visit','',id);else if(action.startsWith('remove-')||action==='expense-remove'){const list=action==='remove-visit'?t.visits:action==='remove-ride'?t.transfers:t.expenses;list.splice(Number(id),1);persist()}else edit(action,id)};
+document.onchange=e=>{if(e.target.id==='specialty'){filter=e.target.value;render()}if(e.target.id==='sort'){order=e.target.value;render()}};$('cancel').onclick=()=>$('dialog').close();render();
 </script></html>

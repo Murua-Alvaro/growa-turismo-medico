@@ -47,6 +47,9 @@ async def lifespan(app:FastAPI):
     yield
 
 app=FastAPI(title="Growa Hospitality Platform",version="0.8.1",lifespan=lifespan)
+from . import travel_budget
+
+app.include_router(travel_budget.router)
 app.include_router(community.router)
 app.include_router(dental.router)
 app.include_router(journey.router)

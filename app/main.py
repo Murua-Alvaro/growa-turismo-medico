@@ -97,6 +97,11 @@ def mazatlan_section(section:str):
 
 # A refreshable URL for every application workspace. Access to private data is
 # still enforced by existing API authorization, not by page navigation.
+@app.get("/marketplace", include_in_schema=False)
+@app.get("/marketplace/", include_in_schema=False)
+def marketplace_page():
+    return RedirectResponse("/static/trip-planner.html#marketplace")
+
 @app.get("/explorar")
 @app.get("/explorar/")
 def explore_page():

@@ -47,6 +47,9 @@ async def lifespan(app:FastAPI):
     yield
 
 app=FastAPI(title="Growa Hospitality Platform",version="0.8.1",lifespan=lifespan)
+from . import travel_budget
+
+app.include_router(travel_budget.router)
 app.include_router(community.router)
 app.include_router(dental.router)
 app.include_router(journey.router)
@@ -65,6 +68,12 @@ async def headers(request,call_next):
     result.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
     result.headers["Cache-Control"]="no-store" if request.url.path.startswith(("/api/","/auth/")) else "public, max-age=120"
     return result
+
+@app.get("/marketplace", include_in_schema=False)
+@app.get("/marketplace/", include_in_schema=False)
+def marketplace_page():
+    return RedirectResponse("/static/trip-planner.html#marketplace")
+
 
 @app.get("/")
 def home():

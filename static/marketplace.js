@@ -1,12 +1,12 @@
 const GrowaMarketplace = (() => {
   const assets = new URL('.', document.currentScript.src);
-  const groups = ['All offers', 'Care packages', 'Clinic visits', 'Travel services'];
+  const groups = ['All offers', 'Medical services', 'Care packages', 'Clinic visits', 'Travel services'];
   const selected = new Set();
   const filters = { group: groups[0], specialty: '', query: '', sort: 'featured' };
   let dispose = () => {};
   let lastService;
   const serviceRoutes = {
-    medical: ['Clinic visits', ''],
+    medical: ['Medical services', ''],
     transportation: ['Travel services', 'Ground transport'],
     tourism: ['Travel services', 'Local experiences'],
     accommodation: ['Travel services', 'Accommodation']
@@ -351,7 +351,7 @@ const GrowaMarketplace = (() => {
       resultList.removeEventListener('scroll', updateCarousel);
     };
 
-    const inGroup = offer => filters.group === groups[0] || offer.group === filters.group;
+    const inGroup = offer => filters.group === groups[0] || offer.group === filters.group || (filters.group === 'Medical services' && ['Care packages','Clinic visits'].includes(offer.group));
 
     function updateSpecialties() {
       const specialties = [...new Set(offers.filter(inGroup).map(offer => offer.specialty))].sort();

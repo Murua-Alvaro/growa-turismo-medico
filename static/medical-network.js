@@ -6,7 +6,7 @@ const GrowaMedicalNetwork = (function(){
     token++;
     if(dialog?.open)dialog.close();
   }
-  function open({offers,esc,money,openOffer,trigger}){
+  function open({offers,esc,money,openOffer,openDetails,trigger}){
     close();
     const version=++token;
     returnFocus=trigger?.isConnected?trigger:document.activeElement;
@@ -51,7 +51,7 @@ const GrowaMedicalNetwork = (function(){
     const $=s=>dialog.querySelector(s);
     function renderOffers(){
       $('[data-mn-offers]').innerHTML=medicalOffers.filter(o=>state.offerType==='all'||o.type===state.offerType).map(o=>`
-        <article class="mn-offer-card"><figure><img src="${esc(o.promo?.src||'/static/marketplace-clinic.webp')}" alt="${esc(o.promo?.alt||'Illustrative clinic photograph')}" loading="lazy" onerror="this.onerror=null;this.src='/static/marketplace-clinic.webp'"><figcaption>Illustrative photo</figcaption></figure><div class="mn-offer-body"><span class="mn-kicker">${esc(o.specialty)} · ${esc(o.location)}</span><h3>${esc(o.name)}</h3><p>${esc(o.copy)}</p><div class="mn-price"><strong>${o.price===null?'Quote needed':esc(money(o.price))}</strong><small>${esc(o.unit||'Confirm with provider')}</small></div><details><summary>What is included?</summary><p>${esc(o.includes)}</p><p><strong>Confirm separately:</strong> ${esc(o.extra)}</p></details><button class="mn-primary" type="button" data-mn-offer="${esc(o.id)}">${esc(o.action)} →</button></div></article>`).join('');
+        <article class="mn-offer-card"><figure><img src="${esc(o.promo?.src||'/static/marketplace-clinic.webp')}" alt="${esc(o.promo?.alt||'Illustrative clinic photograph')}" loading="lazy" onerror="this.onerror=null;this.src='/static/marketplace-clinic.webp'"><figcaption>Illustrative photo</figcaption></figure><div class="mn-offer-body"><span class="mn-kicker">${esc(o.specialty)} · ${esc(o.location)}</span><h3>${esc(o.name)}</h3><p>${esc(o.copy)}</p><div class="mn-price"><strong>${o.price===null?'Quote needed':esc(money(o.price))}</strong><small>${esc(o.unit||'Confirm with provider')}</small></div><details><summary>What is included?</summary><p>${esc(o.includes)}</p><p><strong>Confirm separately:</strong> ${esc(o.extra)}</p></details><button class="mn-primary" type="button" data-mn-offer="${esc(o.id)}">Details &amp; estimate →</button></div></article>`).join('');
     }
     function renderDirectory(){
       if(!state.data){
@@ -107,7 +107,7 @@ const GrowaMedicalNetwork = (function(){
       if('mnMore' in d){state.limit+=18;renderDirectory();}
       if('mnRetry' in d)load();
       if(d.mnOfferType){state.offerType=d.mnOfferType;for(const x of dialog.querySelectorAll('[data-mn-offer-type]'))x.setAttribute('aria-pressed',String(x.dataset.mnOfferType===state.offerType));renderOffers();}
-      if(d.mnOffer){const offer=medicalOffers.find(o=>o.id===d.mnOffer);if(offer){close();openOffer(offer);}}
+      if(d.mnOffer){const offer=medicalOffers.find(o=>o.id===d.mnOffer);if(offer){close();if(openDetails)openDetails(offer);else openOffer(offer);}}
     };
     $('[data-mn-query]').oninput=e=>{state.query=e.target.value;syncFilters();};
     $('[data-mn-type]').onchange=e=>{state.type=e.target.value;syncFilters();};

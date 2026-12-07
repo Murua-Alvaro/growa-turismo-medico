@@ -20,6 +20,7 @@ const GrowaMarketplace = (() => {
     navigate = () => {};
     openMedicalNetwork=()=>{};
     GrowaMedicalNetwork.close();
+    GrowaServiceDetails.close(true);
   }
 
   function mountCover(cover, fallback) {
@@ -98,6 +99,7 @@ const GrowaMarketplace = (() => {
           } : null,
           tags: [trip.nights + ' nights', trip.visit, 'Airport pickup'],
           price: packagePrice(trip, false),
+          quote:{nights:trip.nights,nightly:nightlyRate,consultation:trip.cost,transfer:transferPrice,tour:trip.tourCost,tourName:trip.tour},
           unit: 'USD per traveler',
           includes: trip.stay + ' · ' + trip.nights + ' nights × ' + money(nightlyRate) +
             '. ' + trip.visit + ' · ' + money(trip.cost) + '. Airport pickup · ' + money(transferPrice) + '.',
@@ -304,6 +306,7 @@ const GrowaMarketplace = (() => {
         <section class="service-directory-intro"><span class="home-kicker">LOCAL BUSINESS DIRECTORY</span><h2>Explore actual establishments by location.</h2><p>Search the INEGI DENUE directory for facilities, pharmacies, hotels and dining establishments in mapped areas. Entries are independent records, not endorsements or verified availability.</p><div class="directory-shortcuts">${[['medical','Clinics & hospitals'],['dental','Dental care'],['diagnostics','Labs & diagnostics'],['pharmacies','Pharmacies'],['lodging','Hotels'],['restaurants','Restaurants'],['cafes','Cafés'],['bars','Bars']].map(([key,label])=>`<button type="button" class="secondary" data-directory-type="${key}">${label} <span data-directory-type-count="${key}">—</span></button>`).join('')}</div></section>
         <section id="marketplace-services" class="marketplace-local" aria-labelledby="local-services-heading"></section>
         <section class="medical-network-entry" aria-labelledby="medical-network-entry-title"><div class="medical-network-entry-copy"><span class="home-kicker">MEDICAL NETWORK</span><h2 id="medical-network-entry-title">Find the care you need.</h2><p>Explore clinics, dental services, diagnostics and other healthcare establishments across Mazatlán. Discover medical offers and plan a visit from one dedicated workspace.</p><div class="medical-network-entry-meta"><span><strong data-medical-network-count>—</strong> healthcare-related directory records</span><span>5 medical categories</span></div><button type="button" class="action" data-open-medical-network>Explore medical network →</button><small>Public directory and sample offers. Confirm credentials and availability directly.</small></div><figure><img src="/static/marketplace-clinic.webp" alt="Illustrative healthcare setting" loading="lazy"><figcaption>Illustrative photo</figcaption></figure></section>
+        <section class="saved-estimates-section" aria-labelledby="saved-estimates-title"><div class="home-section-heading"><div><span class="home-kicker">YOUR PLANNING ESTIMATES</span><h2 id="saved-estimates-title">Saved estimates.</h2></div><p>Review or revise estimates created on this device. Nothing has been booked or sent.</p></div><div data-market-quote-list></div></section>
         <section class="marketplace-local-community" aria-labelledby="marketplace-community-title">
           <h2 id="marketplace-community-title">Mazatlán community</h2>
           <div class="marketplace-community-links">
@@ -340,7 +343,10 @@ const GrowaMarketplace = (() => {
     const form = view.querySelector('.marketplace-search');
     const catalogForm=view.querySelector('.service-search');
     const context=view.querySelector('#service-context');
-    openMedicalNetwork=trigger=>GrowaMedicalNetwork.open({offers,esc,money,openOffer,trigger});
+    const savedQuotes=view.querySelector('[data-market-quote-list]');
+    function renderSavedQuotes(){savedQuotes.innerHTML=GrowaServiceDetails.quoteList(offers,esc,money);}
+    renderSavedQuotes();
+    openMedicalNetwork=trigger=>GrowaMedicalNetwork.open({offers,esc,money,openOffer,openDetails:offer=>showDetails(offer,trigger),trigger});
     const homeView=view.querySelector("#growa-home-view");
     const servicesView=view.querySelector("#growa-services-view");
     const medicalSubtypes=view.querySelector("#medical-subtypes");
@@ -456,7 +462,7 @@ const GrowaMarketplace = (() => {
               <span>${esc(offer.unit || 'Confirm with provider')}</span>
             </div>
             <div class="marketplace-card-actions">
-              <button class="action" data-market-detail="${offer.id}" aria-label="View details for ${esc(offer.name)}">View details</button>
+              <button class="action" data-market-detail="${offer.id}" aria-label="View details for ${esc(offer.name)}">Details &amp; estimate</button>
               <button class="secondary" data-market-select="${offer.id}" aria-label="Compare ${esc(offer.name)}" aria-pressed="false">Compare</button>
             </div>
           </div>
@@ -482,18 +488,15 @@ const GrowaMarketplace = (() => {
       dialog.showModal();
     }
 
-    function showDetails(offer, trigger) {
-      showDialog(offer.name, `
-        <p>${esc(offer.group)} · ${esc(offer.location)}, Mazatlán</p>
-        <p>${esc(offer.copy)}</p>
-        <dl><dt>Listed amount</dt><dd>${esc(priceText(offer))}</dd>
-        <dt>What’s included</dt><dd>${esc(offer.includes)}</dd>
-        <dt>What to confirm</dt><dd>${esc(offer.extra)}</dd></dl>
-        <p class="sub">Demo listing. Confirm availability and final pricing directly with your provider.</p>
-        <div class="marketplace-detail-actions">
-          <button class="action" data-market-open="${offer.id}">${esc(offer.action)}</button>
-          <button class="secondary" data-market-download="${offer.id}">Download quote checklist</button>
-        </div>`, trigger);
+    function showDetails(offer, trigger,initial){
+      if(!offer)return;
+      GrowaServiceDetails.open(offer,{esc,money,openOffer,trigger,initial,
+        photo:offer.promo?.src||offer.image?.image||categoryPhotos[offer.group],
+        source:offer.promo?.source,
+        onSaved:renderSavedQuotes,
+        returnToServices:()=>options.closeOfferRoute(),
+        beforePlan:()=>options.closeOfferRoute()
+      });
     }
 
     function showComparison(trigger) {
@@ -583,7 +586,9 @@ const GrowaMarketplace = (() => {
         resultList.scrollBy({ left: span * Number(data.marketCarousel),
           behavior: reduceMotion.matches ? 'instant' : 'smooth' });
       }
-      if (data.marketDetail) showDetails(byId.get(data.marketDetail), button);
+      if(data.marketDetail)showDetails(byId.get(data.marketDetail),button);
+      if(data.marketSaved){const saved=GrowaServiceDetails.read().find(q=>q.id===data.marketSaved);if(saved)showDetails(byId.get(saved.offerId),button,saved.values);}
+      if(data.marketRemoveQuote){GrowaServiceDetails.remove(data.marketRemoveQuote);renderSavedQuotes();}
       if (data.marketSelect) {
         const id = data.marketSelect;
         if (selected.has(id)) selected.delete(id);
@@ -644,6 +649,12 @@ const GrowaMarketplace = (() => {
       const wasHome=!homeView.hidden;
       const isHome=['home','process','discover'].includes(route);
       const previousRoute=currentRoute;
+      if(route.startsWith('offer:')){
+        const offer=byId.get(route.slice(6));
+        if(offer){homeView.hidden=true;servicesView.hidden=false;showDetails(offer,null);return;}
+        options.closeOfferRoute();return;
+      }
+      GrowaServiceDetails.close(true);
       currentRoute=route;
       homeView.hidden=!isHome;
       servicesView.hidden=isHome;

@@ -623,3 +623,83 @@ body:has(#medical-network-dialog[open]){overflow:hidden}
 @media(min-width:1450px){#medical-network-dialog .mn-doctor-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1000px){#medical-network-dialog .mn-doctor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#medical-network-dialog .mn-preferences{grid-template-columns:repeat(3,minmax(0,1fr))}#medical-network-dialog .mn-preferences>div{grid-column:1/-1}#medical-network-dialog .mn-doctor-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){#medical-network-dialog .mn-doctor-grid,#medical-network-dialog .mn-standards,#medical-network-dialog .mn-profile-columns{grid-template-columns:1fr}#medical-network-dialog .mn-preferences,#medical-network-dialog .mn-doctor-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#medical-network-dialog .mn-preferences>label:last-child{grid-column:1/-1}#medical-network-dialog .mn-profile-head{flex-wrap:wrap}#medical-network-dialog .mn-profile-head button{margin-left:0}#medical-network-dialog .mn-close{font-size:12px}}
+
+/* Individual service pages and itemized planning estimates */
+body:has(#service-detail-page[open]){overflow:hidden}
+#service-detail-page{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:0;background:#fff;color:#211a24;overflow:auto;font:15px/1.55 "Segoe UI",Arial,sans-serif;overscroll-behavior:contain}
+#service-detail-page::backdrop{background:#21152690}
+#service-detail-page button,#service-detail-page input,#service-detail-page select{font:inherit}
+#service-detail-page :focus-visible{outline:2px solid #ac416b;outline-offset:3px}
+#service-detail-page .sd-top{position:sticky;top:0;z-index:8;display:flex;justify-content:space-between;align-items:center;gap:20px;background:#fff;border-bottom:1px solid #e8e0e7;padding:14px clamp(18px,4vw,64px)}
+#service-detail-page .sd-brand{font-weight:750;font-size:31px;line-height:1;letter-spacing:-.09em}
+#service-detail-page .sd-brand span{color:#ac416b}
+#service-detail-page .sd-top-right{display:flex;align-items:center;gap:17px}
+#service-detail-page .sd-top-right>span{color:#655966;font-size:10px;letter-spacing:.12em;font-weight:700}
+#service-detail-page .sd-top-right a{font-size:12px;color:#8e2d54;text-decoration:none;font-weight:650}
+#service-detail-page .sd-secondary,#service-detail-page .sd-primary{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:10px 15px;border-radius:7px;border:1px solid #e1d6df;background:white;color:#392836;font-size:13px;font-weight:650;cursor:pointer}
+#service-detail-page .sd-primary{background:#211a24;color:white;border-color:#211a24}
+#service-detail-page .sd-secondary:hover{background:#f8edf3}
+#service-detail-page .sd-page{max-width:1520px;padding:22px clamp(18px,4vw,64px) 38px;margin:auto}
+#service-detail-page .sd-breadcrumb{font-size:12px;color:#655966;margin-bottom:14px}
+#service-detail-page .sd-breadcrumb span{color:#ac416b;margin:0 5px}
+#service-detail-page .sd-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border:1px solid #e8dce5;border-radius:17px;overflow:hidden;background:#fbf3f7;min-height:340px;padding:0;box-shadow:none}
+#service-detail-page .sd-hero-copy{padding:clamp(22px,4vw,48px)}
+#service-detail-page .sd-kicker{display:block;color:#96365d;font-size:11px;font-weight:750;letter-spacing:.12em;margin-bottom:9px}
+#service-detail-page .sd-sample{display:inline-block;font-size:10px;font-weight:700;background:#fff;border:1px solid #e8dce5;color:#8e2d54;padding:3px 7px;border-radius:4px}
+#service-detail-page h1{font-size:clamp(37px,5vw,68px);font-weight:680;letter-spacing:-.06em;line-height:1.03;margin:13px 0 15px;color:#211a24}
+#service-detail-page p{color:#655966;line-height:1.65}
+#service-detail-page .sd-hero-copy>p{max-width:58ch;font-size:15px}
+#service-detail-page .sd-tags{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}
+#service-detail-page .sd-tags span{font-size:11px;background:#fff;border:1px solid #e8dce5;padding:5px 8px;border-radius:5px;color:#713c58}
+#service-detail-page .sd-hero-price{display:flex;flex-direction:column;gap:2px;margin-top:18px;font-size:12px;color:#655966}
+#service-detail-page .sd-hero-price strong{font-size:34px;color:#211a24;line-height:1.1;letter-spacing:-.04em}
+#service-detail-page .sd-hero figure{position:relative;margin:0;min-height:240px}
+#service-detail-page .sd-hero figure img{position:absolute;width:100%;height:100%;object-fit:cover}
+#service-detail-page .sd-hero figcaption{position:absolute;right:10px;bottom:10px;background:#fffE;border-radius:4px;padding:3px 7px;font-size:10px}
+#service-detail-page .sd-hero figcaption a{color:#8e2d54}
+#service-detail-page .sd-nav{display:flex;gap:16px;flex-wrap:wrap;border-bottom:1px solid #e8e0e7;margin:17px 0 26px;padding:0}
+#service-detail-page .sd-nav button{border:0;background:none;padding:10px 0;color:#392836;font-size:13px;font-weight:650}
+#service-detail-page .sd-nav button:hover{color:#8e2d54;text-decoration:underline}
+#service-detail-page .sd-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);gap:clamp(22px,4vw,50px);align-items:start}
+#service-detail-page .sd-content>section{padding:0 0 30px;margin-bottom:30px;border:0;border-bottom:1px solid #e8e0e7;border-radius:0;box-shadow:none;scroll-margin-top:90px}
+#service-detail-page h2{font-size:clamp(25px,3vw,38px);letter-spacing:-.045em;line-height:1.15;margin:5px 0 12px;color:#211a24}
+#service-detail-page h3{font-size:17px;letter-spacing:-.02em;margin:0 0 8px}
+#service-detail-page .sd-highlights{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#service-detail-page .sd-highlights>div{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid #e8e0e7;border-radius:8px}
+#service-detail-page .sd-highlights span,#service-detail-page .sd-steps span{color:#96365d;font-weight:750;font-size:14px}
+#service-detail-page .sd-highlights strong{font-size:13px}
+#service-detail-page .sd-scope{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#service-detail-page .sd-scope>div{padding:18px;background:#fbf6f9;border:1px solid #e8dce5;border-radius:9px}
+#service-detail-page .sd-scope p{font-size:13px;margin:0}
+#service-detail-page .sd-steps>div{display:flex;gap:12px;align-items:baseline;border-bottom:1px solid #e8e0e7;padding:12px 0}
+#service-detail-page .sd-steps p{margin:0;font-size:14px}
+#service-detail-page details{border-bottom:1px solid #e8e0e7;padding:13px 0}
+#service-detail-page summary{cursor:pointer;font-size:14px;font-weight:650;color:#392836}
+#service-detail-page details p{font-size:13px;margin:9px 0 0}
+#service-detail-page .sd-quote{padding:22px;border:1px solid #e8dce5;border-radius:14px;background:#fff;box-shadow:0 8px 30px #2115260a;scroll-margin-top:90px;min-width:0}
+#service-detail-page .sd-quote h2{font-size:30px}
+#service-detail-page .sd-quote>p{font-size:13px;margin:0 0 15px}
+#service-detail-page .sd-quote label{display:flex;flex-direction:column;gap:5px;color:#655966;font-size:12px;font-weight:650}
+#service-detail-page .sd-quote input:not([type=checkbox]){width:100%;min-width:0;padding:9px;border:1px solid #e1d6df;border-radius:7px;background:#fff;color:#211a24;font-size:14px}
+#service-detail-page .sd-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}
+#service-detail-page .sd-quote .sd-check{display:flex;flex-direction:row;align-items:center;padding:12px 0;gap:8px}
+#service-detail-page .sd-check input{width:auto;accent-color:#96365d}
+#service-detail-page .sd-breakdown{border-top:1px solid #e8e0e7;margin-top:15px}
+#service-detail-page .sd-breakdown>div{display:flex;justify-content:space-between;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid #e8e0e7;font-size:13px}
+#service-detail-page .sd-breakdown small{display:block;color:#655966;font-size:11px}
+#service-detail-page .sd-breakdown strong{white-space:nowrap}
+#service-detail-page .sd-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0;color:#211a24}
+#service-detail-page .sd-total strong{font-size:26px;letter-spacing:-.045em}
+#service-detail-page .sd-quote .sd-fine{font-size:11px;color:#655966;line-height:1.5;margin:12px 0}
+#service-detail-page .sd-quote>button{width:100%;margin-top:8px}
+#service-detail-page .sd-quote .sd-feedback{font-size:12px;color:#8e2d54;font-weight:650;margin:12px 0 0;min-height:18px}
+#service-detail-page .sd-footer{border-top:1px solid #e8e0e7;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#655966;font-size:12px;padding:20px 0}
+.marketplace .saved-estimates-section{border-top:1px solid #e8e0e7;padding:28px 0}
+.marketplace .saved-estimate{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:14px;border-bottom:1px solid #e8e0e7}
+.marketplace .saved-estimate small{display:block;font-size:11px;color:#655966}
+.marketplace .saved-estimate-empty{font-size:13px;color:#655966;padding:15px 0}
+.marketplace .category-editorial{grid-column:1/-1;display:grid;grid-template-columns:180px 1fr;align-items:center;gap:18px;padding-bottom:14px;border-bottom:1px solid #e8e0e7}
+.marketplace .category-editorial img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+.marketplace .category-editorial small{font-size:11px;color:#96365d}
+@media(max-width:850px){#service-detail-page .sd-layout{grid-template-columns:1fr}#service-detail-page .sd-quote{grid-row:1}#service-detail-page .sd-hero{grid-template-columns:1fr}#service-detail-page .sd-hero figure{min-height:210px}#service-detail-page .sd-top-right>span{display:none}}
+@media(max-width:520px){#service-detail-page .sd-highlights,#service-detail-page .sd-scope{grid-template-columns:1fr}#service-detail-page .sd-top-right{gap:8px}#service-detail-page .sd-top-right a{font-size:10px}#service-detail-page .sd-top-right button{font-size:11px;padding:7px}#service-detail-page .sd-quote{padding:16px}.marketplace .saved-estimate{grid-template-columns:1fr auto}.marketplace .saved-estimate>div:last-child{grid-column:1/-1}.marketplace .category-editorial{grid-template-columns:1fr}}

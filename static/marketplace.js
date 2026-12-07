@@ -306,13 +306,14 @@ const GrowaMarketplace = (() => {
         <section class="service-directory-intro"><span class="home-kicker">LOCAL BUSINESS DIRECTORY</span><h2>Explore actual establishments by location.</h2><p>Search the INEGI DENUE directory for facilities, pharmacies, hotels and dining establishments in mapped areas. Entries are independent records, not endorsements or verified availability.</p><div class="directory-shortcuts">${[['medical','Clinics & hospitals'],['dental','Dental care'],['diagnostics','Labs & diagnostics'],['pharmacies','Pharmacies'],['lodging','Hotels'],['restaurants','Restaurants'],['cafes','Cafés'],['bars','Bars']].map(([key,label])=>`<button type="button" class="secondary" data-directory-type="${key}">${label} <span data-directory-type-count="${key}">—</span></button>`).join('')}</div></section>
         <section id="marketplace-services" class="marketplace-local" aria-labelledby="local-services-heading"></section>
         <section class="medical-network-entry" aria-labelledby="medical-network-entry-title"><div class="medical-network-entry-copy"><span class="home-kicker">MEDICAL NETWORK</span><h2 id="medical-network-entry-title">Find the care you need.</h2><p>Explore clinics, dental services, diagnostics and other healthcare establishments across Mazatlán. Discover medical offers and plan a visit from one dedicated workspace.</p><div class="medical-network-entry-meta"><span><strong data-medical-network-count>—</strong> healthcare-related directory records</span><span>5 medical categories</span></div><button type="button" class="action" data-open-medical-network>Explore medical network →</button><small>Public directory and sample offers. Confirm credentials and availability directly.</small></div><figure><img src="/static/marketplace-clinic.webp" alt="Illustrative healthcare setting" loading="lazy"><figcaption>Illustrative photo</figcaption></figure></section>
+        <section class="saved-estimates-section" id="growa-approved-partners"><div data-partner-market></div></section>
         <section class="saved-estimates-section" aria-labelledby="saved-estimates-title"><div class="home-section-heading"><div><span class="home-kicker">YOUR PLANNING ESTIMATES</span><h2 id="saved-estimates-title">Saved estimates.</h2></div><p>Review or revise estimates created on this device. Nothing has been booked or sent.</p></div><div data-market-quote-list></div></section>
         <section class="marketplace-local-community" aria-labelledby="marketplace-community-title">
           <h2 id="marketplace-community-title">Mazatlán community</h2>
           <div class="marketplace-community-links">
             <a href="/marketplace/local"><strong>Travelers’ forum</strong><small>Ask questions and share tips about Mazatlán.</small><span aria-hidden="true">↗</span></a>
             <a href="/marketplace/local?view=news"><strong>Local news</strong><small>Read updates from Growa.</small><span aria-hidden="true">↗</span></a>
-            <a href="/marketplace/local?view=owner"><strong>Business portal</strong><small>Claim your listing and publish promotions.</small><span aria-hidden="true">↗</span></a>
+            <a href="/partners"><strong>Business portal</strong><small>Claim your listing and publish promotions.</small><span aria-hidden="true">↗</span></a>
           </div>
         </section>
         <section class="marketplace-guide" aria-labelledby="marketplace-guide-title">
@@ -343,6 +344,7 @@ const GrowaMarketplace = (() => {
     const form = view.querySelector('.marketplace-search');
     const catalogForm=view.querySelector('.service-search');
     const context=view.querySelector('#service-context');
+    GrowaPartnerMarket.mount(view.querySelector('[data-partner-market]'));
     const savedQuotes=view.querySelector('[data-market-quote-list]');
     function renderSavedQuotes(){savedQuotes.innerHTML=GrowaServiceDetails.quoteList(offers,esc,money);}
     renderSavedQuotes();

@@ -3,7 +3,7 @@
  function safeReturn(raw){
   try{const u=new URL(raw||'/',location.origin);if(u.origin!==location.origin||u.username||u.password)return '/';
    const path=u.pathname.replace(/\/$/,'')||'/';
-   const allowed=['/','/services','/marketplace','/static/trip-planner.html','/marketplace/local','/hospitality','/explorar','/planificar','/comunidad','/itinerarios','/aliados','/mazatlan','/odontologia','/static/index.html','/static/explorar.html','/static/mazatlan.html','/static/dental.html','/static/marketplace-local.html'];
+   const allowed=['/','/partners','/partners/review','/services','/marketplace','/static/trip-planner.html','/marketplace/local','/hospitality','/explorar','/planificar','/comunidad','/itinerarios','/aliados','/mazatlan','/odontologia','/static/index.html','/static/explorar.html','/static/mazatlan.html','/static/dental.html','/static/marketplace-local.html'];
    if(!allowed.includes(path)&&!path.startsWith('/mazatlan/')&&!path.startsWith('/odontologia/'))return '/';
    const inherited=path==='/static/trip-planner.html'&&!u.hash&&/^#(?:home|services(?:-(?:medical|transportation|tourism|accommodation))?|marketplace(?:-services)?|how-it-works|discover-mazatlan|offer-(?:(?:package|clinic|stay|tour)-\d+|airport-pickup)|trip-[a-z-]+)$/.test(location.hash)?location.hash:'';
    return u.pathname+u.search+(u.hash||inherited);
@@ -11,6 +11,7 @@
  }
  const returnTo=safeReturn(new URLSearchParams(location.search).get('return'));
  const mode=location.pathname.replace(/\/$/,'')==='/register'?'register':'login';
+ const partnerMode=returnTo.startsWith('/partners');
  const linkMode=kind=>'/'+kind+'?return='+encodeURIComponent(returnTo);
  const csrf=()=>{const part=document.cookie.match(/(?:^|; )growa_market_csrf=([^;]*)/);return part?decodeURIComponent(part[1]):''};
  async function api(path,method='GET',body){
@@ -26,6 +27,7 @@
  if(mode==='register'){
   document.title='Create account · Growa';$('auth-heading').textContent='Your journey starts here.';$('auth-description').textContent='Create your Growa account securely with Google. One account to explore our marketplace and join the community.';$('legacy-panel').hidden=true;$('switch-text').textContent='Already have an account?';$('switch-link').textContent='Sign in →';$('switch-link').href=linkMode('login');$('header-account-link').textContent='Sign in ↗';$('header-account-link').href=linkMode('login');
  }
+ if(partnerMode){$('auth-heading').textContent='Grow your business with Growa.';$('auth-description').textContent='Continue with Google to register your business or open your private provider workspace.';$('legacy-panel').hidden=true;}
  let library=null,revision=0,busy=false,challengeTimer=null;
  function googleLibrary(){
   if(!library)library=new Promise((resolve,reject)=>{
@@ -60,7 +62,7 @@
  }
  $('google-retry').onclick=setupGoogle;
  $('password-toggle').onclick=()=>{const input=$('legacy-form').elements.password;const reveal=input.type==='password';input.type=reveal?'text':'password';$('password-toggle').textContent=reveal?'Hide':'Show';$('password-toggle').setAttribute('aria-label',reveal?'Hide password':'Show password')};
- $('legacy-form').onsubmit=async e=>{e.preventDefault();if(busy||mode==='register')return;busy=true;const form=e.currentTarget,button=form.querySelector('[type=submit]');button.disabled=true;$('legacy-status').textContent='Signing in…';try{await api('/login','POST',Object.fromEntries(new FormData(form)));form.reset();finish()}catch(error){$('legacy-status').textContent=error.message}finally{busy=false;button.disabled=false}};
+ $('legacy-form').onsubmit=async e=>{e.preventDefault();if(busy||mode==='register'||partnerMode)return;busy=true;const form=e.currentTarget,button=form.querySelector('[type=submit]');button.disabled=true;$('legacy-status').textContent='Signing in…';try{await api('/login','POST',Object.fromEntries(new FormData(form)));form.reset();finish()}catch(error){$('legacy-status').textContent=error.message}finally{busy=false;button.disabled=false}};
  $('logout').onclick=async()=>{const b=$('logout');b.disabled=true;$('member-status').textContent='Signing out…';try{await api('/logout','POST');window.google?.accounts?.id?.disableAutoSelect();location.replace(linkMode('login'))}catch(error){$('member-status').textContent=error.message;b.disabled=false}};
  async function init(){try{const result=await api('/session');if(result.account){if(['/login','/register'].includes(location.pathname.replace(/\/$/,''))){finish();return}const google=await api('/google/status').catch(()=>({linked:false}));showMember(result.account,google);return}}catch{}await setupGoogle()}
  init();

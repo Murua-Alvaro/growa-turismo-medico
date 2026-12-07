@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from .db import (ROOT, PRODUCTION, SessionLocal, init_db, User, Listing, Slot,
                  Booking, BookingLeg, Audit, uid, now)
 from . import security,services,google_calendar,discovery,routing,optimizer,community,dental,journey,demo_network
-from . import marketplace_auth, marketplace_google, marketplace_local
+from . import marketplace_auth, marketplace_google, marketplace_local, partners
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -60,6 +60,7 @@ app.include_router(demo_network.router)
 app.include_router(marketplace_auth.router)
 app.include_router(marketplace_google.router)
 app.include_router(marketplace_local.router)
+app.include_router(partners.router)
 hosts=[x.strip() for x in os.getenv("ALLOWED_HOSTS","localhost,127.0.0.1,testserver").split(",") if x.strip()]
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=hosts)
 app.mount("/static",StaticFiles(directory=str(ROOT/"static")),name="static")
@@ -82,7 +83,12 @@ def visitor_page(path: str) -> bool:
 @app.middleware("http")
 async def headers(request,call_next):
     protected = request.method in {"GET", "HEAD"} and visitor_page(request.url.path)
-    if protected and not await run_in_threadpool(marketplace_auth.optional_member, request):
+    partner_page = request.url.path.rstrip("/") in {"/partners", "/partners/review", "/static/partners.html"}
+    account = await run_in_threadpool(marketplace_auth.optional_member, request) if protected or partner_page else None
+    business = await run_in_threadpool(partners.partner_for, account.id) if protected and account and not account.editor else None
+    if protected and business:
+        result = RedirectResponse("/partners", status_code=303)
+    elif (protected or partner_page) and not account:
         target = request.url.path
         if request.url.query:
             target += "?" + request.url.query
@@ -94,13 +100,18 @@ async def headers(request,call_next):
     result.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
     result.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
     result.headers["Cache-Control"]="no-store" if request.url.path.startswith(("/api/","/auth/")) else "public, max-age=120"
-    if protected:
+    if protected or partner_page:
         result.headers["Cache-Control"] = "private, no-store"
         result.headers["Vary"] = "Cookie"
     if request.url.path in {"/login", "/login/", "/register", "/register/", "/account", "/account/", "/static/account.html"}:
         result.headers["Cache-Control"] = "no-store"
         result.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
     return result
+
+@app.get("/partners", include_in_schema=False)
+@app.get("/partners/review", include_in_schema=False)
+def partners_page():
+    return FileResponse(ROOT / "static" / "partners.html")
 
 @app.get("/login", include_in_schema=False)
 @app.get("/login/", include_in_schema=False)

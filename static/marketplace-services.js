@@ -569,7 +569,7 @@ const GrowaLocalServices = (() => {
     return directory().then(data=>({edition:data.edition,places:data.places.filter(place=>medicalTypes.has(place.type))}));
   }
   return {
-    mount, unmount, zoneTotals, summary, medicalDirectory, areas: Object.freeze(zones),
+    mount, unmount, zoneTotals, summary, medicalDirectory, mapLibrary, areas: Object.freeze(zones),
     selectArea: area => { if (Object.hasOwn(zones, area)) areaAction?.(area); },
     selectType: type => { if(Object.hasOwn(categories,type))typeAction?.(type); },
     refreshMap:()=>resizeAction?.()

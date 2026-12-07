@@ -5,6 +5,10 @@
   const auth = document.querySelector('#market-auth');
   const authForm = auth.querySelector('form');
   const sessionNav = document.querySelector('.session-nav');
+  const googleArea = auth.querySelector('.auth-google');
+  const googleButton = googleArea.querySelector('.auth-google-button');
+  const googleNote = googleArea.querySelector('.auth-google-note');
+  const googleMessage = googleArea.querySelector('.auth-google-status');
   const page = '/marketplace/local';
   const directoryLink = '/static/trip-planner.html#marketplace-services';
   const apiBase = '/api/marketplace';
@@ -12,6 +16,7 @@
   const businessId = params.get('business') || '';
   const threadId = params.get('thread') || '';
   const view = params.get('view') || (businessId ? 'business' : 'forum');
+  const access = params.get('access');
   const offset = /^\d{1,5}$/.test(params.get('offset') || '') ? Number(params.get('offset')) : 0;
   const activation = view === 'editor' && new URLSearchParams(location.hash.slice(1)).get('activate');
   const zones = { 'zona-dorada': 'Zona Dorada', centro: 'Centro', cerritos: 'Cerritos', reforma: 'Reforma' };
@@ -20,6 +25,11 @@
     pharmacies: 'Pharmacy', rehab: 'Rehabilitation & supplies' };
   const translations = { pending: 'En revisión', approved: 'Aprobado', declined: 'No aprobado' };
   let account;
+  let google = { configured: false, linked: false };
+  let googleLibrary;
+  let googleChallenge;
+  let pendingGoogleChallenge;
+  let authRevision = 0;
   let directoryRequest;
   let revision = 0;
   let editorSetup = activation || '';
@@ -67,20 +77,110 @@
     });
     sessionNav.innerHTML = account
       ? (account.editor ? '<a class="text-button" href="' + link({ view: 'editor' }) + '">Editor</a>' : '') +
+        (google.configured && !google.linked ? '<button type="button" class="outline link-google" data-auth="link">Connect Google</button>' : '') +
         '<span class="session-name">' + esc(account.name) + '</span><button type="button" class="outline" data-action="logout">Sign out</button>'
-      : '<button type="button" class="outline" data-auth="login">Sign in</button>';
+      : '<button type="button" class="outline" data-auth="register">Create account</button><button type="button" class="primary" data-auth="login">Sign in</button>';
+  }
+
+  async function refreshGoogle() {
+    google = await api('/google/status').catch(() => ({ configured: false, linked: false }));
+  }
+
+  function loadGoogle() {
+    if (!googleLibrary) {
+      googleLibrary = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.onload = () => {
+          const identity = window.google?.accounts?.id;
+          if (identity) resolve(identity);
+          else {
+            googleLibrary = null;
+            script.remove();
+            reject(new Error('Google sign-in could not load.'));
+          }
+        };
+        script.onerror = () => {
+          googleLibrary = null;
+          script.remove();
+          reject(new Error('Google sign-in could not load.'));
+        };
+        document.head.append(script);
+      });
+    }
+    return googleLibrary;
+  }
+
+  async function receiveGoogle(response) {
+    const linking = authForm.dataset.form === 'link';
+    googleChallenge = null;
+    try {
+      account = await api('/google/session', 'POST', { credential: response.credential });
+      await refreshGoogle();
+      auth.close();
+      sideNav();
+      await render(linking ? 'Google connected to your Growa account.' : '');
+    } catch (error) {
+      googleMessage.textContent = error.message;
+      googleButton.querySelector('iframe')?.remove();
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'outline';
+      retry.textContent = auth.lang === 'es' ? 'Intentar otra vez' : 'Try again';
+      retry.addEventListener('click', () => showAuth(authForm.dataset.form));
+      googleButton.replaceChildren(retry);
+    }
+  }
+
+  async function showGoogle(mode, spanish, version) {
+    const linking = mode === 'link';
+    const linkingNote = spanish ? 'Conecta Google con tu cuenta actual de Growa.' : 'Connect Google to your current Growa account.';
+    const signupNote = spanish ? 'Al registrarte con Google, tu nombre de pila aparecerá en tus publicaciones.' :
+      'If you join with Google, your first name appears on your public posts.';
+    googleArea.hidden = !google.configured;
+    googleButton.replaceChildren();
+    googleNote.textContent = linking ? linkingNote : signupNote;
+    googleMessage.textContent = '';
+    if (!google.configured) return;
+    try {
+      const gis = await loadGoogle();
+      if (version !== authRevision || !auth.open) return;
+      const kind = linking ? 'link' : 'signin';
+      if (!googleChallenge || googleChallenge.kind !== kind || googleChallenge.expires <= Date.now()) {
+        if (!pendingGoogleChallenge || pendingGoogleChallenge.kind !== kind) {
+          pendingGoogleChallenge = {
+            kind, promise: api('/google/challenge', 'POST', { mode: kind })
+          };
+        }
+        const pending = pendingGoogleChallenge;
+        const challenge = await pending.promise.finally(() => {
+          if (pendingGoogleChallenge === pending) pendingGoogleChallenge = null;
+        });
+        if (version !== authRevision || !auth.open) return;
+        gis.initialize({ client_id: challenge.client_id, nonce: challenge.nonce,
+          callback: receiveGoogle, auto_select: false, ux_mode: 'popup' });
+        googleChallenge = { kind, expires: Date.now() + (challenge.expires_in - 5) * 1000 };
+      }
+      gis.renderButton(googleButton, { theme: 'outline', size: 'large', text: 'continue_with',
+        shape: 'rectangular', width: Math.min(googleButton.clientWidth || 320, 400),
+        locale: spanish ? 'es' : 'en' });
+    } catch (error) {
+      if (version === authRevision) googleMessage.textContent = error.message;
+    }
   }
 
   function showAuth(mode) {
     const register = mode === 'register';
+    const linking = mode === 'link';
     const spanish = view === 'owner' || view === 'editor';
     auth.lang = spanish ? 'es' : 'en';
     authForm.reset();
     authForm.dataset.form = mode;
-    const title = register ? (spanish ? 'Crea una cuenta' : 'Create an account') :
-      (spanish ? 'Entra a Growa' : 'Sign in to Growa');
+    const title = linking ? (spanish ? 'Conecta Google' : 'Connect Google') :
+      register ? (spanish ? 'Crea una cuenta' : 'Create an account') : (spanish ? 'Entra a Growa' : 'Sign in to Growa');
     authForm.querySelector('h2').textContent = title;
-    authForm.querySelector('.auth-fields').innerHTML =
+    authForm.querySelector('.auth-fields').innerHTML = linking ? '' :
       (register ? '<label>' + (spanish ? 'Nombre público' : 'Public name') +
         '<input name="name" required minlength="2" maxlength="45" autocomplete="nickname"></label>' : '') +
       '<label>' + (register ? (spanish ? 'Usuario' : 'Username') : (spanish ? 'Usuario o correo de editor' : 'Username or editor email')) +
@@ -91,13 +191,16 @@
         (spanish ? 'Usa al menos 12 caracteres.' : 'Use at least 12 characters.') + '</p>' :
         'autocomplete="current-password"></label>');
     authForm.querySelector('.auth-submit').textContent = title;
+    authForm.querySelector('.auth-submit').hidden = linking;
     const toggle = authForm.querySelector('.auth-toggle');
+    toggle.hidden = linking;
     toggle.dataset.auth = register ? 'login' : 'register';
     toggle.textContent = register ? (spanish ? 'Ya tengo cuenta' : 'I already have an account') :
       (spanish ? 'Crear una cuenta' : 'Create an account');
     setFeedback(authForm, '');
     if (!auth.open) auth.showModal();
-    authForm.querySelector('input').focus();
+    if (!google.configured) authForm.querySelector('input')?.focus();
+    void showGoogle(mode, spanish, ++authRevision);
   }
 
   function loginPrompt(text, spanish = false) {
@@ -121,7 +224,7 @@
   }
 
   function setFeedback(container, message, error = false) {
-    const element = container.querySelector('.form-status');
+    const element = container.querySelector(':scope > .form-status');
     element.textContent = message;
     element.classList.toggle('error', error);
   }
@@ -351,12 +454,15 @@
         case 'register':
         case 'login':
           account = await api('/' + name, 'POST', data);
+          googleChallenge = null;
+          await refreshGoogle();
           auth.close();
           sideNav();
           return await render();
         case 'activate':
           account = await api('/editor/activate', 'POST', { ...data, token: editorSetup });
           editorSetup = '';
+          await refreshGoogle();
           sideNav();
           return await render('La cuenta editorial quedó activa.');
         case 'review':
@@ -395,6 +501,9 @@
       if (action === 'logout') {
         await api('/logout', 'POST');
         account = null;
+        googleChallenge = null;
+        window.google?.accounts?.id?.disableAutoSelect();
+        await refreshGoogle();
         sideNav();
         return await render();
       }
@@ -470,8 +579,10 @@
   document.addEventListener('input', event => {
     if (event.target.id === 'owner-find') void findListing(event.target);
   });
-  api('/session').then(data => { account = data.account; }).catch(() => { account = null; }).finally(() => {
+  api('/session').then(data => { account = data.account; }).catch(() => { account = null; }).then(refreshGoogle).finally(() => {
     sideNav();
     void render();
+    if (!account && (access === 'login' || access === 'register')) showAuth(access);
+    else if (auth.open) void showGoogle(authForm.dataset.form, auth.lang === 'es', ++authRevision);
   });
 })();

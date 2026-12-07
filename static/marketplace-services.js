@@ -141,6 +141,7 @@ const GrowaLocalServices = (() => {
             ${typeEntries.map(([key, [label]]) => `<option value="${key}">${label}</option>`).join('')}
           </select></label>
         </div>
+        <div class="local-layout" data-view="map">
         <div class="local-map-frame" role="region" aria-label="Map of local services in Mazatlán">
           <div class="local-map-tools">
             <span class="local-map-area">Mazatlán, Sinaloa</span>
@@ -157,9 +158,11 @@ const GrowaLocalServices = (() => {
           <ul class="local-place-list" aria-label="Local business results"></ul>
           <button type="button" class="secondary local-show-more" hidden></button>
         </div>
+        </div>
       </div>
       <p class="local-note" hidden></p>`;
 
+    const layout = section.querySelector('.local-layout');
     const mapFrame = section.querySelector('.local-map-frame');
     const mapStage = section.querySelector('.local-map-stage');
     const mapCard = section.querySelector('.local-map-card');
@@ -293,6 +296,7 @@ const GrowaLocalServices = (() => {
     function setMode(next) {
       if (mode === next) return;
       mode = next;
+      layout.dataset.view = mode;
       setPressed(modeButtons, 'localMode', mode);
       mapFrame.hidden = mode !== 'map';
       visibleCount = pageSize;
@@ -414,7 +418,7 @@ const GrowaLocalServices = (() => {
               'text-size': 11, 'text-allow-overlap': true
             }, paint: { 'text-color': '#fff' } });
           map.addLayer({ id: 'local-picked', type: 'circle', source: 'chosen-service', paint: {
-            'circle-color': '#263f54', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.6, 'circle-radius': 10
+            'circle-color': '#a52e5a', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.6, 'circle-radius': 10
           } });
           map.addLayer({ id: 'local-area-names', type: 'symbol', source: 'local-area-labels',
             layout: {

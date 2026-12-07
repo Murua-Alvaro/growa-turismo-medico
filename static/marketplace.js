@@ -84,6 +84,15 @@ const GrowaMarketplace = (() => {
           name: trip.title,
           copy: trip.copy,
           image: destinations[trip.photo],
+          promo: trip.specialty === 'Radiology' ? {
+            src:'https://images.pexels.com/photos/5214994/pexels-photo-5214994.jpeg?auto=compress&cs=tinysrgb&w=1400',
+            alt:'Healthcare professionals reviewing an X-ray image during a radiology consultation',
+            credit:'Pexels',source:'https://www.pexels.com/photo/doctors-examining-an-x-ray-image-on-a-laptop-5214994/'
+          } : trip.specialty === 'Dental' ? {
+            src:'https://images.pexels.com/photos/5622234/pexels-photo-5622234.jpeg?auto=compress&cs=tinysrgb&w=1400',
+            alt:'Dentist examining a patient in a dental clinic',
+            credit:'Gustavo Fring / Pexels',source:'https://www.pexels.com/photo/dentist-and-patient-5622234/'
+          } : null,
           tags: [trip.nights + ' nights', trip.visit, 'Airport pickup'],
           price: packagePrice(trip, false),
           unit: 'USD per traveler',
@@ -189,7 +198,7 @@ const GrowaMarketplace = (() => {
   if(!packages.length)return '';
   return `<section class="home-editorial home-packages" id="home-packages" aria-labelledby="home-packages-title">
     <div class="home-section-heading"><div><span class="home-kicker">CARE PACKAGES</span><h2 id="home-packages-title">Care and travel, together.</h2></div><p>Explore a coordinated stay with an initial medical visit, accommodation and airport pickup. Choose your package and tailor the itinerary to your needs.</p></div>
-    <div class="home-package-grid">${packages.map(offer=>`<article class="home-package-card"><figure><img src="${esc(offer.image?.image||categoryPhotos[offer.group])}" alt="${esc(offer.image?.name||'Mazatlán')}" loading="lazy"><span>${esc(offer.specialty)}</span></figure><div class="home-package-copy"><span class="home-kicker">${esc(offer.location)} · Mazatlán</span><h3>${esc(offer.name)}</h3><p>${esc(offer.copy)}</p><ul class="home-package-inclusions">${offer.tags.map(tag=>`<li>${esc(tag)}</li>`).join('')}</ul><div class="home-package-bottom"><div><small>Estimated package total</small><strong>${money(offer.price)}</strong><span>${esc(offer.unit)}</span></div><div class="home-package-actions"><button type="button" class="secondary" data-market-detail="${esc(offer.id)}">View details</button><button type="button" class="action" data-do="package" data-id="${offer.key}">Configure package →</button></div></div></div></article>`).join('')}</div>
+    <div class="home-package-grid">${packages.map(offer=>`<article class="home-package-card"><figure><img src="${esc(offer.promo?.src||offer.image?.image||categoryPhotos[offer.group])}" alt="${esc(offer.promo?.alt||offer.image?.name||'Mazatlán')}" loading="lazy" onerror="this.onerror=null;this.src='/static/marketplace-clinic.webp';this.alt='Illustrative medical clinic photograph'"><span>${esc(offer.specialty)}</span>${offer.promo?'<figcaption class="home-package-photo-credit">Illustrative image · <a href="'+esc(offer.promo.source)+'" target="_blank" rel="noopener noreferrer">'+esc(offer.promo.credit)+'</a></figcaption>':''}</figure><div class="home-package-copy"><span class="home-kicker">${esc(offer.location)} · Mazatlán</span><h3>${esc(offer.name)}</h3><p>${esc(offer.copy)}</p><ul class="home-package-inclusions">${offer.tags.map(tag=>`<li>${esc(tag)}</li>`).join('')}</ul><div class="home-package-bottom"><div><small>Estimated package total</small><strong>${money(offer.price)}</strong><span>${esc(offer.unit)}</span></div><div class="home-package-actions"><button type="button" class="secondary" data-market-detail="${esc(offer.id)}">View details</button><button type="button" class="action" data-do="package" data-id="${offer.key}">Configure package →</button></div></div></div></article>`).join('')}</div>
     <div class="home-package-note"><p>Sample packages · Estimates in USD. Treatment, final pricing and dates require provider confirmation. Optional activities may cost extra.</p><a class="home-text-link" href="#services-medical" data-public-route="medical">Explore all medical services →</a></div>
   </section>`;
 };
@@ -422,12 +431,12 @@ const GrowaMarketplace = (() => {
       status.textContent = results.length + (results.length === 1 ? ' offer' : ' offers');
       resultList.dataset.empty = !results.length;
       resultList.innerHTML = results.map(offer => {
-        const photo = offer.image?.image || categoryPhotos[offer.group];
+        const photo = offer.promo?.src || offer.image?.image || categoryPhotos[offer.group];
         return `
         <article class="marketplace-card" data-offer-kind="${offer.type}">
           <figure class="marketplace-card-image">
-            <img src="${esc(photo)}" alt="${offer.image ? esc(offer.image.name) + ', Mazatlán' : ''}" loading="lazy">
-            ${offer.image ? '' : '<figcaption>Illustrative photo</figcaption>'}
+            <img src="${esc(photo)}" alt="${offer.promo ? esc(offer.promo.alt) : offer.image ? esc(offer.image.name) + ', Mazatlán' : ''}" loading="lazy">
+            ${offer.promo || !offer.image ? '<figcaption>Illustrative photo</figcaption>' : ''}
           </figure>
           <div class="marketplace-card-body">
             <span class="marketplace-card-type">${esc(offer.specialty)}</span>
@@ -449,7 +458,11 @@ const GrowaMarketplace = (() => {
         <div class="marketplace-empty"><h3>No offers match your search</h3>
         <p>Try a different specialty, service or search term.</p>
         <button class="secondary" data-market-reset>Reset filters</button></div>`;
-      for (const photo of resultList.querySelectorAll('img')) photo.onerror = () => { photo.parentElement.hidden = true; };
+      for (const photo of resultList.querySelectorAll('img')) photo.onerror = () => {
+        if(photo.closest('[data-offer-kind="package"]')){
+          photo.onerror=null;photo.src='/static/marketplace-clinic.webp';photo.alt='Illustrative medical clinic photograph';
+        }else photo.parentElement.hidden=true;
+      };
       resultList.scrollLeft = 0;
       updateCarousel();
       updateCompare();

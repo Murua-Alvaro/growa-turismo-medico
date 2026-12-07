@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18161b">
+  <title>Mazatlán Community · Growa Marketplace</title>
+  <link rel="stylesheet" href="/static/marketplace-local.css?v=rose-1">
+  <script defer src="/static/marketplace-local.js?v=google-1"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="/marketplace" aria-label="Growa Marketplace">growa<span>.</span></a>
+      <nav aria-label="Marketplace" class="site-nav">
+        <a href="/static/trip-planner.html#marketplace-services">Directory</a>
+        <a href="/marketplace/local">Travelers’ forum</a>
+        <a href="/marketplace/local?view=news">News</a>
+        <a href="/marketplace/local?view=owner">For businesses</a>
+      </nav>
+      <div class="session-nav"><button type="button" class="outline" data-auth="login">Sign in</button></div>
+    </div>
+  </header>
+  <main class="shell" id="local-main" tabindex="-1" aria-busy="true">
+    <p class="notice">Loading…</p>
+  </main>
+  <footer class="shell site-footer">
+    <div>Growa · Mazatlán, México <small>Photo <a href="https://commons.wikimedia.org/wiki/File:Plazuela_Machado_Mazatl%C3%A1n.jpg">Gzzz</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small></div>
+    <div class="detail-links"><a href="/marketplace/privacy">Privacy</a><a href="/marketplace">Marketplace ↗</a></div>
+  </footer>
+  <dialog id="market-auth" aria-labelledby="auth-title">
+    <form class="form" data-form="login">
+      <button type="button" class="close-dialog" aria-label="Close" data-close>×</button>
+      <h2 id="auth-title">Sign in to Growa</h2>
+      <div class="auth-google" hidden>
+        <div class="auth-google-button"></div>
+        <p class="meta auth-google-note"></p>
+        <p class="form-status auth-google-status" role="status"></p>
+      </div>
+      <div class="auth-fields"></div>
+      <p class="form-status" role="status"></p>
+      <button type="submit" class="primary auth-submit">Sign in</button>
+      <button type="button" class="text-button auth-toggle" data-auth="register">Create an account</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -61,7 +61,7 @@ def test_standalone_navigation_and_assets():
         assert 'id="growa-home-view"' in marketplace
         assert 'id="home-packages"' in marketplace
         assert marketplace.index('id="marketplace-services"') < marketplace.index('id="medical-network-entry-title"')
-        assert 'medical-network.js?v=1' in shell
+        assert 'medical-network.js?v=2' in shell
         assert 'data-open-medical-network' in marketplace
         assert 'renderHomePackages(offers,esc,money,categoryPhotos)' in marketplace
         assert 'id="growa-services-view"' in marketplace

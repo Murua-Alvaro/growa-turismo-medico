@@ -4,6 +4,7 @@ const GrowaMarketplace = (() => {
   const selected = new Set();
   const filters = { group: groups[0], specialty: '', query: '', sort: 'featured' };
   let dispose = () => {};
+  let navigate = () => {};
   let lastService;
   const serviceRoutes = {
     medical: ['Medical services', ''],
@@ -15,6 +16,7 @@ const GrowaMarketplace = (() => {
   function unmount() {
     dispose();
     dispose = () => {};
+    navigate = () => {};
   }
 
   function mountCover(cover, fallback) {
@@ -233,8 +235,8 @@ const GrowaMarketplace = (() => {
             <button type="button" data-cover-pause>Pause</button>
           </div>
         </section>
-        <section class="marketplace-section" aria-labelledby="marketplace-browse-title">
-          <h2 id="marketplace-browse-title">What are you looking for?</h2>
+        <section class="marketplace-section" id="services-section" aria-labelledby="marketplace-browse-title">
+          <h2 id="marketplace-browse-title" tabindex="-1">Explore our services</h2>
           <div class="marketplace-entry-grid">
             ${entryCards.map(([group, description, photo]) => `<button type="button" class="marketplace-entry" data-market-start="${group}">
               <img src="${esc(photo)}" alt="" loading="lazy">
@@ -568,8 +570,34 @@ const GrowaMarketplace = (() => {
     };
     updateSpecialties();
     renderResults();
-    if(newRoute && preset)requestAnimationFrame(()=>{if(offerTitle.isConnected)scrollToOffers();});
+    navigate = route => {
+      if(route==='home'){
+        window.scrollTo({top:0,behavior:reduceMotion.matches?'instant':'smooth'});
+        return;
+      }
+      if(route==='map'){
+        const map=view.querySelector('#marketplace-services');
+        map?.querySelector('h2')?.focus({preventScroll:true});
+        map?.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+        return;
+      }
+      const target=Object.hasOwn(serviceRoutes,route)?serviceRoutes[route]:null;
+      filters.query='';
+      form.elements.query.value='';
+      filters.specialty=target?.[1]||'';
+      lastService=target?route:'';
+      selectGroup(target?.[0]||groups[0]);
+      requestAnimationFrame(()=>{
+        if(!offerTitle.isConnected)return;
+        if(target)scrollToOffers();
+        else{
+          const title=view.querySelector('#marketplace-browse-title');
+          title.focus({preventScroll:true});
+          title.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+        }
+      });
+    };
   }
 
-  return { mount, unmount };
+  return { mount, unmount, navigate: route=>navigate(route) };
 })();

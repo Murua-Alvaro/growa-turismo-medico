@@ -50,9 +50,18 @@ def test_standalone_navigation_and_assets():
             result=client.get(route)
             assert result.status_code==200,route
             assert 'data-go="explore"' in result.text
-        home=client.get("/").text
-        assert 'href="/mazatlan"' in home
-        assert 'href="/mazatlan/historia"' in home
-        assert 'data-story-target="dest-history"' not in home
+        home=client.get("/", follow_redirects=False)
+        assert home.status_code==307
+        assert home.headers["location"]=="/static/trip-planner.html#home"
+        shell=client.get(home.headers["location"].split("#")[0]).text
+        assert 'data-public-route="home"' in shell
+        assert 'data-public-route="transportation"' in shell
+        assert 'marketplace.js?v=unified-home-1' in shell
+        services=client.get("/services?service=medical", follow_redirects=False)
+        assert services.status_code==307
+        assert services.headers["location"].endswith("#services-medical")
+        legacy=client.get("/hospitality").text
+        assert 'href="/mazatlan"' in legacy
+        assert 'data-story-target="dest-history"' not in legacy
         for path in ("/static/mazatlan.css","/static/mazatlan-data.js","/static/mazatlan.js"):
             assert client.get(path).status_code==200,path

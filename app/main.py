@@ -80,7 +80,7 @@ async def headers(request,call_next):
 def marketplace_page(service: str = ""):
     allowed = {"medical", "transportation", "tourism", "accommodation"}
     query = "?service=" + service if service in allowed else ""
-    return RedirectResponse("/static/trip-planner.html" + query + "#marketplace")
+    return RedirectResponse("/static/trip-planner.html" + query + ("#services-" + service if service in allowed else "#services"))
 
 
 @app.get("/marketplace/local", include_in_schema=False)
@@ -95,6 +95,11 @@ def marketplace_privacy_page():
 
 @app.get("/")
 def home():
+    return RedirectResponse("/static/trip-planner.html#home")
+
+@app.get("/hospitality", include_in_schema=False)
+def hospitality_archive():
+    # Keep the original hospitality portal available without replacing the unified home.
     return FileResponse(ROOT/"static"/"index.html")
 
 # Public, independently addressable destination pages. These routes serve an

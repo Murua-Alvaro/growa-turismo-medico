@@ -351,3 +351,10 @@
   .marketplace-community-links { grid-template-columns: 1fr; }
   .marketplace-community-links a { min-height: 74px; }
 }
+
+/* Home and Services are anchors in the same marketplace, not different shells. */
+body:has(.marketplace-cover) .head-actions .services-menu{color:#2f2530;font:650 14px/1.4 "Segoe UI",Arial,sans-serif}
+body:has(.marketplace-cover) .head-actions .services-trigger[aria-current]{text-decoration:underline;text-underline-offset:5px}
+body:has(.marketplace-cover) .head-actions .services-trigger:hover,body:has(.marketplace-cover) .head-actions .services-menu[open]>.services-trigger{background:#f8edf3;border-color:#e8dce5;color:#8e2d54}
+body:has(.marketplace-cover) .services-dropdown a:hover{background:#f8edf3;color:#8e2d54}
+#services-section,#marketplace-browse-title,#marketplace-list-title,#marketplace-services{scroll-margin-top:24px}

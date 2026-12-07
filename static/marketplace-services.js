@@ -7,6 +7,12 @@ const GrowaLocalServices = (() => {
     centro: 'Centro',
     reforma: 'Reforma'
   };
+  const zoneLabelPositions = {
+    'zona-dorada': [-106.4473, 23.2467],
+    cerritos: [-106.467, 23.2984],
+    centro: [-106.415, 23.2014],
+    reforma: [-106.4141, 23.2168]
+  };
   const categories = {
     diagnostics: ['Labs & diagnostics', '#386093'],
     medical: ['Clinics & hospitals', '#1e694f'],
@@ -70,6 +76,29 @@ const GrowaLocalServices = (() => {
     })) };
   }
 
+  function configureBasemap(style) {
+    const palette = {
+      background: { 'background-color': '#eeede8' },
+      park: { 'fill-color': '#e0e5d8' },
+      water: { 'fill-color': '#d2dde4' },
+      waterway: { 'line-color': '#b4c5d2' },
+      building: { 'fill-color': '#dddcd5' },
+      highway_path: { 'line-color': '#c8c9c1' },
+      highway_minor: { 'line-color': '#bfc2bc' },
+      highway_major_casing: { 'line-color': '#b6b2a9' },
+      highway_major_inner: { 'line-color': '#fffcf6' },
+      'highway-name-minor': { 'text-color': '#4a4d4b', 'text-halo-color': '#fffcf6' },
+      'highway-name-major': { 'text-color': '#383f45', 'text-halo-color': '#fffcf6' }
+    };
+    style.layers = style.layers.filter(layer => layer['source-layer'] !== 'poi');
+    for (const layer of style.layers) {
+      if (palette[layer.id]) layer.paint = { ...layer.paint, ...palette[layer.id] };
+      if (layer.id === 'highway-name-minor') layer.minzoom = 14.4;
+      if (layer.id === 'label_village' || layer.id === 'label_other') layer.minzoom = 11.8;
+    }
+    return style;
+  }
+
   function mount(section, esc) {
     unmount();
     const areaEntries = [['', 'All areas'], ...Object.entries(zones)];
@@ -80,8 +109,7 @@ const GrowaLocalServices = (() => {
     section.innerHTML = `
       <div class="local-atlas">
         <div class="local-heading">
-          <div><h2 id="local-services-heading" tabindex="-1">Find services in <em>Mazatlán</em></h2>
-            <p>Find care, pharmacies and hotels close to where you plan to stay.</p></div>
+          <h2 id="local-services-heading" tabindex="-1">Find services in Mazatlán</h2>
           <div class="local-mode" role="group" aria-label="Directory view">
             <button type="button" data-local-mode="map" aria-pressed="true">Map</button>
             <button type="button" data-local-mode="list" aria-pressed="false">List</button>
@@ -110,12 +138,14 @@ const GrowaLocalServices = (() => {
           </select></label>
         </div>
         <div class="local-map-frame" role="region" aria-label="Map of local services in Mazatlán">
-          <div class="local-map-stage"></div>
           <div class="local-map-tools">
             <span class="local-map-area">Mazatlán, Sinaloa</span>
-            <button type="button" class="local-map-reset" disabled>Zoom to results</button>
+            <button type="button" class="local-map-reset" disabled>Recenter map</button>
           </div>
-          <p class="local-map-state">Loading the map…</p>
+          <div class="local-map-surface">
+            <div class="local-map-stage"></div>
+            <p class="local-map-state">Loading the map…</p>
+          </div>
           <div class="local-map-card" hidden></div>
         </div>
         <div class="local-results">
@@ -189,6 +219,7 @@ const GrowaLocalServices = (() => {
       if (!ready || mode !== 'map') return;
       map.getSource('services').setData(features(matched));
       map.getSource('chosen-service').setData(features(selected ? [selected] : []));
+      map.setFilter('local-area-names', zone ? ['==', ['get', 'zone'], zone] : null);
     }
 
     function renderList() {
@@ -265,6 +296,12 @@ const GrowaLocalServices = (() => {
       applyFilters();
     }
 
+    function changeZone(next) {
+      zone = next;
+      setPressed(areaButtons, 'localZone', zone);
+      applyFilters();
+    }
+
     function selectPlace(place, recenter) {
       selected = place;
       if (mode !== 'map') setMode('map');
@@ -273,12 +310,15 @@ const GrowaLocalServices = (() => {
       const result = list.querySelector(`[data-local-result="${place.id}"]`);
       if (result) result.dataset.active = 'true';
       mapCard.innerHTML = `
-        <div class="local-card-top">
-          ${kind(place)}<button type="button" class="secondary local-map-close">Close</button>
+        <div>
+          ${kind(place)}
+          <h3 tabindex="-1">${esc(place.name)}</h3>
+          <p>${esc(place.address || 'Address details in DENUE')}</p>
         </div>
-        <h3 tabindex="-1">${esc(place.name)}</h3>
-        <p>${esc(place.address || 'Address details in DENUE')}</p>
-        <div class="local-card-links">${links(place)}</div>`;
+        <div class="local-card-links">
+          ${links(place)}
+          <button type="button" class="local-map-close" aria-label="Close business details">Close</button>
+        </div>`;
       mapCard.hidden = false;
       if (recenter) {
         mapFrame.scrollIntoView({ block: 'start', behavior: noMotion ? 'instant' : 'smooth' });
@@ -300,22 +340,27 @@ const GrowaLocalServices = (() => {
           })
         ]);
         if (!active) return;
-        style.layers = style.layers.filter(layer => layer['source-layer'] !== 'poi');
-        const water = style.layers.find(layer => layer.id === 'water');
-        if (water?.paint) water.paint['fill-color'] = '#b9d6d8';
         map = new lib.Map({
           container: mapStage, center: [-106.445, 23.24], zoom: 11, maxZoom: 19,
-          scrollZoom: false, dragRotate: false, touchPitch: false, style
+          scrollZoom: false, dragRotate: false, touchPitch: false, style: configureBasemap(style)
         });
         map.addControl(new lib.NavigationControl({ showCompass: false }), 'top-right');
+        map.addControl(new lib.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
         map.on('load', () => {
           map.addSource('services', { type: 'geojson', data: features([]), cluster: true,
             clusterMaxZoom: 15, clusterRadius: 28 });
           map.addSource('chosen-service', { type: 'geojson', data: features([]) });
+          map.addSource('local-area-labels', { type: 'geojson', data: {
+            type: 'FeatureCollection',
+            features: Object.entries(zoneLabelPositions).map(([area, coordinates]) => ({
+              type: 'Feature', properties: { zone: area, name: zones[area] },
+              geometry: { type: 'Point', coordinates }
+            }))
+          } });
           map.addLayer({ id: 'local-clusters', type: 'circle', source: 'services',
             filter: ['has', 'point_count'], paint: {
-              'circle-color': '#1b5245', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.1,
-              'circle-radius': ['step', ['get', 'point_count'], 12, 12, 16, 50, 20]
+              'circle-color': '#354653', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.9,
+              'circle-radius': ['step', ['get', 'point_count'], 11, 12, 14, 50, 17]
             } });
           map.addLayer({ id: 'local-points', type: 'circle', source: 'services',
             filter: ['!', ['has', 'point_count']], paint: {
@@ -328,8 +373,17 @@ const GrowaLocalServices = (() => {
               'text-size': 11, 'text-allow-overlap': true
             }, paint: { 'text-color': '#fff' } });
           map.addLayer({ id: 'local-picked', type: 'circle', source: 'chosen-service', paint: {
-            'circle-color': '#c46b43', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.6, 'circle-radius': 10
+            'circle-color': '#263f54', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.6, 'circle-radius': 10
           } });
+          map.addLayer({ id: 'local-area-names', type: 'symbol', source: 'local-area-labels',
+            layout: {
+              'text-field': '{name}', 'text-font': ['Noto Sans Bold'],
+              'text-anchor': 'left', 'text-offset': [1.23, -1.07],
+              'text-size': ['interpolate', ['linear'], ['zoom'], 10, 12, 14, 15, 17, 17],
+              'text-allow-overlap': true
+            },
+            paint: { 'text-color': '#222f39', 'text-halo-color': '#fdfcf8', 'text-halo-width': 2.2 }
+          });
           map.on('click', 'local-clusters', async event => {
             const id = event.features[0].properties.cluster_id;
             const zoom = await map.getSource('services').getClusterExpansionZoom(id).catch(() => null);
@@ -339,7 +393,11 @@ const GrowaLocalServices = (() => {
             const place = byId.get(event.features[0].properties.id);
             if (place) selectPlace(place, false);
           });
-          for (const layer of ['local-clusters', 'local-points']) {
+          map.on('click', 'local-area-names', event => {
+            const area = event.features[0].properties.zone;
+            if (places.length && area !== zone) changeZone(area);
+          });
+          for (const layer of ['local-clusters', 'local-points', 'local-area-names']) {
             map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
             map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
           }
@@ -367,13 +425,7 @@ const GrowaLocalServices = (() => {
       map?.remove();
     };
 
-    areaButtons.forEach(button => {
-      button.onclick = () => {
-        zone = button.dataset.localZone;
-        setPressed(areaButtons, 'localZone', zone);
-        applyFilters();
-      };
-    });
+    areaButtons.forEach(button => { button.onclick = () => changeZone(button.dataset.localZone); });
     typeButtons.forEach(button => {
       button.onclick = () => changeType(button.dataset.localType);
     });

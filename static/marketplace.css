@@ -471,3 +471,23 @@ body:has(.marketplace-cover) .services-dropdown a:hover{background:#f8edf3;color
 .marketplace .home-trip-band{margin-bottom:30px}
 @media(max-width:900px){.marketplace .service-category-tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity}.marketplace .service-category-tabs a{flex:1 0 132px;scroll-snap-align:start}}
 @media(max-width:520px){.services-nav-group{gap:0}.head-actions .services-nav-group .services-trigger{padding:4px}.marketplace .services-page-heading{padding-top:3px}.marketplace .service-summary-inline{gap:7px 13px}}
+
+/* Featured care packages on Home; same offer data and actions as Services. */
+.marketplace .home-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.marketplace .home-package-card{border:1px solid #e8e0e7;border-radius:17px;overflow:hidden;min-width:0;padding:0;box-shadow:none;display:flex;flex-direction:column;background:#fff}
+.marketplace .home-package-card figure{position:relative;margin:0}
+.marketplace .home-package-card figure img{display:block;width:100%;aspect-ratio:2.25;object-fit:cover}
+.marketplace .home-package-card figure span{position:absolute;top:15px;left:15px;border-radius:5px;padding:6px 10px;background:#fff9fd;color:#8e2d54;font-size:12px;font-weight:700}
+.marketplace .home-package-copy{display:flex;flex-direction:column;flex:1;padding:22px}
+.marketplace .home-package-copy h3{font-size:clamp(22px,2.5vw,31px);letter-spacing:-.045em;line-height:1.15;margin:0 0 10px}
+.marketplace .home-package-copy>p{color:#655966;font-size:14px;line-height:1.6;margin:0 0 14px}
+.marketplace .home-package-inclusions{display:flex;flex-wrap:wrap;list-style:none;gap:7px;margin:0 0 20px;padding:0}
+.marketplace .home-package-inclusions li{background:#f8edf3;color:#713c58;border-radius:5px;font-size:12px;padding:5px 9px}
+.marketplace .home-package-bottom{border-top:1px solid #e8e0e7;padding-top:15px;margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.marketplace .home-package-bottom>div:first-child{display:flex;flex-direction:column;gap:3px;color:#655966;font-size:12px}
+.marketplace .home-package-bottom strong{font-size:28px;color:#211a24;letter-spacing:-.04em}
+.marketplace .home-package-actions{display:flex;flex-wrap:wrap;gap:6px}
+.marketplace .home-package-actions button{min-height:40px;font-size:12px}
+.marketplace .home-package-note{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:14px}
+.marketplace .home-package-note p{font-size:12px;color:#655966;line-height:1.5;max-width:75ch}
+@media(max-width:670px){.marketplace .home-package-grid{grid-template-columns:1fr}.marketplace .home-package-copy{padding:17px}.marketplace .home-package-note{align-items:start;flex-direction:column;gap:4px}}

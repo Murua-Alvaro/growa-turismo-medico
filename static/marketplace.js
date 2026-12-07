@@ -184,6 +184,16 @@ const GrowaMarketplace = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  const renderHomePackages = function(offers,esc,money,categoryPhotos){
+  const packages=offers.filter(offer=>offer.type==='package');
+  if(!packages.length)return '';
+  return `<section class="home-editorial home-packages" id="home-packages" aria-labelledby="home-packages-title">
+    <div class="home-section-heading"><div><span class="home-kicker">CARE PACKAGES</span><h2 id="home-packages-title">Care and travel, together.</h2></div><p>Explore a coordinated stay with an initial medical visit, accommodation and airport pickup. Choose your package and tailor the itinerary to your needs.</p></div>
+    <div class="home-package-grid">${packages.map(offer=>`<article class="home-package-card"><figure><img src="${esc(offer.image?.image||categoryPhotos[offer.group])}" alt="${esc(offer.image?.name||'Mazatlán')}" loading="lazy"><span>${esc(offer.specialty)}</span></figure><div class="home-package-copy"><span class="home-kicker">${esc(offer.location)} · Mazatlán</span><h3>${esc(offer.name)}</h3><p>${esc(offer.copy)}</p><ul class="home-package-inclusions">${offer.tags.map(tag=>`<li>${esc(tag)}</li>`).join('')}</ul><div class="home-package-bottom"><div><small>Estimated package total</small><strong>${money(offer.price)}</strong><span>${esc(offer.unit)}</span></div><div class="home-package-actions"><button type="button" class="secondary" data-market-detail="${esc(offer.id)}">View details</button><button type="button" class="action" data-do="package" data-id="${offer.key}">Configure package →</button></div></div></div></article>`).join('')}</div>
+    <div class="home-package-note"><p>Sample packages · Estimates in USD. Treatment, final pricing and dates require provider confirmation. Optional activities may cost extra.</p><a class="home-text-link" href="#services-medical" data-public-route="medical">Explore all medical services →</a></div>
+  </section>`;
+};
+
   function mount(view, options) {
     unmount();
     const { escape: esc, money, openOffer, destinations, photoFallback, photoCredits } = options;
@@ -236,7 +246,7 @@ const GrowaMarketplace = (() => {
             <button type="button" data-cover-pause>Pause</button>
           </div>
         </section>
-        ${GrowaContent.home(options.savedTrip)}
+        ${GrowaContent.home(options.savedTrip,renderHomePackages(offers,esc,money,categoryPhotos))}
         </div>
         <div class="public-view" id="growa-services-view" ${["home","process","discover"].includes(options.initialRoute)?"hidden":""}>
         <section class="marketplace-section services-intro" id="services-section" aria-labelledby="marketplace-browse-title">

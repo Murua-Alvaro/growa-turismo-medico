@@ -1,7 +1,67 @@
 const GrowaMarketplace = (() => {
+  const assets = new URL('.', document.currentScript.src);
   const groups = ['All offers', 'Care packages', 'Clinic visits', 'Travel services'];
   const selected = new Set();
   const filters = { group: groups[0], specialty: '', query: '', sort: 'featured' };
+  let dispose = () => {};
+
+  function unmount() {
+    dispose();
+    dispose = () => {};
+  }
+
+  function mountCover(cover, fallback) {
+    const images = [...cover.querySelectorAll('.marketplace-slide img')];
+    const buttons = [...cover.querySelectorAll('[data-cover-slide]')];
+    const pause = cover.querySelector('[data-cover-pause]');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let visible = false;
+    let paused = motion.matches;
+    let timer;
+
+    function schedule() {
+      clearTimeout(timer);
+      cover.dataset.motion = visible && !paused && !document.hidden ? 'playing' : 'paused';
+      pause.textContent = paused ? 'Play' : 'Pause';
+      pause.setAttribute('aria-label', paused ? 'Play destination slideshow' : 'Pause destination slideshow');
+      if (cover.dataset.motion === 'playing') {
+        timer = setTimeout(() => select((current + 1) % images.length), 7000);
+      }
+    }
+
+    function select(index) {
+      current = index;
+      images.forEach((image, i) => image.parentElement.classList.toggle('is-current', i === index));
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+      schedule();
+    }
+
+    images.forEach((image, i) => {
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = fallback;
+        buttons[i].textContent = 'Mazatlán coast';
+      };
+    });
+    buttons.forEach((button, i) => { button.onclick = () => select(i); });
+    pause.onclick = () => { paused = !paused; schedule(); };
+    function preferenceChanged() { paused = motion.matches; schedule(); }
+    motion.addEventListener('change', preferenceChanged);
+    document.addEventListener('visibilitychange', schedule);
+    const observer = new IntersectionObserver(entries => {
+      visible = entries[0].intersectionRatio >= .25;
+      schedule();
+    }, { threshold: .25 });
+    observer.observe(cover);
+    select(0);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      motion.removeEventListener('change', preferenceChanged);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }
 
   function getOffers({ packages, catalog, hotels, destinations, packagePrice, transferPrice, money }) {
     return [
@@ -99,8 +159,15 @@ const GrowaMarketplace = (() => {
   }
 
   function mount(view, options) {
-    const { escape: esc, money, openOffer, heroPhoto, photoFallback, photoCredits } = options;
+    unmount();
+    const { escape: esc, money, openOffer, destinations, photoFallback, photoCredits } = options;
     const offers = getOffers(options);
+    const entryCards = [
+      ['Care packages', 'Care, lodging and an itinerary', destinations[0].image],
+      ['Clinic visits', 'Consultations by specialty', new URL('marketplace-clinic.webp', assets).href],
+      ['Travel services', 'Hotels and airport pickup', new URL('marketplace-stay.webp', assets).href]
+    ];
+    const categoryPhotos = Object.fromEntries(entryCards.map(([group, , photo]) => [group, photo]));
     const byId = new Map(offers.map(offer => [offer.id, offer]));
     const dialog = document.getElementById('market-detail');
     let detailTrigger;
@@ -109,36 +176,74 @@ const GrowaMarketplace = (() => {
     view.innerHTML = `
       <div class="marketplace">
         <section class="marketplace-cover" aria-labelledby="marketplace-title">
-          <div class="marketplace-copy">
-            <small>Mazatlán, Mexico</small>
-            <h1 id="marketplace-title">Find care.<br><em>Plan your stay.</em></h1>
-            <p>Compare care packages, clinic visits, hotels and airport transfers for your Mazatlán trip.</p>
-            <a class="local-market-link" href="#marketplace-services">Explore the local services map</a>
+          <div class="marketplace-scenes" aria-hidden="true">
+            ${destinations.map((place, i) => `<div class="marketplace-slide${i === 0 ? ' is-current' : ''}">
+              <img src="${esc(place.image)}" alt="" ${i === 0 ? 'fetchpriority="high"' : ''}>
+            </div>`).join('')}
           </div>
-          <img src="${esc(heroPhoto)}" alt="Olas Altas waterfront in Mazatlán">
+          <div class="marketplace-intro">
+            <div class="marketplace-copy">
+              <small>Mazatlán, Mexico</small>
+              <h1 id="marketplace-title">Find care.<br><em>Plan your stay.</em></h1>
+              <p>Compare care packages, clinic visits, hotels and airport transfers for your Mazatlán trip.</p>
+              <a class="local-market-link" href="#marketplace-services">Explore the local services map</a>
+            </div>
+            <form class="marketplace-search" role="search" aria-label="Search the marketplace">
+              <h2>Find an offer</h2>
+              <label>Search <input name="query" type="search" maxlength="100" placeholder="Dental, Centro…" value="${esc(filters.query)}"></label>
+              <label>Specialty or service <select name="specialty"></select></label>
+              <button class="action">Search offers</button>
+            </form>
+          </div>
+          <div class="marketplace-cover-controls" role="group" aria-label="Destination slideshow">
+            ${destinations.map((place, i) => `<button type="button" data-cover-slide="${i}" aria-pressed="${i === 0}">${esc(place.name)}</button>`).join('')}
+            <button type="button" data-cover-pause>Pause</button>
+          </div>
         </section>
-        <form class="marketplace-search" role="search" aria-label="Search the marketplace">
-          <label>Search <input name="query" type="search" maxlength="100" placeholder="Dental, Centro…" value="${esc(filters.query)}"></label>
-          <label>Specialty or service <select name="specialty"></select></label>
-          <button class="action">Search offers</button>
-        </form>
-        <section aria-labelledby="marketplace-list-title">
-          <div class="marketplace-types" role="group" aria-label="Offer type">
-            ${groups.map(group => `<button class="secondary marketplace-type" data-market-group="${group}" aria-pressed="${group === filters.group}">${group}</button>`).join('')}
+        <section class="marketplace-section" aria-labelledby="marketplace-browse-title">
+          <h2 id="marketplace-browse-title">What are you looking for?</h2>
+          <div class="marketplace-entry-grid">
+            ${entryCards.map(([group, description, photo]) => `<button type="button" class="marketplace-entry" data-market-start="${group}">
+              <img src="${esc(photo)}" alt="" loading="lazy">
+              <span><strong>${group}</strong><small>${description}</small></span>
+              <span class="marketplace-entry-action" aria-hidden="true">→</span>
+            </button>`).join('')}
           </div>
+        </section>
+        <section aria-labelledby="marketplace-list-title">
           <div class="marketplace-toolbar">
-            <div><h2 id="marketplace-list-title">Marketplace offers</h2><p>Demo catalog · Prices are estimates in USD.</p></div>
+            <div><h2 id="marketplace-list-title" tabindex="-1">Marketplace offers</h2><p>Demo catalog · Prices are estimates in USD.</p></div>
           <label class="marketplace-order">Sort by <select name="market-sort">
               <option value="featured">Featured</option><option value="price">Lowest listed amount</option><option value="name">Name A–Z</option>
             </select></label>
           </div>
-          <p class="marketplace-results-note" role="status"></p>
-          <div class="marketplace-results"></div>
+          <div class="marketplace-types" role="group" aria-label="Offer type">
+            ${groups.map(group => `<button class="secondary marketplace-type" data-market-group="${group}" aria-pressed="${group === filters.group}">${group}</button>`).join('')}
+          </div>
+          <div class="marketplace-result-controls">
+            <p class="marketplace-results-note" role="status"></p>
+            <div class="marketplace-carousel-buttons" role="group" aria-label="Browse offer cards" hidden>
+              <button type="button" class="secondary" data-market-carousel="-1" aria-label="Previous offers">←</button>
+              <button type="button" class="secondary" data-market-carousel="1" aria-label="Next offers">→</button>
+            </div>
+          </div>
+          <div class="marketplace-results" id="marketplace-offers" tabindex="0" role="region" aria-label="Offer cards"></div>
           <aside class="marketplace-compare" aria-label="Compare offers" hidden>
             <div><p></p><ul aria-label="Selected offers"></ul></div>
             <div><button class="secondary" data-market-clear>Clear</button>
               <button class="action" data-market-compare>Compare offers</button></div>
           </aside>
+        </section>
+        <section class="marketplace-section marketplace-districts" aria-labelledby="marketplace-district-title">
+          <div class="marketplace-district-intro">
+            <h2 id="marketplace-district-title">Explore Mazatlán by area</h2>
+            <p>Choose an area to see local services on the map.</p>
+          </div>
+          <div class="marketplace-district-grid">
+            ${Object.entries(GrowaLocalServices.areas).map(([key, label]) => `
+              <a href="#marketplace-services" data-market-area="${key}"><strong>${label}</strong><small></small><span aria-hidden="true">↗</span></a>
+            `).join('')}
+          </div>
         </section>
         <section id="marketplace-services" class="marketplace-local" aria-labelledby="local-services-heading"></section>
         <section class="marketplace-guide" aria-labelledby="marketplace-guide-title">
@@ -162,6 +267,7 @@ const GrowaMarketplace = (() => {
           </div>
         </section>
         ${photoCredits}
+        <p class="marketplace-image-note">Clinic and lodging category photos are illustrative.</p>
       </div>`;
 
     const form = view.querySelector('.marketplace-search');
@@ -170,14 +276,39 @@ const GrowaMarketplace = (() => {
     const status = view.querySelector('.marketplace-results-note');
     const compareBar = view.querySelector('.marketplace-compare');
     const compareButton = compareBar.querySelector('[data-market-compare]');
-    const cover = view.querySelector('.marketplace-cover img');
-    cover.onerror = () => {
-      cover.onerror = null;
-      cover.src = photoFallback;
-      cover.alt = 'Illustrated Mazatlán waterfront';
-    };
+    const carousel = view.querySelector('.marketplace-carousel-buttons');
+    const offerTitle = view.querySelector('#marketplace-list-title');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const stopCover = mountCover(view.querySelector('.marketplace-cover'), photoFallback);
     order.value = filters.sort;
     GrowaLocalServices.mount(view.querySelector('#marketplace-services'), esc);
+    const regionLinks = [...view.querySelectorAll('[data-market-area]')];
+    GrowaLocalServices.zoneTotals().then(totals => {
+      for (const link of regionLinks) {
+        if (link.isConnected) link.querySelector('small').textContent = (totals[link.dataset.marketArea] || 0) + ' services';
+      }
+    }).catch(() => {});
+
+    function updateCarousel() {
+      const maximum = resultList.scrollWidth - resultList.clientWidth;
+      carousel.hidden = maximum <= 4;
+      carousel.querySelector('[data-market-carousel="-1"]').disabled = resultList.scrollLeft <= 3;
+      carousel.querySelector('[data-market-carousel="1"]').disabled = resultList.scrollLeft >= maximum - 3;
+    }
+
+    function scrollToOffers() {
+      offerTitle.focus({ preventScroll: true });
+      offerTitle.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+    }
+
+    resultList.addEventListener('scroll', updateCarousel, { passive: true });
+    const carouselSize = new ResizeObserver(updateCarousel);
+    carouselSize.observe(resultList);
+    dispose = () => {
+      stopCover();
+      carouselSize.disconnect();
+      resultList.removeEventListener('scroll', updateCarousel);
+    };
 
     const inGroup = offer => filters.group === groups[0] || offer.group === filters.group;
 
@@ -216,9 +347,15 @@ const GrowaMarketplace = (() => {
       if (filters.sort === 'price') results.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || a.name.localeCompare(b.name));
       if (filters.sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name));
       status.textContent = results.length + (results.length === 1 ? ' offer' : ' offers');
-      resultList.innerHTML = results.map(offer => `
-        <article class="marketplace-card">
-          ${offer.image ? `<img src="${esc(offer.image.image)}" alt="${esc(offer.image.name)}, Mazatlán" loading="lazy">` : ''}
+      resultList.dataset.empty = !results.length;
+      resultList.innerHTML = results.map(offer => {
+        const photo = offer.image?.image || categoryPhotos[offer.group];
+        return `
+        <article class="marketplace-card" data-offer-kind="${offer.type}">
+          <figure class="marketplace-card-image">
+            <img src="${esc(photo)}" alt="${offer.image ? esc(offer.image.name) + ', Mazatlán' : ''}" loading="lazy">
+            ${offer.image ? '' : '<figcaption>Illustrative photo</figcaption>'}
+          </figure>
           <div class="marketplace-card-body">
             <span class="marketplace-card-type">${esc(offer.specialty)}</span>
             <h3>${esc(offer.name)}</h3>
@@ -234,11 +371,14 @@ const GrowaMarketplace = (() => {
               <button class="secondary" data-market-select="${offer.id}" aria-label="Compare ${esc(offer.name)}" aria-pressed="false">Compare</button>
             </div>
           </div>
-        </article>`).join('') || `
+        </article>`;
+      }).join('') || `
         <div class="marketplace-empty"><h3>No offers match your search</h3>
         <p>Try a different specialty, service or search term.</p>
         <button class="secondary" data-market-reset>Reset filters</button></div>`;
-      for (const photo of resultList.querySelectorAll('img')) photo.onerror = () => { photo.hidden = true; };
+      for (const photo of resultList.querySelectorAll('img')) photo.onerror = () => { photo.parentElement.hidden = true; };
+      resultList.scrollLeft = 0;
+      updateCarousel();
       updateCompare();
     }
 
@@ -301,18 +441,38 @@ const GrowaMarketplace = (() => {
       filters.query = form.elements.query.value.trim();
       filters.specialty = form.elements.specialty.value;
       renderResults();
+      scrollToOffers();
     };
-    form.elements.specialty.onchange = () => form.requestSubmit();
+    form.elements.specialty.onchange = () => {
+      filters.query = form.elements.query.value.trim();
+      filters.specialty = form.elements.specialty.value;
+      renderResults();
+    };
     order.onchange = () => {
       filters.sort = order.value;
       renderResults();
     };
 
     view.querySelector('.marketplace').onclick = event => {
+      const area = event.target.closest('[data-market-area]');
+      if (area) GrowaLocalServices.selectArea(area.dataset.marketArea);
       const button = event.target.closest('button');
       if (!button) return;
       const data = button.dataset;
       if (data.marketGroup) selectGroup(data.marketGroup);
+      if (data.marketStart) {
+        filters.query = filters.specialty = '';
+        form.elements.query.value = '';
+        selectGroup(data.marketStart);
+        scrollToOffers();
+      }
+      if (data.marketCarousel) {
+        const first = resultList.querySelector('.marketplace-card');
+        if (!first) return;
+        const span = first.getBoundingClientRect().width + (parseFloat(getComputedStyle(resultList).columnGap) || 0);
+        resultList.scrollBy({ left: span * Number(data.marketCarousel),
+          behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+      }
       if (data.marketDetail) showDetails(byId.get(data.marketDetail), button);
       if (data.marketSelect) {
         const id = data.marketSelect;
@@ -369,5 +529,5 @@ const GrowaMarketplace = (() => {
     renderResults();
   }
 
-  return { mount };
+  return { mount, unmount };
 })();

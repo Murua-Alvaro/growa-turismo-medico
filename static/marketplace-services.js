@@ -23,6 +23,7 @@ const GrowaLocalServices = (() => {
   };
   const pageSize = 24;
   let dispose = () => {};
+  let areaAction;
   let directoryRequest;
   let mapLibraryRequest;
 
@@ -299,8 +300,9 @@ const GrowaLocalServices = (() => {
     function changeZone(next) {
       zone = next;
       setPressed(areaButtons, 'localZone', zone);
-      applyFilters();
+      if (directoryState === 'ready') applyFilters();
     }
+    areaAction = changeZone;
 
     function selectPlace(place, recenter) {
       selected = place;
@@ -495,7 +497,19 @@ const GrowaLocalServices = (() => {
   function unmount() {
     dispose();
     dispose = () => {};
+    areaAction = null;
   }
 
-  return { mount, unmount };
+  function zoneTotals() {
+    return directory().then(data => {
+      const totals = {};
+      for (const place of data.places) totals[place.zone] = (totals[place.zone] || 0) + 1;
+      return totals;
+    });
+  }
+
+  return {
+    mount, unmount, zoneTotals, areas: Object.freeze(zones),
+    selectArea: area => { if (Object.hasOwn(zones, area)) areaAction?.(area); }
+  };
 })();

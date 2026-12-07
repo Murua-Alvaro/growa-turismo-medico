@@ -14,8 +14,10 @@
  <link href="/static/growa-editorial.css" rel="stylesheet">
  <link href="/static/explore-monochrome.css?v=explore-fix-20261102" rel="stylesheet">
  <link href="/static/growa-home-premium.css?v=2" rel="stylesheet">
+ <link rel="stylesheet" href="/static/services-menu.css?v=1">
+ <script src="/static/services-menu.js?v=1" defer></script>
  <script src="/static/agenda.js" defer></script>
- <script src="/static/app.js?v=home-premium-20261102" defer></script>
+ <script src="/static/app.js?v=services-nav-20261207" defer></script>
  <script src="/static/community.js" defer></script>
 </head>
 <body class="home-is-active">
@@ -23,12 +25,21 @@
 <header class="header">
  <div class="header-inner">
   <button class="brand" data-go="home" aria-label="Growa, inicio"><span class="brand-symbol">G</span><span>growa<small>HOSPITALITY</small></span></button>
-  <nav class="nav" id="main-nav" aria-label="Navegación principal">
-   <button class="nav-item selected" data-go="home">Inicio</button>
-   <a class="nav-item" href="/marketplace" lang="en">Marketplace</a>
-   <a class="nav-item" href="/red-medica">Red médica</a>
+  <nav class="nav" id="main-nav" aria-label="Main navigation" lang="en">
+   <button class="nav-item selected" data-go="home">Home</button>
+   <details class="services-menu">
+ <summary class="services-trigger" lang="en">Services <span aria-hidden="true">⌄</span></summary>
+ <div class="services-dropdown" aria-label="Service categories">
+  <a href="/services"><strong>All services</strong><small>Explore the full directory and marketplace</small></a>
+  <a href="/red-medica"><strong>Medical services</strong><small>Medical network, professionals and schedules</small></a>
+  <a href="/services?service=medical"><strong>Care packages &amp; clinics</strong><small>Consultations and coordinated care</small></a>
+  <a href="/services?service=transportation"><strong>Transportation</strong><small>Airport pickup and private transfers</small></a>
+  <a href="/services?service=tourism"><strong>Tourism services</strong><small>Guided walks and local experiences</small></a>
+  <a href="/services?service=accommodation"><strong>Accommodation</strong><small>Hotels and places to stay</small></a>
+ </div>
+</details>
   </nav>
-  <div class="header-actions"><span class="location-label">◉ Mazatlán, México</span><button class="btn outline" id="account-button">Iniciar sesión</button><button type="button" id="mobile-menu" class="mobile-menu-button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú principal">☰</button></div>
+  <div class="header-actions"><span class="location-label">◉ Mazatlán, México</span><button class="btn outline" id="account-button">Sign in</button><button type="button" id="mobile-menu" class="mobile-menu-button" aria-controls="main-nav" aria-expanded="false" aria-label="Open main menu">☰</button></div>
  </div>
 </header>
 

@@ -53,7 +53,7 @@ function go(view,writeHistory=true){
  }
  document.querySelector('.header')?.classList.remove('nav-open');
  const toggle=$('#mobile-menu');
- if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Abrir menú principal');toggle.textContent='☰';}
+ if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open main menu');toggle.textContent='☰';}
  $('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+view));
  document.body.classList.toggle('explore-is-active',view==='explore');
  document.body.classList.toggle('home-is-active',view==='home');
@@ -67,7 +67,7 @@ function go(view,writeHistory=true){
 }
 function setAccount(){
  const button=$('#account-button');
- button.textContent=state.user?'Salir · '+state.user.name.split(' ')[0]:'Iniciar sesión';
+ button.textContent=state.user?'Sign out · '+state.user.name.split(' ')[0]:'Sign in';
  $$('.private').forEach(n=>n.hidden=!state.user || !['admin','coordinator','provider'].includes(state.user.role));
  window.GrowaCommunity?.syncAuth();
 }
@@ -456,7 +456,7 @@ function bind(){
   const header=document.querySelector('.header');
   const open=header.classList.toggle('nav-open');
   $('#mobile-menu').setAttribute('aria-expanded',String(open));
-  $('#mobile-menu').setAttribute('aria-label',open?'Cerrar menú principal':'Abrir menú principal');
+  $('#mobile-menu').setAttribute('aria-label',open?'Close main menu':'Open main menu');
   $('#mobile-menu').textContent=open?'×':'☰';
  };
  $('[data-go]').forEach(btn=>btn.onclick=event=>{

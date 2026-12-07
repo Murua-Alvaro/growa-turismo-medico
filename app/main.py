@@ -75,8 +75,12 @@ async def headers(request,call_next):
 
 @app.get("/marketplace", include_in_schema=False)
 @app.get("/marketplace/", include_in_schema=False)
-def marketplace_page():
-    return RedirectResponse("/static/trip-planner.html#marketplace")
+@app.get("/services", include_in_schema=False)
+@app.get("/services/", include_in_schema=False)
+def marketplace_page(service: str = ""):
+    allowed = {"medical", "transportation", "tourism", "accommodation"}
+    query = "?service=" + service if service in allowed else ""
+    return RedirectResponse("/static/trip-planner.html" + query + "#marketplace")
 
 
 @app.get("/marketplace/local", include_in_schema=False)

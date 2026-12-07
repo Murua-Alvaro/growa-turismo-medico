@@ -4,6 +4,13 @@ const GrowaMarketplace = (() => {
   const selected = new Set();
   const filters = { group: groups[0], specialty: '', query: '', sort: 'featured' };
   let dispose = () => {};
+  let lastService;
+  const serviceRoutes = {
+    medical: ['Clinic visits', ''],
+    transportation: ['Travel services', 'Ground transport'],
+    tourism: ['Travel services', 'Local experiences'],
+    accommodation: ['Travel services', 'Accommodation']
+  };
 
   function unmount() {
     dispose();
@@ -117,6 +124,23 @@ const GrowaMarketplace = (() => {
         type: 'hotel',
         key: name
       })),
+      ...packages.map((trip,index) => ({
+        id: 'tour-' + index,
+        group: 'Travel services',
+        specialty: 'Local experiences',
+        location: index === 0 ? 'Olas Altas' : 'Historic Center',
+        name: trip.tour,
+        copy: 'Explore Mazatlán on an optional guided walk included in the sample trip planner.',
+        image: destinations[trip.photo],
+        tags: ['Guided walk', 'Optional package activity'],
+        price: trip.tourCost,
+        unit: 'USD per traveler · estimate',
+        includes: 'Optional guided walk offered with ' + trip.title + '.',
+        extra: 'This is a sample experience, not a confirmed booking. Open the package to include or skip the walk.',
+        action: 'View package with this experience',
+        type: 'tour',
+        key: index
+      })),
       {
         id: 'airport-pickup',
         group: 'Travel services',
@@ -162,10 +186,19 @@ const GrowaMarketplace = (() => {
     unmount();
     const { escape: esc, money, openOffer, destinations, photoFallback, photoCredits } = options;
     const offers = getOffers(options);
+    const requested = options.service || '';
+    const newRoute = requested !== lastService;
+    const preset = Object.hasOwn(serviceRoutes, requested) ? serviceRoutes[requested] : null;
+    if (newRoute) {
+      lastService = requested;
+      filters.group = preset?.[0] || groups[0];
+      filters.specialty = preset?.[1] || '';
+      filters.query = '';
+    }
     const entryCards = [
       ['Care packages', 'Care, lodging and an itinerary', destinations[0].image],
       ['Clinic visits', 'Consultations by specialty', new URL('marketplace-clinic.webp', assets).href],
-      ['Travel services', 'Hotels and airport pickup', new URL('marketplace-stay.webp', assets).href]
+      ['Travel services', 'Hotels, airport pickup and local experiences', new URL('marketplace-stay.webp', assets).href]
     ];
     const categoryPhotos = Object.fromEntries(entryCards.map(([group, , photo]) => [group, photo]));
     const byId = new Map(offers.map(offer => [offer.id, offer]));
@@ -188,7 +221,7 @@ const GrowaMarketplace = (() => {
               <p>Compare care packages, clinic visits, hotels and airport transfers for your Mazatlán trip.</p>
               <a class="local-market-link" href="#marketplace-services">Explore the local services map</a>
             </div>
-            <form class="marketplace-search" role="search" aria-label="Search the marketplace">
+            <form class="marketplace-search" role="search" aria-label="Search services">
               <h2>Find an offer</h2>
               <label>Search <input name="query" type="search" maxlength="100" placeholder="Dental, Centro…" value="${esc(filters.query)}"></label>
               <label>Specialty or service <select name="specialty"></select></label>
@@ -212,7 +245,7 @@ const GrowaMarketplace = (() => {
         </section>
         <section aria-labelledby="marketplace-list-title">
           <div class="marketplace-toolbar">
-            <div><h2 id="marketplace-list-title" tabindex="-1">Marketplace offers</h2><p>Demo catalog · Prices are estimates in USD.</p></div>
+            <div><h2 id="marketplace-list-title" tabindex="-1">Service offers</h2><p>Demo catalog · Prices are estimates in USD.</p></div>
           <label class="marketplace-order">Sort by <select name="market-sort">
               <option value="featured">Featured</option><option value="price">Lowest listed amount</option><option value="name">Name A–Z</option>
             </select></label>
@@ -535,6 +568,7 @@ const GrowaMarketplace = (() => {
     };
     updateSpecialties();
     renderResults();
+    if(newRoute && preset)requestAnimationFrame(()=>{if(offerTitle.isConnected)scrollToOffers();});
   }
 
   return { mount, unmount };

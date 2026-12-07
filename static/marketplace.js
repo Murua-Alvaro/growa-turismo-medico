@@ -210,6 +210,7 @@ const GrowaMarketplace = (() => {
 
     view.innerHTML = `
       <div class="marketplace">
+        <div class="public-view" id="growa-home-view" ${["home","process","discover"].includes(options.initialRoute)?"":"hidden"}>
         <section class="marketplace-cover" aria-labelledby="marketplace-title">
           <div class="marketplace-scenes" aria-hidden="true">
             ${destinations.map((place, i) => `<div class="marketplace-slide${i === 0 ? ' is-current' : ''}">
@@ -221,7 +222,7 @@ const GrowaMarketplace = (() => {
               <small>Mazatlán, Mexico</small>
               <h1 id="marketplace-title">Find care.<br><em>Plan your stay.</em></h1>
               <p>Compare care packages, clinic visits, hotels and airport transfers for your Mazatlán trip.</p>
-              <div class="home-cover-actions"><a class="local-market-link" href="#services" data-public-route="all">Explore services →</a><a class="home-cover-secondary" href="#how-it-works" data-public-route="process">How Growa works ↓</a><a class="home-cover-secondary" href="#marketplace-services">Local map ↗</a></div>
+              <div class="home-cover-actions"><a class="local-market-link" href="#services" data-public-route="all">Explore services →</a><a class="home-cover-secondary" href="#how-it-works" data-public-route="process">How Growa works ↓</a><a class="home-cover-secondary" href="#marketplace-services" data-public-route="map">Local map ↗</a></div>
             </div>
             <form class="marketplace-search" role="search" aria-label="Search services">
               <h2>Find an offer</h2>
@@ -236,27 +237,22 @@ const GrowaMarketplace = (() => {
           </div>
         </section>
         ${GrowaContent.home(options.savedTrip)}
+        </div>
+        <div class="public-view" id="growa-services-view" ${["home","process","discover"].includes(options.initialRoute)?"hidden":""}>
         <section class="marketplace-section services-intro" id="services-section" aria-labelledby="marketplace-browse-title">
           ${GrowaContent.services(offers,Object.keys(GrowaLocalServices.areas).length)}
-          <div class="marketplace-entry-grid">
-            ${entryCards.map(([group, description, photo]) => `<button type="button" class="marketplace-entry" data-market-start="${group}">
-              <img src="${esc(photo)}" alt="" loading="lazy">
-              <span><strong>${group}</strong><small>${description}</small></span>
-              <span class="marketplace-entry-action" aria-hidden="true">→</span>
-            </button>`).join('')}
-          </div>
         </section>
         <section class="service-catalog-section" aria-labelledby="marketplace-list-title">
           <div class="service-context" id="service-context" hidden></div>
           <div class="marketplace-toolbar">
-            <div><h2 id="marketplace-list-title" tabindex="-1">Service offers</h2><p>Demo catalog · Prices are estimates in USD.</p></div>
+            <div><h2 id="marketplace-list-title" tabindex="-1">Offers</h2><p>Sample planning offers · Estimates in USD</p></div>
           <label class="marketplace-order">Sort by <select name="market-sort">
               <option value="featured">Featured</option><option value="price">Lowest listed amount</option><option value="name">Name A–Z</option>
             </select></label>
           </div>
           <form class="service-search" role="search" aria-label="Filter service offers"><label>Search offers<input type="search" name="query" maxlength="100" placeholder="Specialty, name or neighborhood"></label><label>Service or specialty<select name="specialty"></select></label><button class="action" type="submit">Search</button><button class="secondary" type="button" data-market-reset>Reset</button></form>
-          <div class="marketplace-types" role="group" aria-label="Offer type">
-            ${groups.map(group => `<button class="secondary marketplace-type" data-market-group="${group}" aria-pressed="${group === filters.group}">${group}</button>`).join('')}
+          <div class="marketplace-types" id="medical-subtypes" role="group" aria-label="Medical offer type" hidden>
+            ${["Medical services","Care packages","Clinic visits"].map(group => `<button class="secondary marketplace-type" data-market-group="${group}" aria-pressed="${group === filters.group}">${group==="Medical services"?"All medical offers":group}</button>`).join('')}
           </div>
           <div class="marketplace-result-controls">
             <p class="marketplace-results-note" role="status"></p><div class="service-view-toggle" role="group" aria-label="Offer display"><button class="secondary" type="button" data-market-view="carousel" aria-pressed="true">Carousel</button><button class="secondary" type="button" data-market-view="grid" aria-pressed="false">All cards</button></div>
@@ -315,11 +311,16 @@ const GrowaMarketplace = (() => {
         </section>
         ${photoCredits}
         <p class="marketplace-image-note">Clinic and lodging category photos are illustrative.</p>
+        </div>
       </div>`;
 
     const form = view.querySelector('.marketplace-search');
     const catalogForm=view.querySelector('.service-search');
     const context=view.querySelector('#service-context');
+    const homeView=view.querySelector("#growa-home-view");
+    const servicesView=view.querySelector("#growa-services-view");
+    const medicalSubtypes=view.querySelector("#medical-subtypes");
+    let currentRoute=options.initialRoute||"home";
     let displayMode='carousel';
     const order = view.querySelector('[name="market-sort"]');
     const resultList = view.querySelector('.marketplace-results');
@@ -374,10 +375,10 @@ const GrowaMarketplace = (() => {
     function updateSpecialties() {
       const specialties = [...new Set(offers.filter(inGroup).map(offer => offer.specialty))].sort();
       if (!specialties.includes(filters.specialty)) filters.specialty = '';
-      form.elements.specialty.innerHTML = '<option value="">All services</option>' +
-        specialties.map(specialty => `<option>${esc(specialty)}</option>`).join('');
-      form.elements.specialty.value = filters.specialty;
-      catalogForm.elements.specialty.innerHTML=form.elements.specialty.innerHTML;
+      const selectOptions=values=>'<option value="">All specialties</option>'+values.map(specialty=>`<option>${esc(specialty)}</option>`).join('');
+      form.elements.specialty.innerHTML=selectOptions([...new Set(offers.map(offer=>offer.specialty))].sort());
+      form.elements.specialty.value=filters.specialty;
+      catalogForm.elements.specialty.innerHTML=selectOptions(specialties);
       catalogForm.elements.specialty.value=filters.specialty;
       catalogForm.elements.query.value=filters.query;
     }
@@ -423,7 +424,7 @@ const GrowaMarketplace = (() => {
             <h3>${esc(offer.name)}</h3>
             <p class="marketplace-card-loc">${esc(offer.location)} · ${esc(offer.group)}</p>
             <p>${esc(offer.copy)}</p>
-            <ul>${offer.tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul><details class="service-offer-details"><summary>Included &amp; important details</summary><p><strong>Included:</strong> ${esc(offer.includes)}</p><p><strong>Confirm:</strong> ${esc(offer.extra)}</p></details>
+            <ul>${offer.tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul>
             <div class="marketplace-card-price">
               <strong>${offer.price === null ? 'Quote needed' : money(offer.price)}</strong>
               <span>${esc(offer.unit || 'Confirm with provider')}</span>
@@ -513,12 +514,12 @@ const GrowaMarketplace = (() => {
     catalogForm.elements.specialty.onchange=()=>syncSearch(catalogForm);
     form.onsubmit = event => {
       event.preventDefault();
+      filters.group=groups[0];
       syncSearch(form);
-      scrollToOffers();
+      options.showSearchResults();
     };
-    form.elements.specialty.onchange = () => {
-      syncSearch(form);
-    };
+    // Home search inputs are applied only on submit, so they do not alter hidden services.
+    form.elements.specialty.onchange = null;
     order.onchange = () => {
       filters.sort = order.value;
       renderResults();
@@ -537,7 +538,7 @@ const GrowaMarketplace = (() => {
         for(const control of view.querySelectorAll('[data-market-view]'))control.setAttribute('aria-pressed',String(control.dataset.marketView===displayMode));
         updateCarousel();
       }
-      if(data.marketGroup){renderContext('');filters.specialty='';selectGroup(data.marketGroup);}
+      if(data.marketGroup){filters.specialty='';selectGroup(data.marketGroup);}
       if (data.marketStart) {
         renderContext('');
         filters.query = filters.specialty = '';
@@ -583,8 +584,9 @@ const GrowaMarketplace = (() => {
         filters.query = '';
         filters.specialty = '';
         form.elements.query.value = '';
-        renderContext('');
-        selectGroup(groups[0]);
+        const target=Object.hasOwn(serviceRoutes,currentRoute)?serviceRoutes[currentRoute]:null;
+        filters.specialty=target?.[1]||'';
+        selectGroup(target?.[0]||groups[0]);
         catalogForm.elements.query.focus();
       }
     };
@@ -608,41 +610,62 @@ const GrowaMarketplace = (() => {
     updateSpecialties();
     renderResults();
     renderContext(requested);
-    navigate = route => {
-      if(route==='home'){
-        window.scrollTo({top:0,behavior:reduceMotion.matches?'instant':'smooth'});
-        return;
-      }
-      if(route==='process'||route==='discover'){
-        const section=view.querySelector(route==='process'?'#how-it-works':'#discover-mazatlan');
-        section?.querySelector('h2')?.focus({preventScroll:true});
-        section?.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+    navigate = (route,{preserveFilters=false}={}) => {
+      const wasHome=!homeView.hidden;
+      const isHome=['home','process','discover'].includes(route);
+      const previousRoute=currentRoute;
+      currentRoute=route;
+      homeView.hidden=!isHome;
+      servicesView.hidden=isHome;
+      if(isHome){
+        if(route==='home'){
+          window.scrollTo(0,0);
+          const heading=homeView.querySelector('h1');
+          heading?.setAttribute('tabindex','-1');
+          heading?.focus({preventScroll:true});
+        }else{
+          const section=homeView.querySelector(route==='process'?'#how-it-works':'#discover-mazatlan');
+          section?.querySelector('h2')?.focus({preventScroll:true});
+          section?.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+        }
         return;
       }
       if(route==='map'){
-        const map=view.querySelector('#marketplace-services');
-        map?.querySelector('h2')?.focus({preventScroll:true});
-        map?.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+        if(wasHome){renderContext('');medicalSubtypes.hidden=true;}
+        requestAnimationFrame(()=>{
+          if(!servicesView.isConnected||servicesView.hidden)return;
+          GrowaLocalServices.refreshMap();
+          const map=view.querySelector('#marketplace-services');
+          map?.querySelector('h2')?.focus({preventScroll:true});
+          map?.scrollIntoView({block:'start',behavior:'instant'});
+        });
         return;
       }
       const target=Object.hasOwn(serviceRoutes,route)?serviceRoutes[route]:null;
-      filters.query='';
-      form.elements.query.value='';
-      filters.specialty=target?.[1]||'';
+      if(!preserveFilters){
+        filters.query='';
+        form.elements.query.value='';
+        filters.specialty=target?.[1]||'';
+        filters.group=target?.[0]||groups[0];
+      }
       lastService=target?route:'';
       renderContext(target?route:'');
-      selectGroup(target?.[0]||groups[0]);
+      medicalSubtypes.hidden=route!=='medical';
+      for(const link of view.querySelectorAll('[data-service-category]')){
+        if(link.dataset.serviceCategory===route)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+      }
+      selectGroup(filters.group);
+      window.scrollTo(0,0);
+      const title=view.querySelector('#marketplace-browse-title');
+      title?.focus({preventScroll:true});
       requestAnimationFrame(()=>{
-        if(!offerTitle.isConnected)return;
-        if(target){context.querySelector('h3')?.focus({preventScroll:true});context.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});}
-        else{
-          const title=view.querySelector('#marketplace-browse-title');
-          title.focus({preventScroll:true});
-          title.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
-        }
+        if(!servicesView.isConnected||servicesView.hidden)return;
+        updateCarousel();
+        GrowaLocalServices.refreshMap();
+        if(preserveFilters)scrollToOffers();
       });
     };
   }
 
-  return { mount, unmount, navigate: route=>navigate(route) };
+  return { mount, unmount, navigate: (route,options)=>navigate(route,options) };
 })();

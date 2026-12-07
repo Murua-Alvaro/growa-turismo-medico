@@ -56,7 +56,15 @@ def test_standalone_navigation_and_assets():
         shell=client.get(home.headers["location"].split("#")[0]).text
         assert 'data-public-route="home"' in shell
         assert 'data-public-route="transportation"' in shell
-        assert 'marketplace.js?v=home-services-2' in shell
+        assert 'services-main-link' in shell
+        marketplace=client.get("/static/marketplace.js").text
+        assert 'id="growa-home-view"' in marketplace
+        assert 'id="growa-services-view"' in marketplace
+        assert 'homeView.hidden=!isHome' in marketplace
+        assert 'servicesView.hidden=isHome' in marketplace
+        assert 'class="marketplace-entry-grid"' not in marketplace
+        assert 'Included &amp; important details' not in marketplace
+        assert 'marketplace.js?v=separate-views-1' in shell
         services=client.get("/services?service=medical", follow_redirects=False)
         assert services.status_code==307
         assert services.headers["location"].endswith("#services-medical")

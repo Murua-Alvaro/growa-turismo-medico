@@ -28,6 +28,7 @@ const GrowaLocalServices = (() => {
   let dispose = () => {};
   let areaAction;
   let typeAction;
+  let resizeAction;
   let directoryRequest;
   let mapLibraryRequest;
 
@@ -346,6 +347,7 @@ const GrowaLocalServices = (() => {
       if (directoryState === 'ready') applyFilters();
     }
     areaAction = changeZone;
+    resizeAction=()=>{if(active&&ready&&mode==='map')map.resize();};
 
     function selectPlace(place, recenter) {
       selected = place;
@@ -544,6 +546,7 @@ const GrowaLocalServices = (() => {
     dispose = () => {};
     areaAction = null;
     typeAction = null;
+    resizeAction = null;
   }
 
   function zoneTotals() {
@@ -564,6 +567,7 @@ const GrowaLocalServices = (() => {
   return {
     mount, unmount, zoneTotals, summary, areas: Object.freeze(zones),
     selectArea: area => { if (Object.hasOwn(zones, area)) areaAction?.(area); },
-    selectType: type => { if(Object.hasOwn(categories,type))typeAction?.(type); }
+    selectType: type => { if(Object.hasOwn(categories,type))typeAction?.(type); },
+    refreshMap:()=>resizeAction?.()
   };
 })();

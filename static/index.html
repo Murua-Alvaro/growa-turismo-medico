@@ -13,9 +13,9 @@
  <link href="/static/styles.css" rel="stylesheet">
  <link href="/static/growa-editorial.css" rel="stylesheet">
  <link href="/static/explore-monochrome.css?v=explore-fix-20261102" rel="stylesheet">
- <link href="/static/growa-home-premium.css?v=2" rel="stylesheet">
+ <link href="/static/growa-home-premium.css?v=unified-20261207" rel="stylesheet">
  <script src="/static/agenda.js" defer></script>
- <script src="/static/app.js?v=home-premium-20261102" defer></script>
+ <script src="/static/app.js?v=unified-20261207" defer></script>
  <script src="/static/community.js" defer></script>
 </head>
 <body class="home-is-active">
@@ -23,24 +23,13 @@
 <header class="header">
  <div class="header-inner">
   <button class="brand" data-go="home" aria-label="Growa, inicio"><span class="brand-symbol">G</span><span>growa<small>HOSPITALITY</small></span></button>
-  <nav class="nav" id="main-nav" aria-label="Secciones">
-   <button class="nav-item selected" data-go="home">Inicio</button>
-   <a class="nav-item" href="/explorar">Explorar</a>
-   <a class="nav-item" href="/odontologia">Odontología</a>
-   <a class="nav-item" href="/mi-proceso">Mi proceso</a>
-   <a class="nav-item" href="/red-medica">Red médica</a>
-   <a class="nav-item" href="/experiencia">Recorrido interactivo</a>
+  <nav class="nav" id="main-nav" aria-label="Navegación principal">
+   <a class="nav-item selected" data-go="home" href="/">Inicio</a>
+   <a class="nav-item" data-go="explore" href="/#explorar">Explorar</a>
+   <a class="nav-item" data-go="mazatlan" href="/#descubre-mazatlan">Descubre Mazatlán</a>
+   <a class="nav-item" data-go="allies" href="/#aliados">Aliados</a>
    <button class="nav-item" data-go="planner">Planificar</button>
-   <a href="/mazatlan" class="nav-item">Descubre Mazatlán ↗</a>
-   <details class="nav-mega"><summary class="nav-item nav-mega-trigger">Secciones <span aria-hidden="true">⌄</span></summary><div class="nav-mega-panel">
-     <a href="/mazatlan/historia"><span>01</span><strong>Historia del puerto</strong><small>Una cronología completa</small></a>
-     <a href="/mazatlan/lugares"><span>02</span><strong>Lugares de interés</strong><small>Fichas individuales</small></a>
-     <a href="/mazatlan/cultura"><span>03</span><strong>Cultura y tradiciones</strong><small>Patrimonio vivo</small></a>
-     <a href="/mazatlan/guia"><span>04</span><strong>Guía del visitante</strong><small>Recorridos y preguntas</small></a>
-   </div></details>
-   <button class="nav-item" data-go="community">Comunidad</button>
    <button class="nav-item private" data-go="trips">Itinerarios</button>
-   <button class="nav-item private" data-go="partners">Aliados</button>
   </nav>
   <div class="header-actions"><span class="location-label">◉ Mazatlán, México</span><button class="btn outline" id="account-button">Iniciar sesión</button><button type="button" id="mobile-menu" class="mobile-menu-button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú principal">☰</button></div>
  </div>
@@ -54,7 +43,7 @@
    <div class="eyebrow">ATENCIÓN · ESTANCIA · DESTINO</div>
    <h1>Tu visita a Mazatlán, <em>mejor conectada.</em></h1>
    <p>Explora opciones de atención odontológica, organiza tu estancia y conoce el destino. Información y herramientas para que cada paso de tu viaje sea más sencillo.</p>
-   <div class="hero-buttons"><a class="btn dark" href="/odontologia">Explorar odontología <span aria-hidden="true">↗</span></a><a class="btn light" href="/experiencia">Ver la experiencia <span aria-hidden="true">↗</span></a><button class="btn light" data-go="explore">Ver hospedaje y servicios <span aria-hidden="true">↗</span></button></div>
+   <div class="hero-buttons"><a class="btn dark" data-go="explore" href="/#explorar">Explorar servicios <span aria-hidden="true">↓</span></a><a class="btn light" href="/odontologia">Odontología <span aria-hidden="true">↗</span></a></div>
    <div class="hero-meta"><span>DIRECTORIO INDEPENDIENTE</span><span>SERVICIOS SUJETOS A CONFIRMACIÓN</span></div>
   </div>
   <div class="hero-photo" aria-label="Vista del puerto de Mazatlán, fotografía ilustrativa">
@@ -77,35 +66,40 @@
   <div class="assurance-item"><span class="assurance-icon" aria-hidden="true">02</span><div><strong>Compara con claridad</strong><p>Consulta precios de referencia y condiciones declaradas.</p></div></div>
   <div class="assurance-item"><span class="assurance-icon" aria-hidden="true">03</span><div><strong>Diseña tu itinerario</strong><p>Coordina alternativas sujetas a confirmación de cada proveedor.</p></div></div>
  </div>
- <section class="content-section">
-  <div class="section-head"><div><span class="overline">01 / SERVICIOS</span><h2>Todo lo necesario para <em>planear tu visita.</em></h2><p>Información organizada por categorías para explorar opciones y preparar tu estancia con claridad.</p></div></div>
-  <div class="category-showcase">
-   <button class="showcase show-hotel" data-category="hotel"><span class="showcase-number">01 / Hospedaje</span><strong>Encuentra un lugar para estar bien.</strong><span class="showcase-link">Ver alojamientos <b>↗</b></span></button>
-   <a class="showcase show-medical" href="/odontologia"><span class="showcase-number">02 / Odontología</span><strong>Explora clínicas, tratamientos y estancias.</strong><span class="showcase-link">Conocer odontología <b>↗</b></span></a>
-   <button class="showcase show-transport" data-category="transporte"><span class="showcase-number">03 / Movilidad</span><strong>Muévete sin complicaciones.</strong><span class="showcase-link">Ver transportes <b>↗</b></span></button>
-   <button class="showcase show-business" data-category="negocio"><span class="showcase-number">04 / Comercio</span><strong>Todo lo que hace cómoda tu visita.</strong><span class="showcase-link">Explorar negocios <b>↗</b></span></button>
+ <section id="view-explore" class="home-section" aria-labelledby="explorar">
+  <div id="explorar" class="home-anchor"></div>
+  <div class="explore-catalog" id="explore-catalog-anchor">
+  <div class="explore-chapter-head">
+   <div><span class="overline">01 / EXPLORAR</span><h2>Encuentra lo que necesitas.</h2></div>
+   <p>Busca por nombre, zona o características. Examina las opciones y conoce los detalles antes de contactar o planificar.</p>
   </div>
- </section>
- <section class="dental-feature" aria-labelledby="dental-feature-title">
-  <div class="dental-feature-body"><span class="overline">02 / ODONTOLOGÍA EN MAZATLÁN</span>
-   <h2 id="dental-feature-title">Odontología y hospitalidad, <em>en un mismo viaje.</em></h2>
-   <p>Explora tratamientos, compara perfiles de odontología y prepara una estancia en Mazatlán. Con información clara sobre los proveedores y sus condiciones de verificación.</p>
-   <a class="btn dark" href="/odontologia">Entrar a odontología <span aria-hidden="true">↗</span></a>
+  <div class="explore-toolbar" role="search" aria-label="Búsqueda de servicios">
+   <label class="explore-field explore-field-search"><span class="explore-field-label">¿QUÉ ESTÁS BUSCANDO?</span><span class="search-input"><span class="explore-search-icon" aria-hidden="true">⌕</span><input id="catalog-q" type="search" placeholder="Busca hoteles, profesionales, traslados…" autocomplete="off" aria-label="Buscar servicios por nombre o características"></span></label>
+   <label class="explore-field explore-field-zone"><span class="explore-field-label">UBICACIÓN</span><select id="catalog-zone" aria-label="Zona"><option value="">Todas las zonas</option></select></label>
+   <label class="explore-field explore-field-price"><span class="explore-field-label">PRESUPUESTO</span><select id="catalog-price" aria-label="Precio máximo"><option value="0">Sin límite</option><option value="1000">Hasta $1,000</option><option value="2000">Hasta $2,000</option><option value="3000">Hasta $3,000</option></select></label>
+   <button type="button" class="explore-map-toggle" id="toggle-map"><span aria-hidden="true">⌖</span> Ver mapa</button>
   </div>
-  <div class="dental-feature-media" role="img" aria-label="Fotografía ilustrativa de una recepción dental moderna, no correspondiente a un proveedor de Growa"><span class="dental-feature-credit">Imagen ilustrativa · <a href="https://www.pexels.com/photo/a-dental-clinic-reception-desk-6809645/" target="_blank" rel="noopener noreferrer">Pavel Danilyuk · Pexels</a></span></div>
+  <div class="explore-category-wrap"><span class="explore-filter-label">EXPLORAR POR CATEGORÍA</span><div class="category-pills" id="category-pills" role="group" aria-label="Categoría de servicios"></div></div>
+  <div class="filter-row"><span class="explore-filter-label">FILTRAR POR</span><label><input id="filter-access" type="checkbox"> Accesibilidad</label><label><input id="filter-english" type="checkbox"> Atención en inglés</label><label><input id="filter-verified" type="checkbox"> Verificados</label><button type="button" class="simple-link" id="clear-filters">Restablecer filtros <span aria-hidden="true">↺</span></button></div>
+  <div class="results-heading"><div><h2 id="results-title">Opciones para tu estancia</h2><p id="results-count" role="status" aria-live="polite">Cargando oferta...</p></div><div class="results-tools"><label class="sort-control"><span>ORDENAR POR</span><select id="catalog-sort" aria-label="Ordenar resultados"><option value="default">Relevancia del catálogo</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option><option value="name">Nombre A–Z</option></select></label></div></div>
+  <div class="explore-layout"><div class="listing-grid" id="results"></div><div id="map-panel" class="map-panel" hidden><div id="map"></div><small>Ubicaciones ilustrativas en demostración.</small></div></div>
+  <p class="explore-disclaimer">INFORMACIÓN IMPORTANTE — Las fichas de demostración no representan ofertas reales. Los precios, servicios, disponibilidades y condiciones publicados por terceros requieren confirmación directa.</p>
+ </div>
  </section>
- <section class="content-section">
-  <div class="section-head"><div><span class="overline">03 / DIRECTORIO</span><h2>Explora algunos <em>servicios del catálogo.</em></h2><p>Perfiles de demostración. Importes, disponibilidad y servicios sujetos a confirmación.</p></div><button class="simple-link" data-go="explore">Ver todas las opciones ↗</button></div>
-  <div class="listing-grid featured-listings" id="featured"></div>
+ <section class="home-section home-destination" id="descubre-mazatlan" aria-labelledby="destination-title">
+  <div class="section-head"><div><span class="overline">02 / DESTINO</span><h2 id="destination-title">Descubre Mazatlán.</h2><p>Conoce el puerto mientras organizas tu visita. Explora su historia, sus lugares y su cultura sin salir del inicio.</p></div><a class="simple-link" href="/mazatlan">Guía completa ↗</a></div>
+  <div class="home-destination-grid">
+   <article class="destination-card"><figure><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Plazuela_Machado_Mazatl%C3%A1n.jpg?width=800" alt="Plazuela Machado en el Centro Histórico"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Plazuela_Machado_Mazatl%C3%A1n.jpg" target="_blank" rel="noopener noreferrer">Gzzz · CC BY-SA 4.0</a></figcaption></figure><div class="destination-card-copy"><span class="overline">HISTORIA</span><h3>El corazón del puerto.</h3><p>Recorre el Centro Histórico, la Plazuela Machado y el patrimonio arquitectónico de la ciudad.</p><details><summary>Conocer más</summary><p>La Plazuela Machado y el Teatro Ángela Peralta reúnen parte de la memoria cultural del puerto. Explora sus calles y espacios públicos a tu ritmo.</p><a class="simple-link" href="/mazatlan/historia">Cronología completa ↗</a></details></div></article>
+   <article class="destination-card"><figure><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Olas_Altas%2C_Mazatl%C3%A1n.jpg?width=800" alt="Paseo de Olas Altas"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Olas_Altas%2C_Mazatl%C3%A1n.jpg" target="_blank" rel="noopener noreferrer">David Adame · CC BY-SA 4.0</a></figcaption></figure><div class="destination-card-copy"><span class="overline">LUGARES</span><h3>Entre el mar y la ciudad.</h3><p>Desde Olas Altas hasta el Malecón y el Faro, descubre distintos recorridos por Mazatlán.</p><details><summary>Conocer más</summary><p>El Malecón permite caminar junto al mar; el Faro ofrece una perspectiva del puerto. Consulta condiciones de acceso antes de tu visita.</p><a class="simple-link" href="/mazatlan/lugares">Ver lugares de interés ↗</a></details></div></article>
+   <article class="destination-card"><figure><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Teatro_angela_peralta.jpg?width=800" alt="Teatro Ángela Peralta"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Teatro_angela_peralta.jpg" target="_blank" rel="noopener noreferrer">Juanjosegzl · CC BY-SA 3.0</a></figcaption></figure><div class="destination-card-copy"><span class="overline">CULTURA</span><h3>Una ciudad que se vive.</h3><p>Gastronomía, música, arquitectura y tradiciones que dan identidad al destino.</p><details><summary>Conocer más</summary><p>El Carnaval, el teatro y los mercados forman parte de la vida cultural de Mazatlán. Consulta las actividades disponibles durante tu estancia.</p><a class="simple-link" href="/mazatlan/cultura">Cultura y tradiciones ↗</a></details></div></article>
+  </div>
+  <div class="home-inline-links"><a href="/mazatlan/guia">Guía del visitante ↗</a><button class="simple-link" data-go="community">Conecta con la comunidad ↗</button></div>
  </section>
- <section class="destination-feature">
-  <div class="destination-feature-copy"><span class="overline">04 / MAZATLÁN</span><h2>Un destino con identidad, cultura y mar.</h2><p>Desde las calles del Centro Histórico hasta los paseos junto al mar. Conoce sus lugares, descubre la cultura local y conecta con personas que quieran compartir la experiencia de visitar el puerto.</p><div class="destination-feature-buttons"><button class="btn dark" data-go="mazatlan">Conocer Mazatlán ↗</button><button class="btn outline" data-go="community">Explorar comunidad</button></div></div>
-  <div class="destination-feature-art"><div class="destination-feature-glass"><span>DESDE 1820</span><strong>Un puerto abierto al mundo.</strong><small>Historia • Cultura • Hospitalidad</small></div></div>
+ <section class="home-section home-allies" id="aliados" aria-labelledby="allies-title">
+  <div class="allies-copy"><span class="overline">03 / ALIADOS</span><h2 id="allies-title">Una red para una mejor estancia.</h2><p>Growa conecta a profesionales de la salud, hoteles, anfitriones y prestadores de servicios para facilitar la coordinación de visitas en Mazatlán.</p><button type="button" class="btn dark" data-go="partners">Acceso de aliados <span aria-hidden="true">↗</span></button><small>La gestión de proveedores requiere una cuenta autorizada.</small></div>
+  <div class="allies-types"><div><span>01</span><div><h3>Profesionales de la salud</h3><p>Consulta y coordinación de servicios independientes.</p><a href="/red-medica">Red médica y agendas ↗</a></div></div><div><span>02</span><div><h3>Hoteles y anfitriones</h3><p>Alternativas de hospedaje y orientación a visitantes.</p></div></div><div><span>03</span><div><h3>Movilidad y comercio local</h3><p>Servicios complementarios durante la estancia.</p></div></div></div>
  </section>
- <section class="experience-banner">
-  <div><span class="overline">05 / ORGANIZA TU ESTANCIA</span><h2>Cada parte de tu viaje, <em>en orden.</em></h2><p>Compara servicios, revisa horarios declarados y prepara un itinerario que se ajuste a tus prioridades. Cada solicitud requiere confirmación del proveedor.</p><button class="btn light" data-go="planner">Planificar mi estancia <span aria-hidden="true">↗</span></button></div>
-  <div class="journey-line"><div><span>01</span><strong>Elige la atención</strong><small>Servicio y horario</small></div><div><span>02</span><strong>Agrega la estancia</strong><small>Hotel y noches</small></div><div><span>03</span><strong>Coordina movilidad</strong><small>Traslado privado</small></div></div>
- </section>
+ <section class="home-section home-next"><div><span class="overline">04 / TU ESTANCIA</span><h2>Organiza tu visita, a tu ritmo.</h2><p>Reúne servicios y horarios en un itinerario. Cada solicitud requiere confirmación del proveedor.</p></div><button class="btn dark" data-go="planner">Planificar mi estancia →</button><a class="simple-link" href="/mi-proceso">Mi proceso ↗</a></section>
 </section>
 
 
@@ -119,47 +113,7 @@
  <section class="community-admin-panel" id="community-admin-panel" hidden aria-label="Moderación comunitaria"><div class="section-head"><div><span class="overline">GESTIÓN RESPONSABLE</span><h2>Revisión de reportes</h2><p>Solo disponible para administradores autorizados.</p></div><button class="btn outline" id="community-audit">Actualizar reportes</button></div><div id="community-reports" class="connection-grid"></div></section>
 </section>
 
-<section class="view" id="view-explore" aria-label="Explorar servicios en Mazatlán">
- <div class="explore-hero">
-  <div class="explore-hero-content">
-   <div class="explore-hero-overline"><span>GROWA / HOSPITALIDAD MÉDICA</span><span>MAZATLÁN, MÉXICO — 2026</span></div>
-   <div class="explore-hero-main">
-    <span class="explore-hero-index">01 — DESCUBRE TU DESTINO</span>
-    <h1>Explorar es <em>encontrar.</em></h1>
-    <p>Una forma más sencilla de descubrir hospedaje, atención independiente, movilidad y experiencias para acompañar tu estancia.</p>
-    <div class="explore-hero-cta">
-     <button type="button" data-anchor="explore-catalog-anchor" class="explore-cta-primary">Explorar el directorio <span aria-hidden="true">↘</span></button>
-     <a href="/odontologia" class="explore-cta-secondary">Ver odontología <span aria-hidden="true">↗</span></a>
-    </div>
-   </div>
-   <div class="explore-hero-foot"><span>Un destino. Distintas posibilidades.</span><span>DESLIZA PARA DESCUBRIR ↓</span></div>
-  </div>
-  <div class="explore-hero-media">
-   <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Paisaje de playa, imagen ilustrativa de una estancia junto al mar" fetchpriority="high">
-   <div class="explore-hero-media-caption"><span>EL VIAJE TAMBIÉN IMPORTA</span><span>IMAGEN ILUSTRATIVA · COSTA</span></div>
-   <span class="explore-hero-vertical" aria-hidden="true">EXPLORE / EXPERIENCE / CONNECT</span>
-  </div>
- </div>
- <div class="explore-utility-line" aria-label="Áreas del directorio"><span>01 / HOSPEDAJE</span><span>02 / SERVICIOS MÉDICOS</span><span>03 / MOVILIDAD</span><span>04 / COMERCIO LOCAL</span></div>
- <div class="explore-catalog" id="explore-catalog-anchor">
-  <div class="explore-chapter-head">
-   <div><span class="explore-chapter-no">02 / DIRECTORIO</span><h2>Todo lo que necesitas, <em>a tu ritmo.</em></h2></div>
-   <p>Busca por nombre, zona o características. Examina las opciones y conoce los detalles antes de contactar o planificar.</p>
-  </div>
-  <div class="explore-toolbar" role="search" aria-label="Búsqueda de servicios">
-   <label class="explore-field explore-field-search"><span class="explore-field-label">¿QUÉ ESTÁS BUSCANDO?</span><span class="search-input"><span class="explore-search-icon" aria-hidden="true">⌕</span><input id="catalog-q" type="search" placeholder="Busca hoteles, profesionales, traslados…" autocomplete="off" aria-label="Buscar servicios por nombre o características"></span></label>
-   <label class="explore-field explore-field-zone"><span class="explore-field-label">UBICACIÓN</span><select id="catalog-zone" aria-label="Zona"><option value="">Todas las zonas</option></select></label>
-   <label class="explore-field explore-field-price"><span class="explore-field-label">PRESUPUESTO</span><select id="catalog-price" aria-label="Precio máximo"><option value="0">Sin límite</option><option value="1000">Hasta $1,000</option><option value="2000">Hasta $2,000</option><option value="3000">Hasta $3,000</option></select></label>
-   <button type="button" class="explore-map-toggle" id="toggle-map"><span aria-hidden="true">⌖</span> Ver mapa</button>
-  </div>
-  <div class="explore-category-wrap"><span class="explore-filter-label">EXPLORAR POR CATEGORÍA</span><div class="category-pills" id="category-pills" role="group" aria-label="Categoría de servicios"></div></div>
-  <div class="filter-row"><span class="explore-filter-label">FILTRAR POR</span><label><input id="filter-access" type="checkbox"> Accesibilidad</label><label><input id="filter-english" type="checkbox"> Atención en inglés</label><label><input id="filter-verified" type="checkbox"> Verificados</label><button type="button" class="simple-link" id="clear-filters">Restablecer filtros <span aria-hidden="true">↺</span></button></div>
-  <div class="results-heading"><div><span class="explore-results-overline">EL DIRECTORIO</span><h2 id="results-title">Opciones para tu estancia</h2><p id="results-count" role="status" aria-live="polite">Cargando oferta...</p></div><div class="results-tools"><label class="sort-control"><span>ORDENAR POR</span><select id="catalog-sort" aria-label="Ordenar resultados"><option value="default">Relevancia del catálogo</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option><option value="name">Nombre A–Z</option></select></label></div></div>
-  <div class="explore-layout"><div class="listing-grid" id="results"></div><div id="map-panel" class="map-panel" hidden><div id="map"></div><small>Ubicaciones ilustrativas en demostración.</small></div></div>
-  <p class="explore-disclaimer">INFORMACIÓN IMPORTANTE — Las fichas de demostración no representan ofertas reales. Los precios, servicios, disponibilidades y condiciones publicados por terceros requieren confirmación directa.</p>
- </div>
- <div class="explore-closer"><div class="explore-closer-image" role="img" aria-label="Interior de hospitalidad, imagen ilustrativa"></div><div class="explore-closer-content"><span>03 / SIGUIENTE PASO</span><h2>Tu estancia, <em>mejor planeada.</em></h2><p>Después de explorar, reúne hospedaje, traslados y servicios independientes en una propuesta de itinerario.</p><button type="button" data-go="planner">Comenzar a planificar <span aria-hidden="true">↗</span></button><small>La solicitud no sustituye la confirmación con cada proveedor.</small></div></div>
-</section>
+
 
 <section class="view" id="view-planner">
  <div class="page-intro"><span class="overline">COORDINACIÓN INTEGRAL</span><h1>Tu agenda, con todo conectado.</h1><p>Combinamos horarios declarados, alojamientos y transportes en alternativas viables. No son reservaciones externas confirmadas.</p></div>
@@ -216,7 +170,7 @@
 
 <footer class="footer footer-rich">
  <div class="footer-identity"><strong>GROWA<span>HOSPITALITY</span></strong><p>Una plataforma para explorar Mazatlán, coordinar estancias y construir conexiones voluntarias.</p><small>MAZATLÁN · SINALOA · MÉXICO</small></div>
- <nav class="footer-links" aria-label="Explorar Growa"><h3>Explorar</h3><button data-go="home">Inicio</button><a href="/odontologia">Odontología en Mazatlán ↗</a><button data-go="explore">Alojamientos y servicios</button><button data-go="planner">Planificador inteligente</button><a href="/mazatlan">Descubre Mazatlán ↗</a></nav>
+ <nav class="footer-links" aria-label="Explorar Growa"><h3>Explorar</h3><button data-go="home">Inicio</button><a href="/odontologia">Odontología en Mazatlán ↗</a><button data-go="explore">Alojamientos y servicios</button><button data-go="planner">Planificador inteligente</button><a href="/#descubre-mazatlan" data-go="mazatlan">Descubre Mazatlán</a><a href="/#aliados" data-go="allies">Aliados</a></nav>
  <nav class="footer-links" aria-label="Comunidad y recursos"><h3>Conectar</h3><button data-go="community">Comunidad Growa</button><a href="https://lugares.inah.gob.mx/es/node/4835" target="_blank" rel="noopener noreferrer">Patrimonio histórico ↗</a><a href="https://sic.cultura.gob.mx/ficha.php?table=frpintangible&table_id=418" target="_blank" rel="noopener noreferrer">Cultura de Mazatlán ↗</a></nav>
  <div class="footer-reassurance"><h3>Transparencia</h3><p>Plataforma de demostración. No proporciona atención clínica ni confirma automáticamente servicios externos. No publiques datos de salud ni información sensible.</p><span>Proveedores y perfiles no verificados salvo indicación expresa.</span></div>
  <div class="footer-bottom"><span>© 2026 Growa Hospitality · Prototipo editorial</span><span>Fotografía de portada: <a href="https://www.pexels.com/photo/a-dental-clinic-reception-desk-6809645/" target="_blank" rel="noopener noreferrer">Pavel Danilyuk · Pexels</a> · Destino: <a href="https://commons.wikimedia.org/wiki/File:Plazuela_Machado_Mazatl%C3%A1n.jpg" target="_blank" rel="noopener noreferrer">Gzzz · CC BY-SA 4.0</a></span></div>

@@ -36,34 +36,39 @@ function hideModal(id){
 function canOperate(){return state.user && ['admin','coordinator'].includes(state.user.role);}
 const WORKSPACE_PATHS={home:'/',explore:'/explorar',planner:'/planificar',community:'/comunidad',trips:'/itinerarios',partners:'/aliados'};
 const PATH_WORKSPACES=Object.fromEntries(Object.entries(WORKSPACE_PATHS).map(([k,v])=>[v,k]));
+const HOME_ANCHORS={explore:'explorar',mazatlan:'descubre-mazatlan',allies:'aliados'};
+function currentView(){
+ const hash=window.location.hash.slice(1);
+ return (window.location.pathname==='/'&&Object.keys(HOME_ANCHORS).find(k=>HOME_ANCHORS[k]===hash))||PATH_WORKSPACES[window.location.pathname]||'home';
+}
 function go(view,writeHistory=true){
- if(view==='explore' && window.location.pathname!=='/explorar'){
-  const params=new URLSearchParams();
-  if(state.category!=='all')params.set('categoria',state.category);
-  window.location.assign('/explorar'+(params.toString()?'?'+params:''));return;
- }
- if(view==='mazatlan'){window.location.assign('/mazatlan');return;}
- if(!WORKSPACE_PATHS[view])return;
- if(['trips','partners'].includes(view) && (!state.user || !['admin','coordinator','provider'].includes(state.user.role))){
+ const anchor=HOME_ANCHORS[view];
+ const workspace=anchor?'home':view;
+ if(!WORKSPACE_PATHS[workspace])return;
+ if(['trips','partners'].includes(workspace) && (!state.user || !['admin','coordinator','provider'].includes(state.user.role))){
   if(!state.user)showModal('login-modal');else msg('Esta sección es exclusiva de coordinación.',true);
   return;
  }
- if(writeHistory&&window.location.pathname!==WORKSPACE_PATHS[view]){
-  window.history.pushState({view},'',WORKSPACE_PATHS[view]);
- }
+ const next=anchor?'/#'+anchor:WORKSPACE_PATHS[workspace];
+ if(writeHistory&&window.location.pathname+window.location.hash!==next)window.history.pushState({view},'',next);
  document.querySelector('.header')?.classList.remove('nav-open');
  const toggle=$('#mobile-menu');
  if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Abrir menú principal');toggle.textContent='☰';}
- $('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+view));
- document.body.classList.toggle('explore-is-active',view==='explore');
- document.body.classList.toggle('home-is-active',view==='home');
- $$('[data-go]').forEach(e=>e.classList.toggle('selected',e.dataset.go===view));
- $$('.nav-item').forEach(e=>{if(e.dataset.go===view)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');});
- window.scrollTo({top:0,behavior:'smooth'});
+ $('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+workspace));
+ document.body.classList.remove('explore-is-active');
+ document.body.classList.toggle('home-is-active',workspace==='home');
+ $$('.nav-item').forEach(e=>{
+  const active=e.dataset.go===view;
+  e.classList.toggle('selected',active);
+  if(active)e.setAttribute('aria-current',anchor?'location':'page');else e.removeAttribute('aria-current');
+ });
+ const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+ if(anchor)requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView({behavior,block:'start'}));
+ else window.scrollTo({top:0,behavior});
  if(view==='explore')searchCatalog();
- if(view==='trips')loadTrips();
- if(view==='partners')googleStatus();
- if(view==='community')window.GrowaCommunity?.onNavigate();
+ if(workspace==='trips')loadTrips();
+ if(workspace==='partners')googleStatus();
+ if(workspace==='community')window.GrowaCommunity?.onNavigate();
 }
 function setAccount(){
  const button=$('#account-button');
@@ -137,9 +142,7 @@ async function loadAll(){
  $('#catalog-zone').innerHTML=zoneOptions;
  $('#quick-zone').innerHTML='<option value="">Toda Mazatlán</option>'+results[1].map(z=>'<option value="'+safe(z)+'">'+safe(z)+'</option>').join('');
  fillProviders();
- const selected=[...state.all.filter(x=>x.category==='hotel').slice(0,2),...state.all.filter(x=>x.category==='medico').slice(0,1),...state.all.filter(x=>x.category==='transporte').slice(0,1)];
- $('#featured').innerHTML=selected.map(listingCard).join('');
- wireCards($('#featured'));
+
 }
 function fillProviders(){
  const opts=(kind)=>state.all.filter(x=>x.category===kind).map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+'</option>').join('');
@@ -174,12 +177,14 @@ async function searchCatalog(){
  }catch(e){msg(e.message,true);}
 }
 function quickSearch(){
- const p=new URLSearchParams();
- const q=$('#quick-q')?.value.trim();if(q)p.set('q',q);
- const zone=$('#quick-zone')?.value;if(zone)p.set('zona',zone);
- const max=$('#quick-price')?.value;if(max&&max!=='0')p.set('precio',max);
- window.location.assign('/explorar'+(p.toString()?'?'+p.toString():''));
+ state.category='all';categories();
+ $('#catalog-q').value=$('#quick-q').value.trim();
+ $('#catalog-zone').value=$('#quick-zone').value;
+ $('#catalog-price').value=$('#quick-price').value;
+ ['filter-access','filter-english','filter-verified'].forEach(id=>$('#'+id).checked=false);
+ go('explore');
 }
+
 async function loadMap(){
  if(!state.mapVisible)return;
  if(window.maplibregl){if(!state.map){
@@ -501,7 +506,7 @@ function bind(){
 async function startup(){
  bind();
  // Immediately render the requested route; slow API requests must not block Explore.
- const initialView=PATH_WORKSPACES[window.location.pathname]||'home';
+ const initialView=currentView();
  const requestedCategory=new URLSearchParams(location.search).get('categoria');
  if(requestedCategory&&['hotel','medico','transporte','negocio'].includes(requestedCategory)){
   state.category=requestedCategory;categories();
@@ -510,10 +515,10 @@ async function startup(){
   else document.body.classList.add('home-is-active');
  // Browser Back/Forward and direct-link refresh resolve to the same workspace.
  window.addEventListener('popstate',()=>{
-  const target=PATH_WORKSPACES[window.location.pathname]||'home';
+  const target=currentView();
   go(target,false);
  });
- try{state.user=await req('/api/me');setAccount();}catch(e){}
+ try{state.user=await req('/api/me');setAccount();if(['partners','trips'].includes(initialView)&&state.user)go(initialView,false);}catch(e){}
  try{
    await loadAll();
    if(initialView==='explore'){

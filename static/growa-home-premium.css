@@ -315,3 +315,41 @@ body.home-is-active .container{max-width:none;width:100%;padding:0 0 105px}
  #view-home .dental-feature-body{padding:43px 20px}
  #view-home .experience-banner{padding:47px 24px}
 }
+
+/* Unified home: one editorial journey, no second landing page. */
+html{scroll-padding-top:100px}
+#view-home .home-section{margin:0;padding:clamp(42px,5.5vw,80px) 0;border-top:1px solid #dde6e9;scroll-margin-top:90px;min-width:0}
+#view-home .home-anchor{scroll-margin-top:95px}
+#view-home #view-explore{--ex-sans:"DM Sans",system-ui,sans-serif;--ex-display:"Newsreader",Georgia,serif;--ex-ink:#172b3b;--ex-muted:#657580;color:#172b3b}
+#view-home #view-explore .explore-catalog{padding-top:0;margin:0}
+#view-home #view-explore .explore-chapter-head{margin-bottom:25px;gap:24px}
+#view-home #view-explore .explore-chapter-head h2,#view-home .home-section h2{font:500 clamp(34px,4vw,55px)/1.06 "Newsreader",Georgia,serif;letter-spacing:-.035em;color:#172b3b;margin:10px 0 12px}
+#view-home #view-explore .explore-chapter-head>p{color:#657580}
+#view-home #view-explore .explore-toolbar{margin-bottom:22px;border-color:#d3dee3}
+#view-home #view-explore .explore-category-wrap{margin-bottom:18px}
+#view-home #view-explore .results-heading{margin-top:24px}
+#view-home #view-explore .category-pills button.active{background:#0b4968;border-color:#0b4968;color:white}
+#view-home #view-explore .explore-disclaimer{color:#647680;margin-bottom:0}
+#view-home .home-destination .section-head{margin-bottom:28px}
+#view-home .home-destination-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#view-home .destination-card{min-width:0;border:1px solid #dfe7ea;background:white;overflow:hidden;border-radius:4px}
+#view-home .destination-card figure{margin:0;position:relative;background:#edf2f4}
+#view-home .destination-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+#view-home .destination-card figcaption{position:absolute;right:0;bottom:0;background:#fffE;padding:4px 8px;font-size:9px}
+#view-home .destination-card-copy{padding:22px}
+#view-home .destination-card h3,#view-home .allies-types h3{font:600 22px/1.22 "Newsreader",Georgia,serif;margin:8px 0;color:#172b3b}
+#view-home .destination-card p,#view-home .home-allies p,#view-home .home-next p{font-size:14px;color:#657580;line-height:1.7;margin:8px 0 17px}
+#view-home .destination-card details{border-top:1px solid #e3eaed;padding-top:14px}
+#view-home .destination-card summary{cursor:pointer;color:#0b4968;font-weight:700;font-size:13px}
+#view-home .home-inline-links{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:22px;color:#0b4968;font-size:13px}
+#view-home .home-allies{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:start}
+#view-home .allies-copy small{display:block;color:#687b85;margin-top:12px;font-size:11px}
+#view-home .allies-types>div{display:flex;gap:20px;border-bottom:1px solid #dfe7ea;padding:15px 0;align-items:baseline}
+#view-home .allies-types>div:first-child{padding-top:0}
+#view-home .allies-types>div>span{font-size:11px;letter-spacing:1px;color:#165d7d;font-weight:700}
+#view-home .allies-types p{margin:5px 0}
+#view-home .allies-types a{font-size:12px;color:#0b4968;font-weight:700}
+#view-home .home-next{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+#view-home .home-next>div{flex:1 1 440px}
+@media(max-width:760px){#view-home .home-destination-grid,#view-home .home-allies{grid-template-columns:1fr}#view-home .home-section{padding:35px 0}#view-home .destination-card-copy{padding:17px}#view-home .home-next{align-items:flex-start}#view-home #view-explore .explore-chapter-head{grid-template-columns:1fr;gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

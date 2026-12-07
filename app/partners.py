@@ -11,7 +11,7 @@ from sqlalchemy import String, Text, DateTime, Date, ForeignKey, Integer, select
 from sqlalchemy.orm import Mapped, mapped_column
 from PIL import Image
 from .db import Base, SessionLocal, now, uid
-from .marketplace_auth import MarketAccount, member, editor, csrf, attempt
+from .marketplace_auth import MarketAccount, PlatformOwner, is_owner, is_editor, member, editor, csrf, attempt
 from .marketplace_google import MarketGoogleIdentity
 from .marketplace_local import directory, mx_date
 
@@ -73,6 +73,30 @@ class PartnerReport(Base):
     body: Mapped[str] = mapped_column(Text)
     created: Mapped[datetime] = mapped_column(DateTime, default=now)
 
+def provision_owner_workspace(db, account, grant):
+    if grant.sandbox_partner_id:
+        return
+    row = db.scalar(select(Partner).where(Partner.account_id == account.id))
+    if row and row.status == "approved":
+        return  # Preserve any existing, genuinely approved business.
+    if row is None:
+        row = Partner(account_id=account.id, name="Growa · Espacio de pruebas", category="tourism",
+                      area="centro", address="Mazatlán · Entorno privado", contact="Owner workspace",
+                      description="Espacio privado para probar y editar la experiencia de proveedores.",
+                      credentials="Private owner sandbox; no public certification claimed.")
+        db.add(row)
+    row.status="approved"
+    row.review_note="Private owner testing only; not a public provider approval."
+    row.reviewed=now()
+    row.reviewer_id=account.id
+    db.flush()
+    grant.sandbox_partner_id=row.id
+
+
+def sandbox_ids(db):
+    return set(db.scalars(select(PlatformOwner.sandbox_partner_id).where(PlatformOwner.sandbox_partner_id.is_not(None))).all())
+
+
 def partner_for(account_id):
     with SessionLocal() as db:
         return db.scalar(select(Partner).where(Partner.account_id == account_id))
@@ -119,7 +143,7 @@ def clean_site(site):
 def me(account: MarketAccount=Depends(member)):
     with SessionLocal() as db:
         p=db.scalar(select(Partner).where(Partner.account_id==account.id))
-        return {"account":account.display_name,"editor":account.editor,"google":google_linked(db,account),"business":view(p,True) if p else None,"review_days":REVIEW_DAYS}
+        return {"account":account.display_name,"editor":is_editor(account,db),"owner":is_owner(account,db),"sandbox":bool(p and p.id in sandbox_ids(db)),"google":google_linked(db,account),"business":view(p,True) if p else None,"review_days":REVIEW_DAYS}
 
 @router.put("/application", dependencies=[Depends(csrf)])
 def apply(data:Application, request:Request, account:MarketAccount=Depends(member)):
@@ -143,7 +167,8 @@ def apply(data:Application, request:Request, account:MarketAccount=Depends(membe
 @router.get("/review")
 def review(account:MarketAccount=Depends(editor)):
     with SessionLocal() as db:
-        return [view(p,True) for p in db.scalars(select(Partner).order_by(Partner.submitted.desc())).all()]
+        private = sandbox_ids(db)
+        return [view(p,True) for p in db.scalars(select(Partner).order_by(Partner.submitted.desc())).all() if p.id not in private]
 
 class Decision(BaseModel):
     status: Literal["approved","changes","rejected","suspended"]
@@ -184,7 +209,8 @@ def profile(data:ProfileInput, account:MarketAccount=Depends(member)):
 def photo(pid:str, account:MarketAccount=Depends(member)):
     with SessionLocal() as db:
         p=db.get(Partner,pid)
-        if not p or not p.photo or (p.status!="approved" and p.account_id!=account.id and not account.editor): raise HTTPException(404)
+        if not p or not p.photo or (p.status!="approved" and p.account_id!=account.id and not is_editor(account,db)): raise HTTPException(404)
+        if p.id in sandbox_ids(db) and p.account_id != account.id: raise HTTPException(404)
         return Response(base64.b64decode(p.photo),media_type="image/jpeg",headers={"Cache-Control":"private, no-store"})
 
 class OfferInput(BaseModel):
@@ -215,7 +241,9 @@ def public_directory(account:MarketAccount=Depends(member)):
     with SessionLocal() as db:
         rows=db.scalars(select(Partner).where(Partner.status=="approved").order_by(Partner.name)).all()
         offers=db.scalars(select(PartnerOffer).where(PartnerOffer.status!="paused",PartnerOffer.starts<=mx_date(),PartnerOffer.ends>=mx_date())).all()
-        return [{**view(p),"offers":[offer_view(o) for o in offers if o.partner_id==p.id]} for p in rows]
+        private = sandbox_ids(db)
+        return [{**view(p),"sandbox":p.id in private,"offers":[offer_view(o) for o in offers if o.partner_id==p.id]}
+                for p in rows if p.id not in private or p.account_id==account.id]
 
 class QuoteInput(BaseModel):
     partner_id:str=Field(min_length=32,max_length=32)
@@ -230,7 +258,10 @@ def request_quote(data:QuoteInput,request:Request,account:MarketAccount=Depends(
     if data.visit_date<mx_date(): raise HTTPException(422,"Choose a future visit date.")
     with SessionLocal.begin() as db:
         p=db.get(Partner,data.partner_id)
-        if not p or p.status!="approved" or p.account_id==account.id: raise HTTPException(404,"Provider unavailable.")
+        private = bool(p and p.id in sandbox_ids(db))
+        test_self = bool(private and p.account_id==account.id and is_owner(account,db))
+        if not p or p.status!="approved" or (private and not test_self) or (p.account_id==account.id and not test_self):
+            raise HTTPException(404,"Provider unavailable.")
         if data.offer_id:
             o=db.get(PartnerOffer,data.offer_id)
             if not o or o.partner_id!=p.id or offer_view(o)["status"]!="active": raise HTTPException(422,"Offer unavailable.")

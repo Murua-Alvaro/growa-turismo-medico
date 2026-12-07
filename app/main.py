@@ -85,7 +85,8 @@ async def headers(request,call_next):
     protected = request.method in {"GET", "HEAD"} and visitor_page(request.url.path)
     partner_page = request.url.path.rstrip("/") in {"/partners", "/partners/review", "/static/partners.html"}
     account = await run_in_threadpool(marketplace_auth.optional_member, request) if protected or partner_page else None
-    business = await run_in_threadpool(partners.partner_for, account.id) if protected and account and not account.editor else None
+    can_switch = await run_in_threadpool(marketplace_auth.is_editor, account) if protected and account else False
+    business = await run_in_threadpool(partners.partner_for, account.id) if protected and account and not can_switch else None
     if protected and business:
         result = RedirectResponse("/partners", status_code=303)
     elif (protected or partner_page) and not account:

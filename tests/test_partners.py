@@ -40,3 +40,28 @@ def test_partner_application_approval_and_quotes(monkeypatch):
         r=owner.patch("/api/partners/requests/"+qid,json={"state":"quoted","amount_cents":12000,"reply":"Two people, subject to confirmation"},headers=token)
         assert r.status_code==200,r.text
         assert visitor.get("/api/partners/requests/mine").json()[0]["amount_cents"]==12000
+
+
+def test_verified_owner_dual_workspace(monkeypatch):
+    monkeypatch.setenv("GROWA_OWNER_EMAIL","owner@example.test")
+    monkeypatch.setenv("MARKET_GOOGLE_CLIENT_ID","test.apps.googleusercontent.com")
+    # The owner email must be a Gmail account, and verified by Google.
+    monkeypatch.setenv("GROWA_OWNER_EMAIL","owner.test@gmail.com")
+    with TestClient(app) as owner, TestClient(app) as visitor:
+        with marketplace_auth.attempt_lock:
+            marketplace_auth.attempts.clear()
+        challenge=owner.post("/api/marketplace/google/challenge",json={}).json()
+        subject=uuid4().hex
+        monkeypatch.setattr(marketplace_google,"verified_claims",lambda *_:{"sub":subject,"nonce":challenge["nonce"],"given_name":"Owner","email":"owner.test@gmail.com","email_verified":True})
+        result=owner.post("/api/marketplace/google/session",json={"credential":"mock"})
+        assert result.status_code==200,result.text
+        assert result.json()["owner"] is True
+        state=owner.get("/api/partners/me").json()
+        assert state["sandbox"] and state["business"]["status"]=="approved"
+        pid=state["business"]["id"]
+        assert owner.get("/",follow_redirects=False).status_code==307
+        assert owner.get("/api/partners/dashboard").status_code==200
+        assert owner.get("/api/partners/review").status_code==200
+        google(visitor,monkeypatch)
+        assert all(x["id"]!=pid for x in visitor.get("/api/partners/directory").json())
+        assert visitor.get("/api/partners/review").status_code==403

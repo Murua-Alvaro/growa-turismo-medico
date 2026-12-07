@@ -18,7 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base, PRODUCTION, SessionLocal, now
 from .marketplace_auth import (
-    DUMMY_PASSWORD_HASH, MarketAccount, active, attempt, csrf, optional_member, same_origin, sign_in,
+    DUMMY_PASSWORD_HASH, MarketAccount, MarketSession, PlatformOwner, owner_email, active, attempt, csrf, optional_member, same_origin, sign_in,
 )
 from .security import token_digest
 
@@ -159,6 +159,19 @@ def google_session(body: CredentialInput, request: Request, response: Response,
                 db.add(MarketGoogleIdentity(subject=subject, account_id=account.id))
             if account is None or not active(account):
                 raise HTTPException(403, "This Growa account is no longer active.")
+            # Grant the specifically authorized owner only after Google's signature,
+            # audience, nonce and verified email have all been validated.
+            if owner_email() and email.strip().casefold() == owner_email() and email.lower().endswith("@gmail.com"):
+                from .partners import provision_owner_workspace
+                grant = db.get(PlatformOwner, account.id)
+                if grant is None:
+                    grant = PlatformOwner(account_id=account.id, verified_email=owner_email())
+                    db.add(grant)
+                    # Existing password sessions must not inherit elevated permissions.
+                    db.execute(delete(MarketSession).where(MarketSession.account_id == account.id))
+                grant.verified_email = owner_email()
+                provision_owner_workspace(db, account, grant)
+                db.flush()
             response.delete_cookie(CHALLENGE_COOKIE, path="/api/marketplace/google")
             return sign_in(db, request, response, account)
     except IntegrityError as error:

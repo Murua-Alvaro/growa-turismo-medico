@@ -46,6 +46,31 @@ class MarketSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
+class PlatformOwner(Base):
+    __tablename__ = "growa_platform_owners"
+    account_id: Mapped[str] = mapped_column(ForeignKey("market_accounts.id"), primary_key=True)
+    verified_email: Mapped[str] = mapped_column(String(180))
+    sandbox_partner_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+
+
+def owner_email():
+    return os.getenv("GROWA_OWNER_EMAIL", "").strip().casefold()
+
+
+def is_owner(account, db=None):
+    if not account or not owner_email():
+        return False
+    if db is None:
+        with SessionLocal() as session:
+            return is_owner(account, session)
+    grant = db.get(PlatformOwner, account.id)
+    return bool(grant and grant.verified_email == owner_email())
+
+
+def is_editor(account, db=None):
+    return bool(account and (account.editor or is_owner(account, db)))
+
+
 def attempt(request: Request, key: str, limit: int, seconds: int = WINDOW) -> None:
     global next_cleanup
     key = (request.client.host if request.client else "unknown", key)
@@ -106,13 +131,14 @@ def member(account: MarketAccount | None = Depends(optional_member)) -> MarketAc
 
 
 def editor(account: MarketAccount = Depends(member)) -> MarketAccount:
-    if not account.editor:
+    if not is_editor(account):
         raise HTTPException(403, "This action requires a Growa editor.")
     return account
 
 
-def profile(account: MarketAccount) -> dict:
-    return {"name": account.display_name, "editor": account.editor}
+def profile(account: MarketAccount, db=None) -> dict:
+    owner = is_owner(account, db)
+    return {"name": account.display_name, "editor": bool(account.editor or owner), "owner": owner}
 
 
 def sign_in(db, request: Request, response: Response, account: MarketAccount) -> dict:
@@ -128,7 +154,7 @@ def sign_in(db, request: Request, response: Response, account: MarketAccount) ->
     options = dict(max_age=SESSION_DAYS * 86400, secure=secure, samesite="lax", path="/")
     response.set_cookie(SESSION, raw, httponly=True, **options)
     response.set_cookie(CSRF, secrets.token_urlsafe(30), **options)
-    return profile(account)
+    return profile(account, db)
 
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=45)]
@@ -182,6 +208,8 @@ def login(body: Credentials, request: Request, response: Response):
         valid = verify_password(account.password_hash if account else DUMMY_PASSWORD_HASH, body.password)
         if not account or not valid or not active(account):
             raise HTTPException(401, "The username or password is incorrect.")
+        if is_owner(account, db):
+            raise HTTPException(403, "Use verified Google sign-in for the owner account.")
         return sign_in(db, request, response, account)
 
 

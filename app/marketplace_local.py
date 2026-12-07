@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base, ROOT, SessionLocal, now, uid
-from .marketplace_auth import MarketAccount, attempt, csrf, editor, member, optional_member
+from .marketplace_auth import is_editor, MarketAccount, attempt, csrf, editor, member, optional_member
 
 router = APIRouter(prefix="/api/marketplace", tags=["Local marketplace"])
 BusinessId = Annotated[str, Path(pattern=r"^[0-9]{1,20}$")]
@@ -150,7 +150,7 @@ def business_page(business_id: BusinessId, offset: int = Query(0, ge=0, le=10000
         return {**record, "rating": score_view(average, count),
                 "reviews": [{"author": name, "score": row.score, "body": row.body,
                              "updated_at": timestamp(row.updated_at),
-                             **({"moderation_id": row.author_id} if account and account.editor else {})}
+                             **({"moderation_id": row.author_id} if account and is_editor(account) else {})}
                             for row, name in reviews],
                 "next_offset": offset + 20 if offset + 20 < count else None,
                 "my_review": {"score": mine.score, "body": mine.body} if mine and not mine.hidden else None,

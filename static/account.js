@@ -39,6 +39,7 @@
  function status(message,retry=false){$('google-status').textContent=message;$('google-retry').hidden=!retry}
  function finish(){clearTimeout(challengeTimer);revision++;location.replace(returnTo)}
  function showMember(account,google){
+  $('owner-switch').hidden=!account.owner;
   clearTimeout(challengeTimer);revision++;$('guest-panel').hidden=true;$('member-panel').hidden=false;
   const name=account.name||'Traveler';$('member-name').textContent=name;$('member-greeting').textContent='Welcome, '+name+'. Continue to your Growa workspace.';$('member-avatar').textContent=Array.from(name.trim())[0]?.toUpperCase()||'G';$('member-google').textContent=google.linked?'Google account connected · Identity verified at sign-in':'Growa account · Existing sign-in';
   document.title='Your account · Growa';$('header-account-link').textContent='Back to Growa ↗';$('header-account-link').href=returnTo;

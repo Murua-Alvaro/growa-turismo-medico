@@ -36,44 +36,39 @@ function hideModal(id){
 function canOperate(){return state.user && ['admin','coordinator'].includes(state.user.role);}
 const WORKSPACE_PATHS={home:'/',explore:'/explorar',planner:'/planificar',community:'/comunidad',trips:'/itinerarios',partners:'/aliados'};
 const PATH_WORKSPACES=Object.fromEntries(Object.entries(WORKSPACE_PATHS).map(([k,v])=>[v,k]));
-const HOME_ANCHORS={explore:'explorar',mazatlan:'descubre-mazatlan',partners:'aliados'};
-function currentView(){
- const hash=location.hash.slice(1);
- return (location.pathname==='/'&&Object.keys(HOME_ANCHORS).find(k=>HOME_ANCHORS[k]===hash))||PATH_WORKSPACES[location.pathname]||'home';
-}
 function go(view,writeHistory=true){
- const anchor=HOME_ANCHORS[view];
- const workspace=anchor?'home':view;
- if(!WORKSPACE_PATHS[workspace])return;
- if(workspace==='trips' && (!state.user || !['admin','coordinator','provider'].includes(state.user.role))){
+ if(view==='explore' && window.location.pathname!=='/explorar'){
+  const params=new URLSearchParams();
+  if(state.category!=='all')params.set('categoria',state.category);
+  window.location.assign('/explorar'+(params.toString()?'?'+params:''));return;
+ }
+ if(view==='mazatlan'){window.location.assign('/mazatlan');return;}
+ if(!WORKSPACE_PATHS[view])return;
+ if(['trips','partners'].includes(view) && (!state.user || !['admin','coordinator','provider'].includes(state.user.role))){
   if(!state.user)showModal('login-modal');else msg('Esta sección es exclusiva de coordinación.',true);
   return;
  }
- const next=anchor?'/#'+anchor:WORKSPACE_PATHS[workspace];
- if(writeHistory&&location.pathname+location.hash!==next)history.pushState({view},'',next);
+ if(writeHistory&&window.location.pathname!==WORKSPACE_PATHS[view]){
+  window.history.pushState({view},'',WORKSPACE_PATHS[view]);
+ }
  document.querySelector('.header')?.classList.remove('nav-open');
  const toggle=$('#mobile-menu');
  if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Abrir menú principal');toggle.textContent='☰';}
- $('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+workspace));
- document.body.classList.remove('explore-is-active');
- document.body.classList.toggle('home-is-active',workspace==='home');
- $$('.nav-item').forEach(e=>{const active=e.dataset.go===view;e.classList.toggle('selected',active);if(active)e.setAttribute('aria-current',anchor?'location':'page');else e.removeAttribute('aria-current');});
- const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
- if(anchor)requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView({behavior,block:'start'}));
- else window.scrollTo({top:0,behavior});
+ $('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+view));
+ document.body.classList.toggle('explore-is-active',view==='explore');
+ document.body.classList.toggle('home-is-active',view==='home');
+ $$('[data-go]').forEach(e=>e.classList.toggle('selected',e.dataset.go===view));
+ $$('.nav-item').forEach(e=>{if(e.dataset.go===view)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');});
+ window.scrollTo({top:0,behavior:'smooth'});
  if(view==='explore')searchCatalog();
  if(view==='trips')loadTrips();
- if(view==='partners'&&state.user)googleStatus();
+ if(view==='partners')googleStatus();
  if(view==='community')window.GrowaCommunity?.onNavigate();
 }
 function setAccount(){
  const button=$('#account-button');
  button.textContent=state.user?'Salir · '+state.user.name.split(' ')[0]:'Iniciar sesión';
- const authorized=!!state.user&&['admin','coordinator','provider'].includes(state.user.role);
- $('.private').forEach(n=>n.hidden=!authorized);
- $('#partners-workspace').hidden=!authorized;
- $('#partners-login').hidden=authorized;
- if(authorized)googleStatus();
+ $$('.private').forEach(n=>n.hidden=!state.user || !['admin','coordinator','provider'].includes(state.user.role));
  window.GrowaCommunity?.syncAuth();
 }
 function formatDate(value){return new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric'}).format(new Date(value+'T12:00:00'));}
@@ -179,15 +174,12 @@ async function searchCatalog(){
  }catch(e){msg(e.message,true);}
 }
 function quickSearch(){
- state.category='all';categories();
- $('#catalog-q').value=$('#quick-q').value.trim();
- $('#catalog-zone').value=$('#quick-zone').value;
- $('#catalog-price').value=$('#quick-price').value;
- ['filter-access','filter-english','filter-verified'].forEach(id=>$('#'+id).checked=false);
- go('explore');
- requestAnimationFrame(()=>$('#explore-catalog-anchor').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
+ const p=new URLSearchParams();
+ const q=$('#quick-q')?.value.trim();if(q)p.set('q',q);
+ const zone=$('#quick-zone')?.value;if(zone)p.set('zona',zone);
+ const max=$('#quick-price')?.value;if(max&&max!=='0')p.set('precio',max);
+ window.location.assign('/explorar'+(p.toString()?'?'+p.toString():''));
 }
-
 async function loadMap(){
  if(!state.mapVisible)return;
  if(window.maplibregl){if(!state.map){
@@ -487,7 +479,7 @@ function bind(){
   const visible=$$('.modal-backdrop').find(el=>!el.hidden);
   if(visible)hideModal(visible.id);
  });
- $('#account-button').onclick=account;$('#login-form').onsubmit=login;$('#partners-sign-in').onclick=()=>showModal('login-modal');
+ $('#account-button').onclick=account;$('#login-form').onsubmit=login;
  $('#quick-submit').onclick=quickSearch;$('#quick-q').onkeydown=e=>{if(e.key==='Enter')quickSearch();};
  $('#clear-filters').onclick=()=>{state.category='all';$('#catalog-q').value='';$('#catalog-zone').value='';$('#catalog-price').value='0';['filter-access','filter-english','filter-verified'].forEach(id=>$('#'+id).checked=false);categories();searchCatalog();};
  ['catalog-zone','catalog-price','catalog-sort','filter-access','filter-english','filter-verified'].forEach(id=>$('#'+id).onchange=searchCatalog);
@@ -509,7 +501,7 @@ function bind(){
 async function startup(){
  bind();
  // Immediately render the requested route; slow API requests must not block Explore.
- const initialView=currentView();
+ const initialView=PATH_WORKSPACES[window.location.pathname]||'home';
  const requestedCategory=new URLSearchParams(location.search).get('categoria');
  if(requestedCategory&&['hotel','medico','transporte','negocio'].includes(requestedCategory)){
   state.category=requestedCategory;categories();
@@ -518,10 +510,10 @@ async function startup(){
   else document.body.classList.add('home-is-active');
  // Browser Back/Forward and direct-link refresh resolve to the same workspace.
  window.addEventListener('popstate',()=>{
-  const target=currentView();
+  const target=PATH_WORKSPACES[window.location.pathname]||'home';
   go(target,false);
  });
- try{state.user=await req('/api/me');setAccount();if(initialView==='trips'&&state.user)go(initialView,false);}catch(e){}
+ try{state.user=await req('/api/me');setAccount();}catch(e){}
  try{
    await loadAll();
    if(initialView==='explore'){

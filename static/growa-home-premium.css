@@ -315,20 +315,3 @@ body.home-is-active .container{max-width:none;width:100%;padding:0 0 105px}
  #view-home .dental-feature-body{padding:43px 20px}
  #view-home .experience-banner{padding:47px 24px}
 }
-
-/* Preserve the complete original home, then append the complete sections. */
-#view-home .home-full-section{margin:clamp(52px,7vw,100px) 0 0;padding-top:clamp(28px,4vw,58px);border-top:1px solid #dfe7ea;scroll-margin-top:100px;min-width:0}
-#view-home .home-full-anchor{scroll-margin-top:96px}
-#view-home #view-explore{--ex-sans:"DM Sans",system-ui,sans-serif;--ex-display:"Newsreader",Georgia,serif}
-#view-home #view-explore .explore-catalog{scroll-margin-top:105px}
-#view-home #view-explore .explore-hero h1{font-size:clamp(46px,6vw,88px)}
-#view-home #view-explore .explore-hero h1 em{display:block}
-#view-home .home-destination-links{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:0 0 20px}
-#view-home .home-destination-links nav{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:#0b4968;font-weight:700}
-#view-home [data-destination-page]{display:block;scroll-margin-top:98px;margin-top:32px}
-#view-home [data-destination-page]+[data-destination-page]{border-top:1px solid #dce4e8;padding-top:36px}
-#view-home #partners-workspace[hidden],#view-home #partners-login[hidden]{display:none!important}
-#view-home #partners-login{max-width:760px}
-#view-home #view-partners .page-intro{margin-bottom:24px}
-#view-home #view-partners .partners-grid{margin-bottom:0}
-@media(max-width:760px){#view-home .home-full-section{margin-top:48px;padding-top:25px}#view-home .home-destination-links nav{gap:12px}}

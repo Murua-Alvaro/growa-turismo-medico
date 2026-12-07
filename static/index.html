@@ -13,12 +13,10 @@
  <link href="/static/styles.css" rel="stylesheet">
  <link href="/static/growa-editorial.css" rel="stylesheet">
  <link href="/static/explore-monochrome.css?v=explore-fix-20261102" rel="stylesheet">
- <link href="/static/growa-home-premium.css?v=restored-20261207" rel="stylesheet">
+ <link href="/static/growa-home-premium.css?v=2" rel="stylesheet">
  <script src="/static/agenda.js" defer></script>
- <script src="/static/app.js?v=restored-20261207" defer></script>
+ <script src="/static/app.js?v=home-premium-20261102" defer></script>
  <script src="/static/community.js" defer></script>
- <script src="/static/mazatlan-data.js" defer></script>
- <script src="/static/mazatlan.js?v=inline-20261207" defer></script>
 </head>
 <body class="home-is-active">
 <a class="skip-link" href="#view-home">Saltar al contenido</a>
@@ -27,17 +25,22 @@
   <button class="brand" data-go="home" aria-label="Growa, inicio"><span class="brand-symbol">G</span><span>growa<small>HOSPITALITY</small></span></button>
   <nav class="nav" id="main-nav" aria-label="Secciones">
    <button class="nav-item selected" data-go="home">Inicio</button>
-   <a class="nav-item" data-go="explore" href="/#explorar">Explorar</a>
+   <a class="nav-item" href="/marketplace" lang="en">Marketplace</a>
+   <a class="nav-item" href="/explorar">Explorar</a>
    <a class="nav-item" href="/odontologia">Odontología</a>
    <a class="nav-item" href="/mi-proceso">Mi proceso</a>
    <a class="nav-item" href="/red-medica">Red médica</a>
-   <a class="nav-item" href="/experiencia">Recorrido interactivo</a>
    <button class="nav-item" data-go="planner">Planificar</button>
-   <a href="/#descubre-mazatlan" data-go="mazatlan" class="nav-item">Descubre Mazatlán</a>
-
+   <a href="/mazatlan" class="nav-item">Descubre Mazatlán ↗</a>
+   <details class="nav-mega"><summary class="nav-item nav-mega-trigger">Secciones <span aria-hidden="true">⌄</span></summary><div class="nav-mega-panel">
+     <a href="/mazatlan/historia"><span>01</span><strong>Historia del puerto</strong><small>Una cronología completa</small></a>
+     <a href="/mazatlan/lugares"><span>02</span><strong>Lugares de interés</strong><small>Fichas individuales</small></a>
+     <a href="/mazatlan/cultura"><span>03</span><strong>Cultura y tradiciones</strong><small>Patrimonio vivo</small></a>
+     <a href="/mazatlan/guia"><span>04</span><strong>Guía del visitante</strong><small>Recorridos y preguntas</small></a>
+   </div></details>
    <button class="nav-item" data-go="community">Comunidad</button>
    <button class="nav-item private" data-go="trips">Itinerarios</button>
-   <a class="nav-item" data-go="partners" href="/#aliados">Aliados</a>
+   <button class="nav-item private" data-go="partners">Aliados</button>
   </nav>
   <div class="header-actions"><span class="location-label">◉ Mazatlán, México</span><button class="btn outline" id="account-button">Iniciar sesión</button><button type="button" id="mobile-menu" class="mobile-menu-button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú principal">☰</button></div>
  </div>
@@ -51,7 +54,7 @@
    <div class="eyebrow">ATENCIÓN · ESTANCIA · DESTINO</div>
    <h1>Tu visita a Mazatlán, <em>mejor conectada.</em></h1>
    <p>Explora opciones de atención odontológica, organiza tu estancia y conoce el destino. Información y herramientas para que cada paso de tu viaje sea más sencillo.</p>
-   <div class="hero-buttons"><a class="btn dark" href="/odontologia">Explorar odontología <span aria-hidden="true">↗</span></a><a class="btn light" href="/experiencia">Ver la experiencia <span aria-hidden="true">↗</span></a><button class="btn light" data-go="explore">Ver hospedaje y servicios <span aria-hidden="true">↗</span></button></div>
+   <div class="hero-buttons"><a class="btn dark" href="/odontologia">Explorar odontología <span aria-hidden="true">↗</span></a><button class="btn light" data-go="explore">Ver hospedaje y servicios <span aria-hidden="true">↗</span></button></div>
    <div class="hero-meta"><span>DIRECTORIO INDEPENDIENTE</span><span>SERVICIOS SUJETOS A CONFIRMACIÓN</span></div>
   </div>
   <div class="hero-photo" aria-label="Vista del puerto de Mazatlán, fotografía ilustrativa">
@@ -103,8 +106,20 @@
   <div><span class="overline">05 / ORGANIZA TU ESTANCIA</span><h2>Cada parte de tu viaje, <em>en orden.</em></h2><p>Compara servicios, revisa horarios declarados y prepara un itinerario que se ajuste a tus prioridades. Cada solicitud requiere confirmación del proveedor.</p><button class="btn light" data-go="planner">Planificar mi estancia <span aria-hidden="true">↗</span></button></div>
   <div class="journey-line"><div><span>01</span><strong>Elige la atención</strong><small>Servicio y horario</small></div><div><span>02</span><strong>Agrega la estancia</strong><small>Hotel y noches</small></div><div><span>03</span><strong>Coordina movilidad</strong><small>Traslado privado</small></div></div>
  </section>
- <div class="home-full-anchor" id="explorar"></div>
- <section class="home-full-section" id="view-explore" aria-label="Explorar servicios en Mazatlán">
+</section>
+
+
+<section class="view" id="view-community">
+ <div class="community-hero"><div><span class="overline">RED GROWA · CONTACTO CON CONSENTIMIENTO</span><h1>Tu destino también son las personas.</h1><p>Una comunidad voluntaria de visitantes, residentes y anfitriones para compartir recomendaciones generales de Mazatlán. Conexiones aceptadas por ambas partes y mensajes privados dentro de la plataforma.</p><div class="community-hero-actions"><button class="btn dark" id="community-join">Crear mi perfil ↗</button><button class="btn light" id="community-myspace">Mi espacio</button></div><p class="community-notice">Red en demostración. Los perfiles son autodeclarados, no equivalen a identidad o servicios verificados. No compartas información clínica.</p></div><div class="community-hero-art"><div class="avatar-stack"><span>G</span><span>M</span><span>✦</span></div><strong>Conexiones por intereses, no por exposición de datos.</strong><div class="network-thread"><span>Explorar</span><span>Solicitar</span><span>Conectar</span></div></div></div>
+ <div class="community-tabs" id="community-tabs" role="group" aria-label="Navegar por comunidad"><button class="active" data-community-tab="directory">Personas</button><button data-community-tab="profile">Mi perfil</button><button data-community-tab="connections">Solicitudes y conexiones</button><button data-community-tab="inbox">Mensajes</button></div>
+ <section class="community-pane active" id="community-pane-directory"><div class="section-head"><div><span class="overline">DESCUBRE PERSONAS</span><h2>Conecta a tu manera.</h2><p>Solo aparecen quienes deciden publicar su perfil. Los datos de contacto nunca se muestran.</p></div></div><div class="community-filters"><input id="community-q" placeholder="Buscar por nombre o intereses..." aria-label="Buscar personas"><select id="community-kind" aria-label="Tipo de miembro"><option value="all">Toda la comunidad</option><option value="visitor">Visitantes</option><option value="local">Residentes</option><option value="host">Anfitriones</option><option value="guide">Guías culturales</option></select><button class="btn outline" id="community-search">Buscar</button></div><div class="community-grid" id="community-directory"><div class="empty-state">Cargando comunidad…</div></div></section>
+ <section class="community-pane" id="community-pane-profile"><div class="profile-layout"><div class="community-panel"><span class="overline">IDENTIDAD PÚBLICA VOLUNTARIA</span><h2>Personaliza tu perfil</h2><p>Se publica únicamente si activas la visibilidad. No se muestran correos electrónicos ni información de salud.</p><form id="community-profile-form"><label>Nombre para mostrar<input id="cp-name" maxlength="55" minlength="2" required></label><label>Una frase sobre ti<input id="cp-headline" maxlength="90" placeholder="Me gusta compartir rutas culturales"></label><label>Acerca de mí<textarea id="cp-bio" maxlength="400" rows="3" placeholder="Comparte intereses generales, sin datos clínicos ni contacto personal"></textarea></label><div class="form-cols"><label>Participas como<select id="cp-kind"><option value="visitor">Visitante</option><option value="local">Residente</option><option value="host">Anfitrión</option><option value="guide">Guía cultural</option></select></label><label>Idiomas<input id="cp-languages" maxlength="80" value="es" placeholder="es, en"></label></div><fieldset class="interest-options"><legend>Intereses</legend><label><input type="checkbox" value="cultura"> Cultura</label><label><input type="checkbox" value="gastronomia"> Gastronomía</label><label><input type="checkbox" value="movilidad"> Movilidad</label><label><input type="checkbox" value="hospedaje"> Hospedaje</label><label><input type="checkbox" value="idiomas"> Idiomas</label><label><input type="checkbox" value="naturaleza"> Naturaleza</label><label><input type="checkbox" value="negocios"> Negocios</label><label><input type="checkbox" value="acompanantes"> Acompañantes</label></fieldset><label class="profile-consent"><input type="checkbox" id="cp-discoverable"> Hacer visible mi perfil en el directorio (puedo desactivarlo después)</label><button class="btn dark" type="submit">Guardar perfil</button></form><div class="profile-exit"><p>¿Deseas dejar de participar? Puedes borrar tu perfil público y los mensajes que hayas enviado sin cerrar tu cuenta de acceso.</p><button class="btn outline" id="community-withdraw" type="button">Retirar mi perfil de la red</button></div></div><aside class="community-panel profile-privacy"><span class="overline">TÚ CONTROLAS TU PRIVACIDAD</span><h3>Conexiones por consentimiento.</h3><p>Tu correo nunca es público. Solo pueden escribirte personas cuya invitación hayas aceptado. Puedes rechazar, desconectar, bloquear y reportar.</p><div class="privacy-row"><span>01</span> Elige si deseas aparecer</div><div class="privacy-row"><span>02</span> Recibe una invitación</div><div class="privacy-row"><span>03</span> Acepta antes de conversar</div></aside></div></section>
+ <section class="community-pane" id="community-pane-connections"><div class="section-head"><div><span class="overline">CONEXIONES MUTUAS</span><h2>Solicitudes y contactos.</h2><p>Solo las conexiones aceptadas permiten mensajes.</p></div><button class="btn outline" id="community-refresh">Actualizar</button></div><div class="connection-grid" id="community-connections"></div></section>
+ <section class="community-pane" id="community-pane-inbox"><div class="section-head"><div><span class="overline">MENSAJERÍA PRIVADA</span><h2>Conversaciones.</h2><p>Los mensajes son privados para los participantes, no públicos ni clínicos.</p></div></div><div class="inbox-layout"><div id="inbox-contacts" class="inbox-contacts"></div><div class="inbox-main"><div id="inbox-messages" class="inbox-messages"><div class="empty-state">Elige una conexión para empezar a conversar.</div></div><form id="community-message-form" hidden><input id="community-message-text" maxlength="600" minlength="2" placeholder="Escribe un mensaje respetuoso..." required aria-label="Escribe tu mensaje"><button class="btn dark" type="submit">Enviar</button></form></div></div></section>
+ <section class="community-admin-panel" id="community-admin-panel" hidden aria-label="Moderación comunitaria"><div class="section-head"><div><span class="overline">GESTIÓN RESPONSABLE</span><h2>Revisión de reportes</h2><p>Solo disponible para administradores autorizados.</p></div><button class="btn outline" id="community-audit">Actualizar reportes</button></div><div id="community-reports" class="connection-grid"></div></section>
+</section>
+
+<section class="view" id="view-explore" aria-label="Explorar servicios en Mazatlán">
  <div class="explore-hero">
   <div class="explore-hero-content">
    <div class="explore-hero-overline"><span>GROWA / HOSPITALIDAD MÉDICA</span><span>MAZATLÁN, MÉXICO — 2026</span></div>
@@ -145,53 +160,6 @@
  </div>
  <div class="explore-closer"><div class="explore-closer-image" role="img" aria-label="Interior de hospitalidad, imagen ilustrativa"></div><div class="explore-closer-content"><span>03 / SIGUIENTE PASO</span><h2>Tu estancia, <em>mejor planeada.</em></h2><p>Después de explorar, reúne hospedaje, traslados y servicios independientes en una propuesta de itinerario.</p><button type="button" data-go="planner">Comenzar a planificar <span aria-hidden="true">↗</span></button><small>La solicitud no sustituye la confirmación con cada proveedor.</small></div></div>
 </section>
- <section class="home-full-section" id="descubre-mazatlan" aria-label="Descubre Mazatlán">
- <div class="home-destination-links"><span class="overline">DESCUBRE MAZATLÁN</span><nav aria-label="Guía de Mazatlán"><a href="/mazatlan" data-destination="mazatlan">Panorama</a><a href="/mazatlan/historia" data-destination="historia">Historia</a><a href="/mazatlan/lugares" data-destination="lugares">Lugares</a><a href="/mazatlan/cultura" data-destination="cultura">Cultura</a><a href="/mazatlan/guia" data-destination="guia">Guía del visitante</a></nav></div>
- <div id="destination-mazatlan" data-destination-page="/mazatlan"></div>
- <div id="destination-historia" data-destination-page="/mazatlan/historia"></div>
- <div id="destination-lugares" data-destination-page="/mazatlan/lugares"></div>
- <div id="destination-cultura" data-destination-page="/mazatlan/cultura"></div>
- <div id="destination-guia" data-destination-page="/mazatlan/guia"></div>
-</section>
- <div class="home-full-anchor" id="aliados"></div>
- <section class="home-full-section" id="view-partners">
- <div class="page-intro"><span class="overline">RED DE ALIADOS</span><h1>Administra tu red de servicios.</h1><p>Incorpora negocios, declara horarios y revisa las conexiones de coordinación.</p></div>
- <div id="partners-login" class="operation-panel"><h2>Acceso de aliados</h2><p>Inicia sesión con una cuenta autorizada para registrar proveedores, declarar horarios y gestionar la agenda.</p><button type="button" class="btn dark" id="partners-sign-in">Iniciar sesión</button></div>
- <div class="partners-grid" id="partners-workspace" hidden>
-  <div class="operation-panel"><h2>Registrar proveedor</h2><form id="provider-form">
-    <label>Nombre de la empresa<input name="name" required minlength="3"></label>
-    <div class="form-cols"><label>Tipo<select name="category"><option value="hotel">Hotel</option><option value="medico">Servicio médico</option><option value="transporte">Transporte</option><option value="negocio">Negocio</option></select></label><label>Especialidad o subtipo<input name="subtype"></label></div>
-    <div class="form-cols"><label>Zona<input name="zone" value="Mazatlán"></label><label>Precio base (MXN)<input name="price_mxn" type="number" min="0" value="1000"></label></div>
-    <label>Descripción<textarea name="description" rows="3"></textarea></label>
-    <div class="form-cols"><label>Capacidad<input name="capacity" type="number" min="1" max="500" value="1"></label><label>URL de imagen (HTTPS)<input name="image_url" type="url"></label></div>
-    <div class="form-cols"><label class="check-inline"><input name="accessible" type="checkbox"> Accesibilidad</label><label class="check-inline"><input name="english" type="checkbox"> Inglés</label></div>
-    <button class="btn dark" type="submit">Registrar negocio</button>
-   </form><p class="fine-print">Toda ficha nueva requiere verificación administrativa; no implica certificación médica.</p>
-  </div>
-  <div class="operation-panel"><h2>Disponibilidad de prestadores</h2><form id="slots-form">
-    <label>Servicio médico<select id="slot-provider"></select></label>
-    <label>Fecha<input type="date" id="slot-day" required></label>
-    <label>Horarios separados por comas<input id="slot-times" placeholder="09:00,10:30,12:00" required></label>
-    <button class="btn light" type="submit">Guardar horarios</button>
-   </form>
-   <div class="integration-panel"><h3>Google Calendar</h3><p id="google-status">Comprobando la conexión de agenda...</p><div class="integration-buttons"><button class="btn dark" id="google-connect">Conectar calendario</button><button class="btn outline" id="google-disconnect">Desconectar</button></div><small>Solo la cuenta del coordinador autorizada. No brinda acceso a calendarios de médicos externos.</small></div>
-  </div>
- </div>
-</section>
-</section>
-
-
-<section class="view" id="view-community">
- <div class="community-hero"><div><span class="overline">RED GROWA · CONTACTO CON CONSENTIMIENTO</span><h1>Tu destino también son las personas.</h1><p>Una comunidad voluntaria de visitantes, residentes y anfitriones para compartir recomendaciones generales de Mazatlán. Conexiones aceptadas por ambas partes y mensajes privados dentro de la plataforma.</p><div class="community-hero-actions"><button class="btn dark" id="community-join">Crear mi perfil ↗</button><button class="btn light" id="community-myspace">Mi espacio</button></div><p class="community-notice">Red en demostración. Los perfiles son autodeclarados, no equivalen a identidad o servicios verificados. No compartas información clínica.</p></div><div class="community-hero-art"><div class="avatar-stack"><span>G</span><span>M</span><span>✦</span></div><strong>Conexiones por intereses, no por exposición de datos.</strong><div class="network-thread"><span>Explorar</span><span>Solicitar</span><span>Conectar</span></div></div></div>
- <div class="community-tabs" id="community-tabs" role="group" aria-label="Navegar por comunidad"><button class="active" data-community-tab="directory">Personas</button><button data-community-tab="profile">Mi perfil</button><button data-community-tab="connections">Solicitudes y conexiones</button><button data-community-tab="inbox">Mensajes</button></div>
- <section class="community-pane active" id="community-pane-directory"><div class="section-head"><div><span class="overline">DESCUBRE PERSONAS</span><h2>Conecta a tu manera.</h2><p>Solo aparecen quienes deciden publicar su perfil. Los datos de contacto nunca se muestran.</p></div></div><div class="community-filters"><input id="community-q" placeholder="Buscar por nombre o intereses..." aria-label="Buscar personas"><select id="community-kind" aria-label="Tipo de miembro"><option value="all">Toda la comunidad</option><option value="visitor">Visitantes</option><option value="local">Residentes</option><option value="host">Anfitriones</option><option value="guide">Guías culturales</option></select><button class="btn outline" id="community-search">Buscar</button></div><div class="community-grid" id="community-directory"><div class="empty-state">Cargando comunidad…</div></div></section>
- <section class="community-pane" id="community-pane-profile"><div class="profile-layout"><div class="community-panel"><span class="overline">IDENTIDAD PÚBLICA VOLUNTARIA</span><h2>Personaliza tu perfil</h2><p>Se publica únicamente si activas la visibilidad. No se muestran correos electrónicos ni información de salud.</p><form id="community-profile-form"><label>Nombre para mostrar<input id="cp-name" maxlength="55" minlength="2" required></label><label>Una frase sobre ti<input id="cp-headline" maxlength="90" placeholder="Me gusta compartir rutas culturales"></label><label>Acerca de mí<textarea id="cp-bio" maxlength="400" rows="3" placeholder="Comparte intereses generales, sin datos clínicos ni contacto personal"></textarea></label><div class="form-cols"><label>Participas como<select id="cp-kind"><option value="visitor">Visitante</option><option value="local">Residente</option><option value="host">Anfitrión</option><option value="guide">Guía cultural</option></select></label><label>Idiomas<input id="cp-languages" maxlength="80" value="es" placeholder="es, en"></label></div><fieldset class="interest-options"><legend>Intereses</legend><label><input type="checkbox" value="cultura"> Cultura</label><label><input type="checkbox" value="gastronomia"> Gastronomía</label><label><input type="checkbox" value="movilidad"> Movilidad</label><label><input type="checkbox" value="hospedaje"> Hospedaje</label><label><input type="checkbox" value="idiomas"> Idiomas</label><label><input type="checkbox" value="naturaleza"> Naturaleza</label><label><input type="checkbox" value="negocios"> Negocios</label><label><input type="checkbox" value="acompanantes"> Acompañantes</label></fieldset><label class="profile-consent"><input type="checkbox" id="cp-discoverable"> Hacer visible mi perfil en el directorio (puedo desactivarlo después)</label><button class="btn dark" type="submit">Guardar perfil</button></form><div class="profile-exit"><p>¿Deseas dejar de participar? Puedes borrar tu perfil público y los mensajes que hayas enviado sin cerrar tu cuenta de acceso.</p><button class="btn outline" id="community-withdraw" type="button">Retirar mi perfil de la red</button></div></div><aside class="community-panel profile-privacy"><span class="overline">TÚ CONTROLAS TU PRIVACIDAD</span><h3>Conexiones por consentimiento.</h3><p>Tu correo nunca es público. Solo pueden escribirte personas cuya invitación hayas aceptado. Puedes rechazar, desconectar, bloquear y reportar.</p><div class="privacy-row"><span>01</span> Elige si deseas aparecer</div><div class="privacy-row"><span>02</span> Recibe una invitación</div><div class="privacy-row"><span>03</span> Acepta antes de conversar</div></aside></div></section>
- <section class="community-pane" id="community-pane-connections"><div class="section-head"><div><span class="overline">CONEXIONES MUTUAS</span><h2>Solicitudes y contactos.</h2><p>Solo las conexiones aceptadas permiten mensajes.</p></div><button class="btn outline" id="community-refresh">Actualizar</button></div><div class="connection-grid" id="community-connections"></div></section>
- <section class="community-pane" id="community-pane-inbox"><div class="section-head"><div><span class="overline">MENSAJERÍA PRIVADA</span><h2>Conversaciones.</h2><p>Los mensajes son privados para los participantes, no públicos ni clínicos.</p></div></div><div class="inbox-layout"><div id="inbox-contacts" class="inbox-contacts"></div><div class="inbox-main"><div id="inbox-messages" class="inbox-messages"><div class="empty-state">Elige una conexión para empezar a conversar.</div></div><form id="community-message-form" hidden><input id="community-message-text" maxlength="600" minlength="2" placeholder="Escribe un mensaje respetuoso..." required aria-label="Escribe tu mensaje"><button class="btn dark" type="submit">Enviar</button></form></div></div></section>
- <section class="community-admin-panel" id="community-admin-panel" hidden aria-label="Moderación comunitaria"><div class="section-head"><div><span class="overline">GESTIÓN RESPONSABLE</span><h2>Revisión de reportes</h2><p>Solo disponible para administradores autorizados.</p></div><button class="btn outline" id="community-audit">Actualizar reportes</button></div><div id="community-reports" class="connection-grid"></div></section>
-</section>
-
-
 
 <section class="view" id="view-planner">
  <div class="page-intro"><span class="overline">COORDINACIÓN INTEGRAL</span><h1>Tu agenda, con todo conectado.</h1><p>Combinamos horarios declarados, alojamientos y transportes en alternativas viables. No son reservaciones externas confirmadas.</p></div>
@@ -221,12 +189,34 @@
  <div class="trip-tools"><button class="btn outline" id="trips-calendar-open" type="button">▦ Ver agenda de itinerarios</button></div><div id="trip-list" class="trip-list"></div>
 </section>
 
-
+<section class="view" id="view-partners">
+ <div class="page-intro"><span class="overline">RED DE ALIADOS</span><h1>Administra tu red de servicios.</h1><p>Incorpora negocios, declara horarios y revisa las conexiones de coordinación.</p></div>
+ <div class="partners-grid">
+  <div class="operation-panel"><h2>Registrar proveedor</h2><form id="provider-form">
+    <label>Nombre de la empresa<input name="name" required minlength="3"></label>
+    <div class="form-cols"><label>Tipo<select name="category"><option value="hotel">Hotel</option><option value="medico">Servicio médico</option><option value="transporte">Transporte</option><option value="negocio">Negocio</option></select></label><label>Especialidad o subtipo<input name="subtype"></label></div>
+    <div class="form-cols"><label>Zona<input name="zone" value="Mazatlán"></label><label>Precio base (MXN)<input name="price_mxn" type="number" min="0" value="1000"></label></div>
+    <label>Descripción<textarea name="description" rows="3"></textarea></label>
+    <div class="form-cols"><label>Capacidad<input name="capacity" type="number" min="1" max="500" value="1"></label><label>URL de imagen (HTTPS)<input name="image_url" type="url"></label></div>
+    <div class="form-cols"><label class="check-inline"><input name="accessible" type="checkbox"> Accesibilidad</label><label class="check-inline"><input name="english" type="checkbox"> Inglés</label></div>
+    <button class="btn dark" type="submit">Registrar negocio</button>
+   </form><p class="fine-print">Toda ficha nueva requiere verificación administrativa; no implica certificación médica.</p>
+  </div>
+  <div class="operation-panel"><h2>Disponibilidad de prestadores</h2><form id="slots-form">
+    <label>Servicio médico<select id="slot-provider"></select></label>
+    <label>Fecha<input type="date" id="slot-day" required></label>
+    <label>Horarios separados por comas<input id="slot-times" placeholder="09:00,10:30,12:00" required></label>
+    <button class="btn light" type="submit">Guardar horarios</button>
+   </form>
+   <div class="integration-panel"><h3>Google Calendar</h3><p id="google-status">Comprobando la conexión de agenda...</p><div class="integration-buttons"><button class="btn dark" id="google-connect">Conectar calendario</button><button class="btn outline" id="google-disconnect">Desconectar</button></div><small>Solo la cuenta del coordinador autorizada. No brinda acceso a calendarios de médicos externos.</small></div>
+  </div>
+ </div>
+</section>
 </main>
 
 <footer class="footer footer-rich">
  <div class="footer-identity"><strong>GROWA<span>HOSPITALITY</span></strong><p>Una plataforma para explorar Mazatlán, coordinar estancias y construir conexiones voluntarias.</p><small>MAZATLÁN · SINALOA · MÉXICO</small></div>
- <nav class="footer-links" aria-label="Explorar Growa"><h3>Explorar</h3><button data-go="home">Inicio</button><a href="/odontologia">Odontología en Mazatlán ↗</a><button data-go="explore">Alojamientos y servicios</button><button data-go="planner">Planificador inteligente</button><a href="/#descubre-mazatlan" data-go="mazatlan">Descubre Mazatlán ↗</a><a href="/#aliados" data-go="partners">Aliados ↗</a></nav>
+ <nav class="footer-links" aria-label="Explorar Growa"><h3>Explorar</h3><button data-go="home">Inicio</button><a href="/odontologia">Odontología en Mazatlán ↗</a><button data-go="explore">Alojamientos y servicios</button><button data-go="planner">Planificador inteligente</button><a href="/mazatlan">Descubre Mazatlán ↗</a></nav>
  <nav class="footer-links" aria-label="Comunidad y recursos"><h3>Conectar</h3><button data-go="community">Comunidad Growa</button><a href="https://lugares.inah.gob.mx/es/node/4835" target="_blank" rel="noopener noreferrer">Patrimonio histórico ↗</a><a href="https://sic.cultura.gob.mx/ficha.php?table=frpintangible&table_id=418" target="_blank" rel="noopener noreferrer">Cultura de Mazatlán ↗</a></nav>
  <div class="footer-reassurance"><h3>Transparencia</h3><p>Plataforma de demostración. No proporciona atención clínica ni confirma automáticamente servicios externos. No publiques datos de salud ni información sensible.</p><span>Proveedores y perfiles no verificados salvo indicación expresa.</span></div>
  <div class="footer-bottom"><span>© 2026 Growa Hospitality · Prototipo editorial</span><span>Fotografía de portada: <a href="https://www.pexels.com/photo/a-dental-clinic-reception-desk-6809645/" target="_blank" rel="noopener noreferrer">Pavel Danilyuk · Pexels</a> · Destino: <a href="https://commons.wikimedia.org/wiki/File:Plazuela_Machado_Mazatl%C3%A1n.jpg" target="_blank" rel="noopener noreferrer">Gzzz · CC BY-SA 4.0</a></span></div>

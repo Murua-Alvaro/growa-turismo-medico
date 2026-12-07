@@ -2,21 +2,10 @@
    Content is curated, not an API stream; all dynamic strings originate here. */
 (function(){
 'use strict';
-function mount(host=null,route=location.pathname){
 const D=window.MZT_DATA;
-const inline=!!host;
-const scope=inline?host.attachShadow({mode:'open'}):document;
-if(inline){
- const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/static/mazatlan-inline.css?v=20261207';
- const rootEl=document.createElement('div');rootEl.id='main';
- const notice=document.createElement('div');notice.className='toast';notice.id='toast';notice.hidden=true;notice.setAttribute('role','status');
- scope.append(stylesheet,rootEl,notice);
-}
-const root=scope.getElementById('main');
-const qs=(s,parent=scope)=>parent.querySelector(s);
-const qsa=(s,parent=scope)=>Array.from(parent.querySelectorAll(s));
-const setTitle=value=>{if(!inline)document.title=value;};
-const canonical=()=>inline?new URL(route,location.origin).href:location.href;
+const root=document.getElementById('main');
+const qs=(s,parent=document)=>parent.querySelector(s);
+const qsa=(s,parent=document)=>Array.from(parent.querySelectorAll(s));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 const crumb=(name,parents=[])=>'<nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a><span>›</span><a href="/mazatlan">Mazatlán</a>'+parents.map(p=>'<span>›</span><a href="'+p.href+'">'+esc(p.name)+'</a>').join('')+'<span>›</span><span aria-current="page">'+esc(name)+'</span></nav>';
 const srcLinks=(indices=D.sources.map((_,i)=>i))=>'<div class="source-list">'+indices.map(i=>'<a href="'+D.sources[i].url+'" target="_blank" rel="noopener noreferrer"><span>'+esc(D.sources[i].name)+'<br><small>'+esc(D.sources[i].title)+'</small></span><span aria-hidden="true">↗</span></a>').join('')+'</div>';
@@ -49,16 +38,16 @@ const pageIntro=(name,title,desc)=>{
 const side=(links)=>'<aside class="reading-sidebar" aria-label="Índice de esta página"><strong>EN ESTA PÁGINA</strong>'+links.map(x=>'<a href="#'+x.id+'">'+esc(x.label)+'</a>').join('')+'<div class="side-note">Contenido cultural informativo. Los horarios y accesos se confirman con las fuentes oficiales.</div></aside>';
 const section=(id,kicker,title,content)=>'<section id="'+id+'"><span class="overline">'+kicker+'</span><h2>'+title+'</h2>'+content+'</section>';
 function home(){
- setTitle('Descubre Mazatlán | Historia, cultura y lugares | Growa');
+ document.title='Descubre Mazatlán | Historia, cultura y lugares | Growa';
  root.innerHTML=crumb('Descubre Mazatlán')+
  '<section class="page-hero"><div class="page-hero-copy"><span class="overline">GUÍA CULTURAL · COSTA DEL PACÍFICO</span><h1>Mazatlán. <em>Un mar de historias por descubrir.</em></h1><p>No es solo una estancia: conoce el puerto, sus tradiciones y las personas que lo han construido. Explora historias documentadas, lugares para visitar y rutas que puedes adaptar a tu tiempo.</p><div class="hero-actions">'+link('/mazatlan/historia','Conocer su historia','primary')+link('/mazatlan/lugares','Explorar lugares')+'</div></div><div class="hero-photo">'+photo('machado','',true)+'<div class="hero-caption"><div><b>Viejo Mazatlán</b><small>Patrimonio, cultura y vida urbana.</small></div><small>Plazuela Machado</small></div></div></section>'+photoCredit('machado')+
  '<div class="stat-ribbon"><div><strong>1837</strong><span>Plazuela Machado · antecedente urbano</span></div><div><strong>1874</strong><span>Inauguración del Teatro Ángela Peralta</span></div><div><strong>1898</strong><span>Organización civil del Carnaval</span></div></div>'+
- '<section class="section-block">'+heading('UNA GUÍA QUE SE PUEDE RECORRER','Elige qué quieres descubrir.','Cada sección incluye contenido completo, con contexto y enlaces propios.')+'<div class="card-grid">'+cards.map(chapterCard).join('')+'</div></section>'+
+ '<section class="section-block">'+heading('UNA GUÍA QUE SE PUEDE RECORRER','Elige qué quieres descubrir.','Cada sección se abre como una página completa, con contexto y enlaces propios.')+'<div class="card-grid">'+cards.map(chapterCard).join('')+'</div></section>'+
  '<section class="section-block">'+heading('UN PATRIMONIO COMPARTIDO','Nueve lugares, nueve historias.','Explora el contexto de cada sitio antes de decidir si quieres visitarlo.','/mazatlan/lugares','Ver todos los lugares')+'<div class="card-grid">'+[D.places[0],D.places[1],D.places[5]].map(p=>'<a href="/mazatlan/lugares/'+p.slug+'" class="portal-card"><div class="visual">'+photo(p.photo)+'<span class="visual-tag">'+esc(p.tag)+'</span></div><div class="card-body"><h3>'+esc(p.name)+'</h3><p>'+esc(p.short)+'</p><span class="card-link">Leer historia y guía <span>↗</span></span></div></a>').join('')+'</div></section>'+
  '<section class="section-block">'+heading('MÁS QUE DESTINOS','Tu visita también puede tener contexto.','Conocer la ciudad implica entender sus actividades y espacios cotidianos.')+'<div class="mini-grid"><div class="mini-card"><span>01 / IDENTIDAD</span><strong>Carnaval, tradición y memoria</strong><a href="/mazatlan/cultura">Conocer tradiciones ↗</a></div><div class="mini-card"><span>02 / ARQUITECTURA</span><strong>Calles, plazas y edificios históricos</strong><a href="/mazatlan/historia">Explorar patrimonio ↗</a></div><div class="mini-card"><span>03 / VISITA</span><strong>Ideas de recorridos y recomendaciones</strong><a href="/mazatlan/guia">Abrir guía ↗</a></div><div class="mini-card"><span>04 / PERSONAS</span><strong>Una comunidad de intereses compartidos</strong><a href="/comunidad">Conocer la red Growa ↗</a></div></div></section>'+promo()+sourcesSection([1,2,3,4,5]);
 }
 function history(){
- setTitle('Historia de Mazatlán | Cronología y patrimonio | Growa');
+ document.title='Historia de Mazatlán | Cronología y patrimonio | Growa';
  const links=D.chapters.map((c,i)=>({id:'h'+i,label:c.year+' · '+c.title}));links.push({id:'h-context',label:'Cómo leer esta historia'});
  root.innerHTML=crumb('Historia del puerto')+pageIntro('HISTORIA','La historia de Mazatlán, de la costa al puerto moderno.','Una lectura histórica organizada por etapas: antecedentes del asentamiento, apertura comercial, espacios públicos, artes, Carnaval y conservación del patrimonio. Cada sección identifica su contexto y evita reducir la ciudad a una sola fecha.')+
  '<div class="reading-layout">'+side(links)+'<article class="reading-content">'+D.chapters.map((c,i)=>section('h'+i,c.kicker,c.title,'<span class="year-badge">'+c.year+'</span><p>'+c.body+'</p><p>'+c.detail+'</p>')).join('')+
@@ -68,10 +57,10 @@ function history(){
 let savedMode=false;
 const categoryLabels={all:'Todos',patrimonio:'Patrimonio',cultura:'Museos y cultura',costa:'Costa',naturaleza:'Naturaleza',gastronomia:'Gastronomía'};
 function places(){
- setTitle('Qué conocer en Mazatlán | Lugares con historia | Growa');
+ document.title='Qué conocer en Mazatlán | Lugares con historia | Growa';
  root.innerHTML=crumb('Lugares para visitar')+pageIntro('EXPLORAR','Cada lugar tiene una historia propia.','No te quedes en una fotografía. Abre cada ficha para conocer su contexto, qué observar, indicaciones para la visita, fuentes y ubicación. Puedes guardar lugares en una lista personal de este navegador.')+
  '<section class="section-block" style="margin-top:35px"><div class="section-heading"><div><span class="overline">DIRECTORIO EDITORIAL</span><h2>Explorar por interés</h2><p>Escribe un lugar o selecciona el tipo de experiencia que te interesa.</p></div><button class="btn-outline" data-action="saved" id="saved-toggle">Ver mi selección (<span id="saved-count">0</span>)</button></div><div class="filter-toolbar" id="place-toolbar"><input id="place-query" type="search" placeholder="Buscar lugares, zonas o experiencias…" aria-label="Buscar lugares"><button type="button" data-action="clear">Limpiar filtros</button>'+Object.entries(categoryLabels).map(([k,v])=>'<button class="'+(k==='all'?'active':'')+'" data-category="'+k+'" aria-pressed="'+(k==='all')+'">'+v+'</button>').join('')+'</div><p class="filter-description" id="place-count" role="status"></p><div class="place-grid" id="place-grid">'+D.places.map(placeCard).join('')+'</div><div id="place-empty" class="empty-result" hidden>No se encontraron lugares para esos filtros. Puedes borrar la búsqueda o cambiar la categoría.</div></section>'+sourcesSection([3,4,5,6])+promo();
- qs('#place-query').addEventListener('input',filterPlaces);
+ document.getElementById('place-query').addEventListener('input',filterPlaces);
  qsa('#place-toolbar [data-category]').forEach(btn=>btn.addEventListener('click',()=>{qsa('#place-toolbar [data-category]').forEach(e=>{e.classList.toggle('active',e===btn);e.setAttribute('aria-pressed',String(e===btn))});filterPlaces()}));
  filterPlaces();
 }
@@ -85,7 +74,7 @@ function filterPlaces(){
  const savedCount=qs('#saved-count');if(savedCount)savedCount.textContent=saved().length;
 }
 function detail(p){
- setTitle(p.name+' | Historia y guía de visita | Growa');
+ document.title=p.name+' | Historia y guía de visita | Growa';
  const same=D.places.filter(x=>x.slug!==p.slug&&(x.zone===p.zone||x.category===p.category)).slice(0,3);
  const other=same.length?same:D.places.filter(x=>x.slug!==p.slug).slice(0,3);
  const s=D.sources[p.source];
@@ -99,7 +88,7 @@ function detail(p){
  syncSavedButton();
 }
 function culture(){
- setTitle('Cultura de Mazatlán | Carnaval, patrimonio y vida urbana | Growa');
+ document.title='Cultura de Mazatlán | Carnaval, patrimonio y vida urbana | Growa';
  const links=[{id:'c-carnaval',label:'Carnaval e identidad'},{id:'c-artes',label:'Teatro y artes'},{id:'c-arquitectura',label:'Patrimonio urbano'},{id:'c-mercados',label:'Gastronomía y comercio'},{id:'c-identidad',label:'Vida cotidiana'}];
  root.innerHTML=crumb('Cultura y tradiciones')+pageIntro('CULTURA','La cultura del puerto se vive en sus calles.','Conoce cómo las festividades, los espacios escénicos, la arquitectura y el comercio construyen una identidad compartida. La cultura de Mazatlán es mucho más amplia que su vida nocturna y su imagen turística.')+
  '<div class="reading-layout">'+side(links)+'<article class="reading-content">'+
@@ -116,7 +105,7 @@ const guides={
  deep:{title:'Tres días: descubre Mazatlán con calma',steps:['Día 1: arquitectura, plazas y museos del Centro Histórico.','Día 2: costa, Malecón y la relación histórica con el puerto.','Día 3: considera el Faro si el esfuerzo físico y las condiciones de acceso lo permiten; o explora comercio, mercados y vida cultural.','Deja tiempo flexible para descansar y confirmar directamente servicios, horarios y traslados.']}
 };
 function guide(){
- setTitle('Guía de Mazatlán | Itinerarios, preguntas y consejos | Growa');
+ document.title='Guía de Mazatlán | Itinerarios, preguntas y consejos | Growa';
  root.innerHTML=crumb('Guía del visitante')+pageIntro('GUÍA PRÁCTICA','Organiza una visita con tiempo para conocer.','Selecciona una propuesta de recorrido, abre recomendaciones y consulta las fuentes. Son ejemplos orientativos, no programas contratados ni garantías de accesibilidad o horarios.')+
  '<section class="section-block" style="margin-top:38px">'+heading('ELIGE TU RITMO','Tres formas de recorrer Mazatlán.','No son horarios fijos: puedes adaptar los puntos según movilidad, clima e intereses.')+
  '<div class="plan-tabs" id="plan-tabs"><button data-guide="day" class="active" aria-pressed="true">1 día</button><button data-guide="weekend" aria-pressed="false">2 días</button><button data-guide="deep" aria-pressed="false">3 días</button></div><div class="plan-panel" id="plan-panel" aria-live="polite"></div></section>'+
@@ -135,9 +124,9 @@ function guide(){
 function renderGuide(key){const g=guides[key];qs('#plan-panel').innerHTML='<h3>'+g.title+'</h3><ol>'+g.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><a class="btn-ghost" href="/mazatlan/lugares">Abrir fichas de lugares ↗</a>'}
 function saved(){try{return JSON.parse(localStorage.getItem('growa_mazatlan_saved')||'[]').filter(x=>typeof x==='string'&&D.places.some(p=>p.slug===x))}catch(e){return []}}
 function save(slug){const a=saved(),next=a.includes(slug)?a.filter(x=>x!==slug):[...a,slug];try{localStorage.setItem('growa_mazatlan_saved',JSON.stringify(next))}catch(e){toast('No se pudo guardar en este navegador.');return}syncSavedButton();toast(next.includes(slug)?'Lugar guardado en este navegador.':'Lugar eliminado de tu selección.')}
-function syncSavedButton(){const p=route.split('/').at(-1);const btn=qs('[data-action="save"]');if(btn)btn.textContent=saved().includes(p)?'♥ Guardado · Quitar':'♡ Guardar lugar';if(qs('#saved-count'))qs('#saved-count').textContent=saved().length}
+function syncSavedButton(){const p=location.pathname.split('/').at(-1);const btn=qs('[data-action="save"]');if(btn)btn.textContent=saved().includes(p)?'♥ Guardado · Quitar':'♡ Guardar lugar';if(qs('#saved-count'))qs('#saved-count').textContent=saved().length}
 function toast(message){const el=qs('#toast');el.textContent=message;el.hidden=false;clearTimeout(window.__growaToast);window.__growaToast=setTimeout(()=>el.hidden=true,3500)}
-async function share(){try{if(navigator.share){await navigator.share({title:inline?'Descubre Mazatlán | Growa':document.title,url:canonical()});return}if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(canonical());toast('Enlace copiado al portapapeles.');return}}catch(e){if(e.name==='AbortError')return}const field=document.createElement('textarea');field.value=canonical();document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}field.remove();toast(ok?'Enlace copiado.':'Puedes copiar la dirección de esta página desde tu navegador.')}
+async function share(){try{if(navigator.share){await navigator.share({title:document.title,url:location.href});return}if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(location.href);toast('Enlace copiado al portapapeles.');return}}catch(e){if(e.name==='AbortError')return}const field=document.createElement('textarea');field.value=location.href;document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}field.remove();toast(ok?'Enlace copiado.':'Puedes copiar la dirección de esta página desde tu navegador.')}
 function showSaved(){
  savedMode=!savedMode;
  const selection=savedMode?saved().map(id=>D.places.find(p=>p.slug===id)).filter(Boolean):D.places;
@@ -160,25 +149,14 @@ function initNav(){
  window.addEventListener('scroll',()=>{
   const max=document.documentElement.scrollHeight-window.innerHeight;qs('#reading-progress').style.width=(max>0?Math.max(0,Math.min(100,window.scrollY/max*100)):0)+'%';
  },{passive:true});
-
-}
-function bindActions(){
- scope.addEventListener('click',e=>{const button=e.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;
+ document.addEventListener('click',e=>{const button=e.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;
   if(action==='share')share();if(action==='save')save(button.dataset.slug);if(action==='saved')showSaved();
   if(action==='clear'){const query=qs('#place-query');if(query)query.value='';qsa('#place-toolbar [data-category]').forEach(b=>{b.classList.toggle('active',b.dataset.category==='all');b.setAttribute('aria-pressed',String(b.dataset.category==='all'))});filterPlaces();}
  });
 }
 function start(){
- if(!inline)initNav();
- bindActions();
- if(inline)scope.addEventListener('click',e=>{
-  const a=e.target.closest('a[href]');if(!a||a.target||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  const href=a.getAttribute('href');
-  if(href.startsWith('#')){const el=scope.getElementById(href.slice(1));if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth',block:'start'});}return;}
-  const target=document.querySelector('[data-destination-page="'+href.replace(/["\\]/g,'')+'"]');
-  if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}
- });
- const segments=route.split('/').filter(Boolean);
+ initNav();
+ const segments=location.pathname.split('/').filter(Boolean);
  if(segments.length===1&&segments[0]==='mazatlan')home();
  else if(segments[0]==='mazatlan'&&segments.length===2){
   ({historia:history,lugares:places,cultura:culture,guia:guide}[segments[1]]||notFound)();
@@ -186,15 +164,6 @@ function start(){
   const p=D.places.find(x=>x.slug===segments[2]);if(p)detail(p);else notFound();
  }else notFound();
 }
-function notFound(){setTitle('Página no encontrada | Growa');root.innerHTML=crumb('Página no encontrada')+'<div class="editorial-intro"><span class="overline">ERROR 404</span><h1>Esta página no existe.</h1><p>El enlace quizá cambió. Puedes volver al portal o consultar todos los lugares.</p><div class="editorial-actions">'+link('/mazatlan','Ir a Mazatlán','primary')+link('/mazatlan/lugares','Ver lugares')+'</div></div>'}
+function notFound(){document.title='Página no encontrada | Growa';root.innerHTML=crumb('Página no encontrada')+'<div class="editorial-intro"><span class="overline">ERROR 404</span><h1>Esta página no existe.</h1><p>El enlace quizá cambió. Puedes volver al portal o consultar todos los lugares.</p><div class="editorial-actions">'+link('/mazatlan','Ir a Mazatlán','primary')+link('/mazatlan/lugares','Ver lugares')+'</div></div>'}
 start();
-}
-const inlineHosts=[...document.querySelectorAll('[data-destination-page]')];
-if(inlineHosts.length){
- inlineHosts.forEach(host=>mount(host,host.dataset.destinationPage));
- document.querySelectorAll('[data-destination]').forEach(a=>a.addEventListener('click',e=>{
-  const target=document.getElementById('destination-'+a.dataset.destination);
-  if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}
- }));
-}else mount();
 })();

@@ -186,12 +186,20 @@ class ProfileInput(BaseModel):
     description: str=Field(min_length=10,max_length=1200)
     website: str=Field(default="",max_length=250)
     photo: str | None=Field(default=None,max_length=1400000)
+    name: str | None=Field(default=None,min_length=2,max_length=120)
+    category: Literal["medical","tourism","restaurant","hotel","transport"] | None=None
+    area: Literal["centro","zona-dorada","reforma","cerritos","other"] | None=None
 
 @router.patch("/profile", dependencies=[Depends(csrf)])
 def profile(data:ProfileInput, account:MarketAccount=Depends(member)):
     with SessionLocal.begin() as db:
         p=own(db,account,True)
         p.description=data.description;p.website=clean_site(data.website)
+        if any(v is not None for v in (data.name,data.category,data.area)):
+            if p.id not in sandbox_ids(db) or not is_owner(account,db):
+                raise HTTPException(403,"Identity changes require review.")
+            for key in ("name","category","area"):
+                if getattr(data,key) is not None: setattr(p,key,getattr(data,key))
         if data.photo is not None:
             if not data.photo: p.photo=""
             else:
@@ -225,6 +233,15 @@ def create_offer(data:OfferInput,account:MarketAccount=Depends(member)):
     if data.ends<data.starts or data.ends<mx_date(): raise HTTPException(422,"Choose a valid date range.")
     with SessionLocal.begin() as db:
         p=own(db,account,True);o=PartnerOffer(partner_id=p.id,**data.model_dump());db.add(o);db.flush();return offer_view(o)
+
+@router.put("/offers/{oid}", dependencies=[Depends(csrf)])
+def edit_offer(oid:str,data:OfferInput,account:MarketAccount=Depends(member)):
+    if data.ends<data.starts or data.ends<mx_date(): raise HTTPException(422,"Choose a valid date range.")
+    with SessionLocal.begin() as db:
+        p=own(db,account,True);o=db.get(PartnerOffer,oid)
+        if not o or o.partner_id!=p.id: raise HTTPException(404)
+        for key,value in data.model_dump().items(): setattr(o,key,value)
+        return offer_view(o)
 
 class OfferState(BaseModel):
     paused:bool
@@ -310,4 +327,4 @@ def dashboard(account:MarketAccount=Depends(member)):
         sectors={"medical":{"medical","dental","diagnostics","pharmacies","rehab"},"tourism":{"restaurants","cafes","bars","lodging"},"restaurant":{"restaurants","cafes","bars"},"hotel":{"lodging"},"transport":set()}
         counts=Counter(x["zone"] for x in directory().values() if x["category"] in sectors[p.category])
         reports=db.scalars(select(PartnerReport).order_by(PartnerReport.created.desc()).limit(30)).all()
-        return {"business":view(p,True),"offers":[offer_view(o) for o in offers],"requests":[quote_view(q) for q in quotes],"metrics":{"requests":len(quotes),"pending":sum(q.state=="pending" for q in quotes),"quoted":sum(q.state=="quoted" for q in quotes),"quoted_cents":sum(q.amount_cents or 0 for q in quotes if q.state=="quoted"),"visit_months":dict(sorted(months.items())),"supply":dict(counts),"tourist_arrivals":None},"reports":[{"id":r.id,"title":r.title,"period":r.period,"source":r.source,"body":r.body} for r in reports]}
+        return {"today":str(mx_date()),"business":view(p,True),"offers":[offer_view(o) for o in offers],"requests":[quote_view(q) for q in quotes],"metrics":{"requests":len(quotes),"pending":sum(q.state=="pending" for q in quotes),"quoted":sum(q.state=="quoted" for q in quotes),"quoted_cents":sum(q.amount_cents or 0 for q in quotes if q.state=="quoted"),"visit_months":dict(sorted(months.items())),"supply":dict(counts),"tourist_arrivals":None},"reports":[{"id":r.id,"title":r.title,"period":r.period,"source":r.source,"body":r.body} for r in reports]}

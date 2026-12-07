@@ -30,6 +30,14 @@ def test_partner_application_approval_and_quotes(monkeypatch):
         with SessionLocal.begin() as db:
             db.get(Partner,pid).status="approved"
         assert owner.get("/api/partners/dashboard").status_code==200
+        from datetime import date,timedelta
+        data={"title":"Test offer","description":"Test commercial description","price_cents":10000,"starts":str(date.today()),"ends":str(date.today()+timedelta(days=10))}
+        offer=owner.post("/api/partners/offers",json=data,headers=token)
+        assert offer.status_code==200,offer.text
+        oid=offer.json()["id"]
+        data["price_cents"]=15000
+        assert owner.put("/api/partners/offers/"+oid,json=data,headers=token).json()["price_cents"]==15000
+        assert owner.patch("/api/partners/profile",json={"description":"Test commercial service","name":"Unauthorized rename"},headers=token).status_code==403
         vt=google(visitor,monkeypatch)
         assert any(x["id"]==pid for x in visitor.get("/api/partners/directory").json())
         assert visitor.get("/api/partners/dashboard").status_code==404

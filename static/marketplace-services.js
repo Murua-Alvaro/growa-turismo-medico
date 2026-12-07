@@ -27,6 +27,7 @@ const GrowaLocalServices = (() => {
   const pageSize = 24;
   let dispose = () => {};
   let areaAction;
+  let typeAction;
   let directoryRequest;
   let mapLibraryRequest;
 
@@ -335,8 +336,9 @@ const GrowaLocalServices = (() => {
       type = next;
       typeSelect.value = type;
       setPressed(typeButtons, 'localType', type);
-      applyFilters();
+      if(directoryState==='ready')applyFilters();
     }
+    typeAction=changeType;
 
     function changeZone(next) {
       zone = next;
@@ -541,6 +543,7 @@ const GrowaLocalServices = (() => {
     dispose();
     dispose = () => {};
     areaAction = null;
+    typeAction = null;
   }
 
   function zoneTotals() {
@@ -551,8 +554,16 @@ const GrowaLocalServices = (() => {
     });
   }
 
+  function summary(){
+    return directory().then(data=>{
+      const types={};
+      for(const place of data.places)types[place.type]=(types[place.type]||0)+1;
+      return {total:data.places.length,edition:data.edition,types};
+    });
+  }
   return {
-    mount, unmount, zoneTotals, areas: Object.freeze(zones),
-    selectArea: area => { if (Object.hasOwn(zones, area)) areaAction?.(area); }
+    mount, unmount, zoneTotals, summary, areas: Object.freeze(zones),
+    selectArea: area => { if (Object.hasOwn(zones, area)) areaAction?.(area); },
+    selectType: type => { if(Object.hasOwn(categories,type))typeAction?.(type); }
   };
 })();

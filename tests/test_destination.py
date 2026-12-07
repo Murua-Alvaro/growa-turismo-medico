@@ -56,7 +56,7 @@ def test_standalone_navigation_and_assets():
         shell=client.get(home.headers["location"].split("#")[0]).text
         assert 'data-public-route="home"' in shell
         assert 'data-public-route="transportation"' in shell
-        assert 'marketplace.js?v=unified-home-1' in shell
+        assert 'marketplace.js?v=home-services-2' in shell
         services=client.get("/services?service=medical", follow_redirects=False)
         assert services.status_code==307
         assert services.headers["location"].endswith("#services-medical")

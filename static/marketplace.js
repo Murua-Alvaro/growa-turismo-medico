@@ -221,7 +221,7 @@ const GrowaMarketplace = (() => {
               <small>Mazatlán, Mexico</small>
               <h1 id="marketplace-title">Find care.<br><em>Plan your stay.</em></h1>
               <p>Compare care packages, clinic visits, hotels and airport transfers for your Mazatlán trip.</p>
-              <a class="local-market-link" href="#marketplace-services">Explore the local services map</a>
+              <div class="home-cover-actions"><a class="local-market-link" href="#services" data-public-route="all">Explore services →</a><a class="home-cover-secondary" href="#how-it-works" data-public-route="process">How Growa works ↓</a><a class="home-cover-secondary" href="#marketplace-services">Local map ↗</a></div>
             </div>
             <form class="marketplace-search" role="search" aria-label="Search services">
               <h2>Find an offer</h2>
@@ -235,8 +235,9 @@ const GrowaMarketplace = (() => {
             <button type="button" data-cover-pause>Pause</button>
           </div>
         </section>
-        <section class="marketplace-section" id="services-section" aria-labelledby="marketplace-browse-title">
-          <h2 id="marketplace-browse-title" tabindex="-1">Explore our services</h2>
+        ${GrowaContent.home(options.savedTrip)}
+        <section class="marketplace-section services-intro" id="services-section" aria-labelledby="marketplace-browse-title">
+          ${GrowaContent.services(offers,Object.keys(GrowaLocalServices.areas).length)}
           <div class="marketplace-entry-grid">
             ${entryCards.map(([group, description, photo]) => `<button type="button" class="marketplace-entry" data-market-start="${group}">
               <img src="${esc(photo)}" alt="" loading="lazy">
@@ -245,18 +246,20 @@ const GrowaMarketplace = (() => {
             </button>`).join('')}
           </div>
         </section>
-        <section aria-labelledby="marketplace-list-title">
+        <section class="service-catalog-section" aria-labelledby="marketplace-list-title">
+          <div class="service-context" id="service-context" hidden></div>
           <div class="marketplace-toolbar">
             <div><h2 id="marketplace-list-title" tabindex="-1">Service offers</h2><p>Demo catalog · Prices are estimates in USD.</p></div>
           <label class="marketplace-order">Sort by <select name="market-sort">
               <option value="featured">Featured</option><option value="price">Lowest listed amount</option><option value="name">Name A–Z</option>
             </select></label>
           </div>
+          <form class="service-search" role="search" aria-label="Filter service offers"><label>Search offers<input type="search" name="query" maxlength="100" placeholder="Specialty, name or neighborhood"></label><label>Service or specialty<select name="specialty"></select></label><button class="action" type="submit">Search</button><button class="secondary" type="button" data-market-reset>Reset</button></form>
           <div class="marketplace-types" role="group" aria-label="Offer type">
             ${groups.map(group => `<button class="secondary marketplace-type" data-market-group="${group}" aria-pressed="${group === filters.group}">${group}</button>`).join('')}
           </div>
           <div class="marketplace-result-controls">
-            <p class="marketplace-results-note" role="status"></p>
+            <p class="marketplace-results-note" role="status"></p><div class="service-view-toggle" role="group" aria-label="Offer display"><button class="secondary" type="button" data-market-view="carousel" aria-pressed="true">Carousel</button><button class="secondary" type="button" data-market-view="grid" aria-pressed="false">All cards</button></div>
             <div class="marketplace-carousel-buttons" role="group" aria-label="Browse offer cards" hidden>
               <button type="button" class="secondary" data-market-carousel="-1" aria-label="Previous offers">←</button>
               <button type="button" class="secondary" data-market-carousel="1" aria-label="Next offers">→</button>
@@ -280,6 +283,7 @@ const GrowaMarketplace = (() => {
             `).join('')}
           </div>
         </section>
+        <section class="service-directory-intro"><span class="home-kicker">LOCAL BUSINESS DIRECTORY</span><h2>Explore actual establishments by location.</h2><p>Search the INEGI DENUE directory for facilities, pharmacies, hotels and dining establishments in mapped areas. Entries are independent records, not endorsements or verified availability.</p><div class="directory-shortcuts">${[['medical','Clinics & hospitals'],['dental','Dental care'],['diagnostics','Labs & diagnostics'],['pharmacies','Pharmacies'],['lodging','Hotels'],['restaurants','Restaurants'],['cafes','Cafés'],['bars','Bars']].map(([key,label])=>`<button type="button" class="secondary" data-directory-type="${key}">${label} <span data-directory-type-count="${key}">—</span></button>`).join('')}</div></section>
         <section id="marketplace-services" class="marketplace-local" aria-labelledby="local-services-heading"></section>
         <section class="marketplace-local-community" aria-labelledby="marketplace-community-title">
           <h2 id="marketplace-community-title">Mazatlán community</h2>
@@ -314,6 +318,9 @@ const GrowaMarketplace = (() => {
       </div>`;
 
     const form = view.querySelector('.marketplace-search');
+    const catalogForm=view.querySelector('.service-search');
+    const context=view.querySelector('#service-context');
+    let displayMode='carousel';
     const order = view.querySelector('[name="market-sort"]');
     const resultList = view.querySelector('.marketplace-results');
     const status = view.querySelector('.marketplace-results-note');
@@ -325,6 +332,15 @@ const GrowaMarketplace = (() => {
     const stopCover = mountCover(view.querySelector('.marketplace-cover'), photoFallback);
     order.value = filters.sort;
     GrowaLocalServices.mount(view.querySelector('#marketplace-services'), esc);
+    GrowaLocalServices.summary().then(data=>{
+      if(!context.isConnected)return;
+      view.querySelector('[data-directory-total]').textContent=data.total.toLocaleString('en-US');
+      for(const s of GrowaContent.info){
+        const el=view.querySelector('[data-directory-category="'+s.route+'"]');
+        if(el)el.textContent=s.types.reduce((sum,type)=>sum+(data.types[type]||0),0).toLocaleString('en-US')+' directory records';
+      }
+      for(const el of view.querySelectorAll('[data-directory-type-count]'))el.textContent=(data.types[el.dataset.directoryTypeCount]||0).toLocaleString('en-US');
+    }).catch(()=>{if(context.isConnected)for(const el of view.querySelectorAll('[data-directory-category]'))el.textContent='Directory unavailable';});
     const regionLinks = [...view.querySelectorAll('[data-market-area]')];
     GrowaLocalServices.zoneTotals().then(totals => {
       for (const link of regionLinks) {
@@ -334,7 +350,7 @@ const GrowaMarketplace = (() => {
 
     function updateCarousel() {
       const maximum = resultList.scrollWidth - resultList.clientWidth;
-      carousel.hidden = maximum <= 4;
+      carousel.hidden = displayMode==='grid'||maximum <= 4;
       carousel.querySelector('[data-market-carousel="-1"]').disabled = resultList.scrollLeft <= 3;
       carousel.querySelector('[data-market-carousel="1"]').disabled = resultList.scrollLeft >= maximum - 3;
     }
@@ -361,6 +377,9 @@ const GrowaMarketplace = (() => {
       form.elements.specialty.innerHTML = '<option value="">All services</option>' +
         specialties.map(specialty => `<option>${esc(specialty)}</option>`).join('');
       form.elements.specialty.value = filters.specialty;
+      catalogForm.elements.specialty.innerHTML=form.elements.specialty.innerHTML;
+      catalogForm.elements.specialty.value=filters.specialty;
+      catalogForm.elements.query.value=filters.query;
     }
 
     function updateCompare() {
@@ -404,7 +423,7 @@ const GrowaMarketplace = (() => {
             <h3>${esc(offer.name)}</h3>
             <p class="marketplace-card-loc">${esc(offer.location)} · ${esc(offer.group)}</p>
             <p>${esc(offer.copy)}</p>
-            <ul>${offer.tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul>
+            <ul>${offer.tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul><details class="service-offer-details"><summary>Included &amp; important details</summary><p><strong>Included:</strong> ${esc(offer.includes)}</p><p><strong>Confirm:</strong> ${esc(offer.extra)}</p></details>
             <div class="marketplace-card-price">
               <strong>${offer.price === null ? 'Quote needed' : money(offer.price)}</strong>
               <span>${esc(offer.unit || 'Confirm with provider')}</span>
@@ -479,17 +498,26 @@ const GrowaMarketplace = (() => {
       renderResults();
     }
 
+    function renderContext(route){
+      context.innerHTML=GrowaContent.guide(route);
+      context.hidden=!context.innerHTML;
+    }
+    function syncSearch(source){
+      filters.query=source.elements.query.value.trim();
+      filters.specialty=source.elements.specialty.value;
+      form.elements.query.value=catalogForm.elements.query.value=filters.query;
+      form.elements.specialty.value=catalogForm.elements.specialty.value=filters.specialty;
+      renderResults();
+    }
+    catalogForm.onsubmit=event=>{event.preventDefault();syncSearch(catalogForm);};
+    catalogForm.elements.specialty.onchange=()=>syncSearch(catalogForm);
     form.onsubmit = event => {
       event.preventDefault();
-      filters.query = form.elements.query.value.trim();
-      filters.specialty = form.elements.specialty.value;
-      renderResults();
+      syncSearch(form);
       scrollToOffers();
     };
     form.elements.specialty.onchange = () => {
-      filters.query = form.elements.query.value.trim();
-      filters.specialty = form.elements.specialty.value;
-      renderResults();
+      syncSearch(form);
     };
     order.onchange = () => {
       filters.sort = order.value;
@@ -502,8 +530,16 @@ const GrowaMarketplace = (() => {
       const button = event.target.closest('button');
       if (!button) return;
       const data = button.dataset;
-      if (data.marketGroup) selectGroup(data.marketGroup);
+      if(data.directoryType){GrowaLocalServices.selectType(data.directoryType);navigate('map');}
+      if(data.marketView){
+        displayMode=data.marketView==='grid'?'grid':'carousel';
+        resultList.classList.toggle('show-all',displayMode==='grid');
+        for(const control of view.querySelectorAll('[data-market-view]'))control.setAttribute('aria-pressed',String(control.dataset.marketView===displayMode));
+        updateCarousel();
+      }
+      if(data.marketGroup){renderContext('');filters.specialty='';selectGroup(data.marketGroup);}
       if (data.marketStart) {
+        renderContext('');
         filters.query = filters.specialty = '';
         form.elements.query.value = '';
         selectGroup(data.marketStart);
@@ -547,8 +583,9 @@ const GrowaMarketplace = (() => {
         filters.query = '';
         filters.specialty = '';
         form.elements.query.value = '';
+        renderContext('');
         selectGroup(groups[0]);
-        form.elements.query.focus();
+        catalogForm.elements.query.focus();
       }
     };
     dialog.onclick = event => {
@@ -570,9 +607,16 @@ const GrowaMarketplace = (() => {
     };
     updateSpecialties();
     renderResults();
+    renderContext(requested);
     navigate = route => {
       if(route==='home'){
         window.scrollTo({top:0,behavior:reduceMotion.matches?'instant':'smooth'});
+        return;
+      }
+      if(route==='process'||route==='discover'){
+        const section=view.querySelector(route==='process'?'#how-it-works':'#discover-mazatlan');
+        section?.querySelector('h2')?.focus({preventScroll:true});
+        section?.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
         return;
       }
       if(route==='map'){
@@ -586,10 +630,11 @@ const GrowaMarketplace = (() => {
       form.elements.query.value='';
       filters.specialty=target?.[1]||'';
       lastService=target?route:'';
+      renderContext(target?route:'');
       selectGroup(target?.[0]||groups[0]);
       requestAnimationFrame(()=>{
         if(!offerTitle.isConnected)return;
-        if(target)scrollToOffers();
+        if(target){context.querySelector('h3')?.focus({preventScroll:true});context.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});}
         else{
           const title=view.querySelector('#marketplace-browse-title');
           title.focus({preventScroll:true});

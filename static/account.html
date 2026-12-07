@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex"><title>Sign in · Growa</title><link rel="stylesheet" href="/static/account.css?v=1"><script defer src="/static/account.js?v=1"></script></head>
+<body>
+<div class="auth-shell">
+ <header class="auth-header"><a href="/" class="wordmark" aria-label="Growa home">growa<span>.</span></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/services">Services</a><a class="back-link" data-return href="/">Back to Growa <span aria-hidden="true">↗</span></a></nav></header>
+ <main class="auth-main">
+  <section class="auth-panel" aria-labelledby="auth-heading">
+   <div class="auth-content">
+    <div class="auth-steps" aria-hidden="true"><span class="active">01</span><i></i><span>02</span><small>YOUR GROWA ACCOUNT</small></div>
+    <div id="guest-panel">
+     <div class="auth-tabs" role="group" aria-label="Account mode"><a href="/login" data-mode="login">Sign in</a><a href="/register" data-mode="register">Create account</a></div>
+     <div class="auth-heading"><span class="kicker">WELCOME TO GROWA</span><h1 id="auth-heading">Welcome back.</h1><p id="auth-description">Sign in to your Growa account and continue exploring care and travel in Mazatlán.</p></div>
+     <div class="google-section"><div id="google-button" class="google-button" aria-label="Google sign-in"><div class="google-loading">Loading secure Google sign-in…</div></div><p class="status" id="google-status" role="status" aria-live="polite"></p><button type="button" class="retry" id="google-retry" hidden>Reload Google sign-in ↻</button><p class="google-note"><svg width="15" height="17" viewBox="0 0 16 18" fill="none" aria-hidden="true"><path d="M8 1 2 3.7v4.8c0 3.6 2.3 6.5 6 8.2 3.7-1.7 6-4.6 6-8.2V3.7L8 1Z" stroke="currentColor" stroke-width="1.4"/><path d="m5 8.5 2 2 4-4" stroke="currentColor" stroke-width="1.4"/></svg>Identity verified by Google. We never ask for your Google password.</p></div>
+     <div id="legacy-panel"><div class="auth-separator"><span>or use your existing Growa account</span></div><form id="legacy-form"><label>Growa username<input name="username" autocomplete="username" autocapitalize="none" minlength="3" maxlength="180" required placeholder="Your username"></label><label>Password<div class="password-field"><input name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="Your Growa password"><button type="button" id="password-toggle" aria-label="Show password">Show</button></div></label><button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button><p id="legacy-status" class="status" role="status" aria-live="polite"></p></form></div>
+     <div class="auth-switch"><span id="switch-text">New to Growa?</span> <a id="switch-link" href="/register" data-mode="register">Create your account →</a></div>
+     <p class="legal">By continuing, you acknowledge our <a href="/marketplace/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Your first name is used as your public display name for community posts.</p>
+    </div>
+    <div id="member-panel" hidden><div class="auth-heading"><span class="kicker">YOUR ACCOUNT</span><h1>You're signed in.</h1><p id="member-greeting">Welcome to Growa.</p></div><div class="member-card"><div class="member-avatar" id="member-avatar" aria-hidden="true">G</div><div><strong id="member-name">Growa member</strong><small id="member-google">Checking Google connection…</small></div></div><a class="primary" data-return href="/">Continue to Growa <span aria-hidden="true">→</span></a><button class="secondary" id="logout" type="button">Sign out</button><p id="member-status" class="status" role="status" aria-live="polite"></p><p class="legal"><a href="/marketplace/privacy">Privacy Policy</a> · Your trip and estimates currently remain on this device.</p></div>
+    <footer class="auth-footer"><span>© Growa · Mazatlán, Mexico</span><a href="/services">Explore as a guest</a></footer>
+   </div>
+  </section>
+  <aside class="auth-visual"><img src="/static/mazatlan-olas-altas.webp" alt="Mazatlán's historic waterfront" fetchpriority="high"><div class="visual-shade"></div><div class="visual-content"><span class="visual-location"><span></span> MAZATLÁN, MEXICO</span><h2>Care.<br>Travel.<br><em>Connected.</em></h2><p>Discover a destination where your care and your journey can come together.</p><div class="visual-features"><div><span>01</span><strong>Find your care</strong><small>Explore services & specialists</small></div><div><span>02</span><strong>Plan your stay</strong><small>Compare & personalize</small></div><div><span>03</span><strong>Discover Mazatlán</strong><small>Travel at your own pace</small></div></div><small class="visual-caption">OLAS ALTAS · PACIFIC COAST</small></div></aside>
+ </main>
+</div>
+<noscript><p class="noscript">Enable JavaScript to use secure Google sign-in.</p></noscript>
+</body></html>

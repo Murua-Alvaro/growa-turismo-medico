@@ -71,7 +71,19 @@ async def headers(request,call_next):
     result.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
     result.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
     result.headers["Cache-Control"]="no-store" if request.url.path.startswith(("/api/","/auth/")) else "public, max-age=120"
+    if request.url.path in {"/login", "/login/", "/register", "/register/", "/account", "/account/", "/static/account.html"}:
+        result.headers["Cache-Control"] = "no-store"
+        result.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
     return result
+
+@app.get("/login", include_in_schema=False)
+@app.get("/login/", include_in_schema=False)
+@app.get("/register", include_in_schema=False)
+@app.get("/register/", include_in_schema=False)
+@app.get("/account", include_in_schema=False)
+@app.get("/account/", include_in_schema=False)
+def marketplace_account_page():
+    return FileResponse(ROOT / "static" / "account.html")
 
 @app.get("/marketplace", include_in_schema=False)
 @app.get("/marketplace/", include_in_schema=False)

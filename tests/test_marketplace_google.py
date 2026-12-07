@@ -53,3 +53,22 @@ def test_google_link_preserves_existing_account(monkeypatch):
         assert result.status_code == 200, result.text
         assert result.json()["name"] == "Business owner"
         assert client.get(API + "/google/status").json()["linked"] is True
+
+
+def test_standalone_account_pages_and_google_integration():
+    with TestClient(app) as client:
+        for path in ("/login", "/register", "/account"):
+            response = client.get(path)
+            assert response.status_code == 200
+            assert response.headers["cache-control"] == "no-store"
+            assert response.headers["cross-origin-opener-policy"] == "same-origin-allow-popups"
+            assert 'id="google-button"' in response.text
+            assert "/static/account.js?v=1" in response.text
+        source = client.get("/static/account.js").text
+        assert "https://accounts.google.com/gsi/client" in source
+        assert "'/google/challenge'" in source
+        assert "'/google/session'" in source
+        assert "safeReturn" in source
+        shell = client.get("/static/trip-planner.html").text
+        assert 'class="market-account" href="/login"' in shell
+        assert "/static/account-nav.js?v=1" in shell

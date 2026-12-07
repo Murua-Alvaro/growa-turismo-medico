@@ -39,7 +39,7 @@ const GrowaContent = (() => {
   }
   function guide(route){
     const s=info.find(x=>x.route===route); if(!s)return "";
-    return `<div><span class="home-kicker">SERVICE GUIDE</span><h3 tabindex="-1">${s.title}</h3><p>${s.text}</p><div class="context-actions">${route==="medical"?'<a class="home-text-link" href="/red-medica">Medical network &amp; schedules ↗</a>':""}${route==="transportation"?'<button class="secondary" data-do="ride" data-id="">Plan a custom transfer →</button>':""}${route==="tourism"?jump("discover","Discover Mazatlán"):""}${s.types.length?`<button type="button" class="secondary" data-directory-type="${s.types[0]}">Explore local directory ↓</button>`:""}</div></div><div><strong>What to confirm before booking</strong><ul>${s.check.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+    return `<div><span class="home-kicker">SERVICE GUIDE</span><h3 tabindex="-1">${s.title}</h3><p>${s.text}</p><div class="context-actions">${route==="medical"?'<button type="button" class="home-text-link" data-open-medical-network>Explore medical network →</button>':""}${route==="transportation"?'<button class="secondary" data-do="ride" data-id="">Plan a custom transfer →</button>':""}${route==="tourism"?jump("discover","Discover Mazatlán"):""}${s.types.length?`<button type="button" class="secondary" data-directory-type="${s.types[0]}">Explore local directory ↓</button>`:""}</div></div><div><strong>What to confirm before booking</strong><ul>${s.check.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
   }
   return {home,services,guide,info};
 })();

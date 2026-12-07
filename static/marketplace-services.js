@@ -564,8 +564,12 @@ const GrowaLocalServices = (() => {
       return {total:data.places.length,edition:data.edition,types};
     });
   }
+  function medicalDirectory(){
+    const medicalTypes=new Set(['medical','dental','diagnostics','pharmacies','rehab']);
+    return directory().then(data=>({edition:data.edition,places:data.places.filter(place=>medicalTypes.has(place.type))}));
+  }
   return {
-    mount, unmount, zoneTotals, summary, areas: Object.freeze(zones),
+    mount, unmount, zoneTotals, summary, medicalDirectory, areas: Object.freeze(zones),
     selectArea: area => { if (Object.hasOwn(zones, area)) areaAction?.(area); },
     selectType: type => { if(Object.hasOwn(categories,type))typeAction?.(type); },
     refreshMap:()=>resizeAction?.()

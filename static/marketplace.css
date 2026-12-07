@@ -496,3 +496,88 @@ body:has(.marketplace-cover) .services-dropdown a:hover{background:#f8edf3;color
 .marketplace .home-package-card figure img{object-position:center 48%}
 .marketplace .home-package-photo-credit{position:absolute;right:10px;bottom:10px;max-width:calc(100% - 20px);padding:4px 7px;background:#211a24d9;color:#fff;font-size:10px;line-height:1.3;border-radius:4px}
 .marketplace .home-package-photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* Medical network: dedicated visitor-facing overlay, same Growa visual system. */
+.marketplace .medical-network-entry{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);border:1px solid #e8dce5;border-radius:18px;background:#fbf5f8;overflow:hidden;margin:36px 0;min-height:280px}
+.marketplace .medical-network-entry-copy{padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;align-items:start}
+.marketplace .medical-network-entry h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.05em;margin:4px 0 12px;color:#211a24}
+.marketplace .medical-network-entry p{max-width:60ch;color:#655966;font-size:15px;line-height:1.65;margin:0 0 16px}
+.marketplace .medical-network-entry-meta{display:flex;flex-wrap:wrap;gap:9px 18px;margin-bottom:16px;color:#713c58;font-size:12px}
+.marketplace .medical-network-entry-meta strong{font-size:19px;color:#8e2d54}
+.marketplace .medical-network-entry-copy>small{color:#655966;font-size:11px;margin-top:10px}
+.marketplace .medical-network-entry figure{margin:0;position:relative;min-height:235px}
+.marketplace .medical-network-entry img{position:absolute;width:100%;height:100%;object-fit:cover}
+.marketplace .medical-network-entry figcaption{position:absolute;right:9px;bottom:9px;background:#fffE;padding:3px 7px;font-size:10px;border-radius:4px}
+body:has(#medical-network-dialog[open]){overflow:hidden}
+#medical-network-dialog{box-sizing:border-box;width:min(1390px,96vw);max-width:96vw;height:min(92dvh,1050px);max-height:92dvh;padding:0;border:1px solid #e8dce5;border-radius:19px;background:#fff;color:#211a24;overflow:auto;overscroll-behavior:contain;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+#medical-network-dialog::backdrop{background:#211526a6;backdrop-filter:blur(3px)}
+#medical-network-dialog [hidden]{display:none!important}
+#medical-network-dialog button,#medical-network-dialog input,#medical-network-dialog select{font:inherit}
+#medical-network-dialog button,#medical-network-dialog a,#medical-network-dialog summary{touch-action:manipulation}
+#medical-network-dialog :focus-visible{outline:2px solid #ac416b;outline-offset:3px}
+#medical-network-dialog .mn-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px clamp(18px,4vw,48px);background:#fff;border-bottom:1px solid #e8e0e7}
+#medical-network-dialog .mn-wordmark{font-size:29px;letter-spacing:-.09em;font-weight:750;line-height:1}
+#medical-network-dialog .mn-wordmark span{color:#ac416b}
+#medical-network-dialog .mn-top-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:#655966;margin-left:auto}
+#medical-network-dialog .mn-close,#medical-network-dialog .mn-secondary,#medical-network-dialog .mn-primary{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:40px;padding:9px 15px;border:1px solid #e1d6df;border-radius:8px;background:#fff;color:#392836;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer}
+#medical-network-dialog .mn-primary{background:#211a24;color:white;border-color:#211a24}
+#medical-network-dialog .mn-close span{font-size:19px;line-height:1}
+#medical-network-dialog .mn-secondary:hover,#medical-network-dialog .mn-close:hover{background:#f8edf3}
+#medical-network-dialog .mn-body{padding:24px clamp(18px,4vw,48px) 36px}
+#medical-network-dialog .mn-kicker{display:block;color:#96365d;font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+#medical-network-dialog .mn-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:25px;min-height:265px;overflow:hidden;background:#f8edf3;border:0;border-radius:16px;padding:0;box-shadow:none}
+#medical-network-dialog .mn-hero>div{padding:clamp(22px,4vw,46px)}
+#medical-network-dialog .mn-hero h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.06em;line-height:.99;margin:8px 0 17px;color:#211a24}
+#medical-network-dialog .mn-hero h1 em{color:#96365d;font-style:normal}
+#medical-network-dialog .mn-hero p{color:#655966;max-width:54ch;margin:8px 0;font-size:14px}
+#medical-network-dialog .mn-hero p.mn-hero-note{font-size:11px;line-height:1.5}
+#medical-network-dialog .mn-hero figure{position:relative;margin:0;min-height:215px}
+#medical-network-dialog .mn-hero img{position:absolute;width:100%;height:100%;object-fit:cover}
+#medical-network-dialog figcaption{position:absolute;right:8px;bottom:8px;font-size:10px;background:#fffE;padding:3px 7px;border-radius:4px}
+#medical-network-dialog .mn-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #e8e0e7;margin:24px 0}
+#medical-network-dialog .mn-metrics>div{display:flex;flex-direction:column;padding:14px 16px;gap:4px}
+#medical-network-dialog .mn-metrics>div+div{border-left:1px solid #e8e0e7}
+#medical-network-dialog .mn-metrics strong{font-size:30px;letter-spacing:-.045em;line-height:1;color:#211a24}
+#medical-network-dialog .mn-metrics span{font-size:11px;color:#655966}
+#medical-network-dialog .mn-tabs,#medical-network-dialog .mn-offer-filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+#medical-network-dialog .mn-tabs button,#medical-network-dialog .mn-offer-filters button{border:1px solid #e1d6df;background:white;color:#392836;border-radius:7px;padding:10px 16px;min-height:42px;font-size:13px;font-weight:650}
+#medical-network-dialog button[aria-pressed=true]{background:#f5dfed;border-color:#c887aa;color:#7a244d}
+#medical-network-dialog .mn-section-head{display:flex;gap:15px;justify-content:space-between;align-items:end;margin:24px 0 16px}
+#medical-network-dialog h2{font-size:clamp(25px,3vw,38px);letter-spacing:-.045em;line-height:1.1;margin:4px 0 10px}
+#medical-network-dialog .mn-section-head p,#medical-network-dialog .mn-footer-guide p{font-size:13px;color:#655966;max-width:80ch;margin:0}
+#medical-network-dialog .mn-link{color:#8e2d54;font-size:13px;font-weight:700;text-decoration:none}
+#medical-network-dialog .mn-link:hover{text-decoration:underline}
+#medical-network-dialog .mn-filters{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:12px;align-items:end;background:#fbf9fb;border:1px solid #e8e0e7;border-radius:11px;padding:14px}
+#medical-network-dialog .mn-filters label{display:flex;flex-direction:column;gap:5px;color:#655966;font-size:12px;font-weight:600}
+#medical-network-dialog .mn-filters input,#medical-network-dialog .mn-filters select{width:100%;min-height:41px;border:1px solid #e1d6df;border-radius:7px;padding:8px 10px;background:white;color:#211a24;font-size:13px}
+#medical-network-dialog .mn-category-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0 24px}
+#medical-network-dialog .mn-category-list button{display:flex;flex-direction:column;align-items:start;gap:4px;min-width:0;min-height:68px;border:1px solid #e8e0e7;border-radius:8px;padding:9px 11px;background:white;color:#392836;text-align:left;font-size:12px}
+#medical-network-dialog .mn-category-list button[aria-pressed=true]{background:#f5dfed;border-color:#c887aa}
+#medical-network-dialog .mn-category-list strong{font-size:22px;letter-spacing:-.04em}
+#medical-network-dialog .mn-results-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0}
+#medical-network-dialog .mn-results-head h3{font-size:20px;margin:0}
+#medical-network-dialog .mn-results-head span{font-size:12px;color:#655966}
+#medical-network-dialog .mn-provider-grid,#medical-network-dialog .mn-offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#medical-network-dialog .mn-provider{display:flex;gap:12px;min-width:0;border:1px solid #e8e0e7;border-radius:11px;padding:15px;background:white;box-shadow:none}
+#medical-network-dialog .mn-provider-mark{display:grid;place-items:center;flex:0 0 35px;height:35px;border-radius:9px;background:#f8edf3;color:#96365d;font-size:23px}
+#medical-network-dialog .mn-provider-body{display:flex;flex-direction:column;align-items:start;min-width:0;overflow-wrap:anywhere;flex:1}
+#medical-network-dialog .mn-provider h3,#medical-network-dialog .mn-offer-card h3{font-size:17px;line-height:1.25;letter-spacing:-.025em;margin:0 0 8px}
+#medical-network-dialog .mn-provider p,#medical-network-dialog .mn-offer-card p{color:#655966;font-size:13px;margin:0 0 9px}
+#medical-network-dialog .mn-provider small{font-size:10px;color:#655966}
+#medical-network-dialog .mn-provider-actions{padding-top:12px;margin-top:auto}
+#medical-network-dialog .mn-more{display:flex;justify-content:center;margin:18px 0}
+#medical-network-dialog .mn-source,#medical-network-dialog .mn-empty{font-size:12px;color:#655966}
+#medical-network-dialog .mn-empty{grid-column:1/-1;padding:20px;border:1px solid #e8e0e7;border-radius:8px}
+#medical-network-dialog .mn-offer-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid #e8e0e7;border-radius:12px;padding:0;box-shadow:none;min-width:0}
+#medical-network-dialog .mn-offer-card figure{position:relative;margin:0}
+#medical-network-dialog .mn-offer-card figure img{width:100%;height:155px;object-fit:cover;display:block}
+#medical-network-dialog .mn-offer-body{padding:16px;display:flex;flex:1;flex-direction:column;align-items:start}
+#medical-network-dialog .mn-price{display:flex;flex-direction:column;gap:2px;margin:8px 0;color:#211a24}
+#medical-network-dialog .mn-price strong{font-size:22px;letter-spacing:-.035em}
+#medical-network-dialog .mn-price small{font-size:11px;color:#655966}
+#medical-network-dialog .mn-offer-card details{border-top:1px solid #e8e0e7;padding:9px 0;margin:6px 0 12px;width:100%}
+#medical-network-dialog .mn-offer-card summary{font-size:12px;font-weight:650;color:#8e2d54;cursor:pointer}
+#medical-network-dialog .mn-offer-card .mn-primary{margin-top:auto;width:100%}
+#medical-network-dialog .mn-footer-guide{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:32px;border-top:1px solid #e8e0e7;padding:24px 0 0}
+@media(max-width:900px){#medical-network-dialog .mn-provider-grid,#medical-network-dialog .mn-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#medical-network-dialog .mn-category-list{grid-template-columns:repeat(3,minmax(0,1fr))}#medical-network-dialog .mn-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.marketplace .medical-network-entry{grid-template-columns:1fr}.marketplace .medical-network-entry figure{min-height:180px}#medical-network-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}#medical-network-dialog .mn-top-label{display:none}#medical-network-dialog .mn-hero{grid-template-columns:1fr;gap:0}#medical-network-dialog .mn-hero figure{min-height:145px}#medical-network-dialog .mn-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#medical-network-dialog .mn-metrics>div:nth-child(3){border-left:0}#medical-network-dialog .mn-metrics>div:nth-child(n+3){border-top:1px solid #e8e0e7}#medical-network-dialog .mn-category-list{grid-template-columns:repeat(2,minmax(0,1fr))}#medical-network-dialog .mn-provider-grid,#medical-network-dialog .mn-offer-grid{grid-template-columns:1fr}#medical-network-dialog .mn-section-head,#medical-network-dialog .mn-footer-guide{flex-direction:column;align-items:start;gap:9px}}

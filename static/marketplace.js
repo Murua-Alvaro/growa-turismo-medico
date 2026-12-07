@@ -5,6 +5,7 @@ const GrowaMarketplace = (() => {
   const filters = { group: groups[0], specialty: '', query: '', sort: 'featured' };
   let dispose = () => {};
   let navigate = () => {};
+  let openMedicalNetwork=()=>{};
   let lastService;
   const serviceRoutes = {
     medical: ['Medical services', ''],
@@ -17,6 +18,8 @@ const GrowaMarketplace = (() => {
     dispose();
     dispose = () => {};
     navigate = () => {};
+    openMedicalNetwork=()=>{};
+    GrowaMedicalNetwork.close();
   }
 
   function mountCover(cover, fallback) {
@@ -300,6 +303,7 @@ const GrowaMarketplace = (() => {
         </section>
         <section class="service-directory-intro"><span class="home-kicker">LOCAL BUSINESS DIRECTORY</span><h2>Explore actual establishments by location.</h2><p>Search the INEGI DENUE directory for facilities, pharmacies, hotels and dining establishments in mapped areas. Entries are independent records, not endorsements or verified availability.</p><div class="directory-shortcuts">${[['medical','Clinics & hospitals'],['dental','Dental care'],['diagnostics','Labs & diagnostics'],['pharmacies','Pharmacies'],['lodging','Hotels'],['restaurants','Restaurants'],['cafes','Cafés'],['bars','Bars']].map(([key,label])=>`<button type="button" class="secondary" data-directory-type="${key}">${label} <span data-directory-type-count="${key}">—</span></button>`).join('')}</div></section>
         <section id="marketplace-services" class="marketplace-local" aria-labelledby="local-services-heading"></section>
+        <section class="medical-network-entry" aria-labelledby="medical-network-entry-title"><div class="medical-network-entry-copy"><span class="home-kicker">MEDICAL NETWORK</span><h2 id="medical-network-entry-title">Find the care you need.</h2><p>Explore clinics, dental services, diagnostics and other healthcare establishments across Mazatlán. Discover medical offers and plan a visit from one dedicated workspace.</p><div class="medical-network-entry-meta"><span><strong data-medical-network-count>—</strong> healthcare-related directory records</span><span>5 medical categories</span></div><button type="button" class="action" data-open-medical-network>Explore medical network →</button><small>Public directory and sample offers. Confirm credentials and availability directly.</small></div><figure><img src="/static/marketplace-clinic.webp" alt="Illustrative healthcare setting" loading="lazy"><figcaption>Illustrative photo</figcaption></figure></section>
         <section class="marketplace-local-community" aria-labelledby="marketplace-community-title">
           <h2 id="marketplace-community-title">Mazatlán community</h2>
           <div class="marketplace-community-links">
@@ -336,6 +340,7 @@ const GrowaMarketplace = (() => {
     const form = view.querySelector('.marketplace-search');
     const catalogForm=view.querySelector('.service-search');
     const context=view.querySelector('#service-context');
+    openMedicalNetwork=trigger=>GrowaMedicalNetwork.open({offers,esc,money,openOffer,trigger});
     const homeView=view.querySelector("#growa-home-view");
     const servicesView=view.querySelector("#growa-services-view");
     const medicalSubtypes=view.querySelector("#medical-subtypes");
@@ -355,6 +360,8 @@ const GrowaMarketplace = (() => {
     GrowaLocalServices.summary().then(data=>{
       if(!context.isConnected)return;
       view.querySelector('[data-directory-total]').textContent=data.total.toLocaleString('en-US');
+      const medicalCount=['medical','dental','diagnostics','pharmacies','rehab'].reduce((sum,key)=>sum+(data.types[key]||0),0);
+      view.querySelector('[data-medical-network-count]').textContent=medicalCount.toLocaleString('en-US');
       for(const s of GrowaContent.info){
         const el=view.querySelector('[data-directory-category="'+s.route+'"]');
         if(el)el.textContent=s.types.reduce((sum,type)=>sum+(data.types[type]||0),0).toLocaleString('en-US')+' directory records';
@@ -690,5 +697,5 @@ const GrowaMarketplace = (() => {
     };
   }
 
-  return { mount, unmount, navigate: (route,options)=>navigate(route,options) };
+  return { mount, unmount, navigate: (route,options)=>navigate(route,options), openMedicalNetwork: trigger=>openMedicalNetwork(trigger) };
 })();

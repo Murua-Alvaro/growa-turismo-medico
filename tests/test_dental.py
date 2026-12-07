@@ -11,6 +11,18 @@ os.environ.setdefault("BOOTSTRAP_ADMIN_PASSWORD","CiOnlyStrongSecret-2026-NotPro
 from fastapi.testclient import TestClient
 from app.main import app
 
+import pytest
+from app import marketplace_auth
+
+@pytest.fixture(autouse=True)
+def reset_test_rate_limits():
+    # Keep the synthetic requests from independent tests from sharing a rate bucket.
+    with marketplace_auth.attempt_lock:
+        marketplace_auth.attempts.clear()
+    yield
+    with marketplace_auth.attempt_lock:
+        marketplace_auth.attempts.clear()
+
 
 
 from uuid import uuid4

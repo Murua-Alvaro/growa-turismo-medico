@@ -6,6 +6,18 @@ from fastapi.testclient import TestClient
 from app import marketplace_google
 from app.main import app
 
+import pytest
+from app import marketplace_auth
+
+@pytest.fixture(autouse=True)
+def reset_test_rate_limits():
+    # Keep the synthetic requests from independent tests from sharing a rate bucket.
+    with marketplace_auth.attempt_lock:
+        marketplace_auth.attempts.clear()
+    yield
+    with marketplace_auth.attempt_lock:
+        marketplace_auth.attempts.clear()
+
 
 CLIENT = "market.example.apps.googleusercontent.com"
 API = "/api/marketplace"
@@ -94,6 +106,7 @@ def test_required_login_on_home_services_and_direct_links(monkeypatch):
         # Invalid cookie is not a session.
         client.cookies.set("growa_market_session", "invalid-session")
         assert client.get("/", follow_redirects=False).status_code == 303
+        client.cookies.clear()
         challenge = client.post(API + "/google/challenge", json={}).json()
         claims = {"sub": uuid4().hex, "nonce": challenge["nonce"], "given_name": "Traveler",
                   "email": "visitor@example.test", "email_verified": True}

@@ -246,6 +246,14 @@ const GrowaMarketplace = (() => {
           </div>
         </section>
         <section id="marketplace-services" class="marketplace-local" aria-labelledby="local-services-heading"></section>
+        <section class="marketplace-local-community" aria-labelledby="marketplace-community-title">
+          <h2 id="marketplace-community-title">Mazatlán community</h2>
+          <div class="marketplace-community-links">
+            <a href="/marketplace/local"><strong>Travelers’ forum</strong><small>Ask questions and share tips about Mazatlán.</small><span aria-hidden="true">↗</span></a>
+            <a href="/marketplace/local?view=news"><strong>Local news</strong><small>Read updates from Growa.</small><span aria-hidden="true">↗</span></a>
+            <a href="/marketplace/local?view=owner"><strong>Business portal</strong><small>Claim your listing and publish promotions.</small><span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
         <section class="marketplace-guide" aria-labelledby="marketplace-guide-title">
           <h2 id="marketplace-guide-title">Before you book</h2>
           <div class="marketplace-guide-grid">

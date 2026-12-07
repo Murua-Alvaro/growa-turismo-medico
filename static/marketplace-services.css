@@ -183,6 +183,8 @@
 .marketplace .local-map-close { min-height: 36px; padding: 0; color: #47535b; background: transparent; border: 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .local-card-links { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin-top: auto; }
 .local-card-links a { color: #245a49; font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+.local-rating { color: #704c17; font-weight: 690; font-size: 13px; margin: 0 0 8px; }
+.local-card-links .local-reviews { color: #144f3e; text-decoration-thickness: 2px; }
 .local-card-links .local-directions { display: inline-flex; align-items: center; min-height: 40px; }
 .local-map-card .local-card-links { margin-top: 0; }
 .marketplace .local-map-frame .maplibregl-ctrl button { min-height: 29px; }

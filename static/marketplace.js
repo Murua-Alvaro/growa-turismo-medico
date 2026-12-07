@@ -269,7 +269,7 @@ const GrowaMarketplace = (() => {
         <section class="service-catalog-section" aria-labelledby="marketplace-list-title">
           <div class="service-context" id="service-context" hidden></div>
           <div class="marketplace-toolbar">
-            <div><h2 id="marketplace-list-title" tabindex="-1">Offers</h2><p>Sample planning offers · Estimates in USD</p></div>
+            <div><span class="home-kicker">EXPLORE THE COLLECTION</span><h2 id="marketplace-list-title" tabindex="-1">Find your service.</h2><p>Sample planning offers · Estimates in USD</p></div>
           <label class="marketplace-order">Sort by <select name="market-sort">
               <option value="featured">Featured</option><option value="price">Lowest listed amount</option><option value="name">Name A–Z</option>
             </select></label>
@@ -279,13 +279,13 @@ const GrowaMarketplace = (() => {
             ${["Medical services","Care packages","Clinic visits"].map(group => `<button class="secondary marketplace-type" data-market-group="${group}" aria-pressed="${group === filters.group}">${group==="Medical services"?"All medical offers":group}</button>`).join('')}
           </div>
           <div class="marketplace-result-controls">
-            <p class="marketplace-results-note" role="status"></p><div class="service-view-toggle" role="group" aria-label="Offer display"><button class="secondary" type="button" data-market-view="carousel" aria-pressed="true">Carousel</button><button class="secondary" type="button" data-market-view="grid" aria-pressed="false">All cards</button></div>
+            <p class="marketplace-results-note" role="status"></p><div class="service-view-toggle" role="group" aria-label="Offer display"><button class="secondary" type="button" data-market-view="carousel" aria-pressed="false">Carousel</button><button class="secondary" type="button" data-market-view="grid" aria-pressed="true">Grid</button></div>
             <div class="marketplace-carousel-buttons" role="group" aria-label="Browse offer cards" hidden>
               <button type="button" class="secondary" data-market-carousel="-1" aria-label="Previous offers">←</button>
               <button type="button" class="secondary" data-market-carousel="1" aria-label="Next offers">→</button>
             </div>
           </div>
-          <div class="marketplace-results" id="marketplace-offers" tabindex="0" role="region" aria-label="Offer cards"></div>
+          <div class="marketplace-results show-all" id="marketplace-offers" tabindex="0" role="region" aria-label="Offer cards"></div>
           <aside class="marketplace-compare" aria-label="Compare offers" hidden>
             <div><p></p><ul aria-label="Selected offers"></ul></div>
             <div><button class="secondary" data-market-clear>Clear</button>
@@ -351,7 +351,7 @@ const GrowaMarketplace = (() => {
     const servicesView=view.querySelector("#growa-services-view");
     const medicalSubtypes=view.querySelector("#medical-subtypes");
     let currentRoute=options.initialRoute||"home";
-    let displayMode='carousel';
+    let displayMode='grid';
     const order = view.querySelector('[name="market-sort"]');
     const resultList = view.querySelector('.marketplace-results');
     const status = view.querySelector('.marketplace-results-note');
@@ -691,6 +691,7 @@ const GrowaMarketplace = (() => {
       }
       lastService=target?route:'';
       renderContext(target?route:'');
+      offerTitle.textContent=target?({medical:"Medical care",transportation:"Transportation options",tourism:"Experiences in Mazatlán",accommodation:"Places to stay"}[route]||"Find your service."):"Find your service.";
       medicalSubtypes.hidden=route!=='medical';
       for(const link of view.querySelectorAll('[data-service-category]')){
         if(link.dataset.serviceCategory===route)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');

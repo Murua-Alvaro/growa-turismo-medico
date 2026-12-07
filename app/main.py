@@ -8,6 +8,8 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from collections import defaultdict
+from urllib.parse import quote
+from starlette.concurrency import run_in_threadpool
 from time import monotonic
 from fastapi import FastAPI, Request, Response, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, RedirectResponse
@@ -63,14 +65,38 @@ app.add_middleware(TrustedHostMiddleware,allowed_hosts=hosts)
 app.mount("/static",StaticFiles(directory=str(ROOT/"static")),name="static")
 login_attempts=defaultdict(list)
 
+# Gate visitor-facing pages at the server, including direct static HTML links.
+# Keep public assets, Google sign-in, privacy and separate permissioned professional APIs accessible.
+VISITOR_PAGES = {
+    "/", "/marketplace", "/services", "/marketplace/local", "/hospitality",
+    "/explorar", "/planificar", "/comunidad", "/itinerarios", "/aliados",
+    "/mazatlan", "/odontologia",
+    "/static/trip-planner.html", "/static/marketplace-local.html",
+    "/static/index.html", "/static/explorar.html", "/static/mazatlan.html", "/static/dental.html",
+}
+
+def visitor_page(path: str) -> bool:
+    normalized = path.rstrip("/") or "/"
+    return normalized in VISITOR_PAGES or normalized.startswith(("/mazatlan/", "/odontologia/"))
+
 @app.middleware("http")
 async def headers(request,call_next):
-    result=await call_next(request)
+    protected = request.method in {"GET", "HEAD"} and visitor_page(request.url.path)
+    if protected and not await run_in_threadpool(marketplace_auth.optional_member, request):
+        target = request.url.path
+        if request.url.query:
+            target += "?" + request.url.query
+        result = RedirectResponse("/login?return=" + quote(target, safe=""), status_code=303)
+    else:
+        result=await call_next(request)
     result.headers["X-Content-Type-Options"]="nosniff"
     result.headers["X-Frame-Options"]="DENY"
     result.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
     result.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
     result.headers["Cache-Control"]="no-store" if request.url.path.startswith(("/api/","/auth/")) else "public, max-age=120"
+    if protected:
+        result.headers["Cache-Control"] = "private, no-store"
+        result.headers["Vary"] = "Cookie"
     if request.url.path in {"/login", "/login/", "/register", "/register/", "/account", "/account/", "/static/account.html"}:
         result.headers["Cache-Control"] = "no-store"
         result.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"

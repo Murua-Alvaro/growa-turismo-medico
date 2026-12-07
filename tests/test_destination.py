@@ -11,6 +11,13 @@ os.environ.setdefault("ALLOWED_HOSTS","testserver,localhost,127.0.0.1")
 from fastapi.testclient import TestClient
 from app.main import app
 
+
+from uuid import uuid4
+
+def sign_in_visitor(client):
+    result = client.post("/api/marketplace/register", json={"username": "test-" + uuid4().hex[:16], "name": "Test visitor", "password": "Test-Only-Strong-Passphrase"})
+    assert result.status_code == 201, result.text
+
 DESTINATION_ROUTES=[
     "/mazatlan",
     "/mazatlan/historia",
@@ -30,6 +37,7 @@ DESTINATION_ROUTES=[
 
 def test_destination_deep_links_refreshable():
     with TestClient(app) as client:
+        sign_in_visitor(client)
         for url in DESTINATION_ROUTES:
             response=client.get(url)
             assert response.status_code==200,(url,response.text[:250])
@@ -41,11 +49,13 @@ def test_destination_deep_links_refreshable():
 
 def test_missing_editorial_route_is_404():
     with TestClient(app) as client:
+        sign_in_visitor(client)
         for path in ("/mazatlan/otro","/mazatlan/lugares/ficticio"):
             assert client.get(path).status_code==404
 
 def test_standalone_navigation_and_assets():
     with TestClient(app) as client:
+        sign_in_visitor(client)
         for route in ("/explorar","/planificar","/comunidad","/itinerarios","/aliados"):
             result=client.get(route)
             assert result.status_code==200,route

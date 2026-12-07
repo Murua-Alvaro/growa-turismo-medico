@@ -63,12 +63,47 @@ def test_standalone_account_pages_and_google_integration():
             assert response.headers["cache-control"] == "no-store"
             assert response.headers["cross-origin-opener-policy"] == "same-origin-allow-popups"
             assert 'id="google-button"' in response.text
-            assert "/static/account.js?v=1" in response.text
+            assert "/static/account.js?v=2" in response.text
         source = client.get("/static/account.js").text
         assert "https://accounts.google.com/gsi/client" in source
         assert "'/google/challenge'" in source
         assert "'/google/session'" in source
         assert "safeReturn" in source
+        assert client.get("/static/trip-planner.html", follow_redirects=False).status_code == 303
+        assert client.post(API + "/register", json={"username": "test-" + uuid4().hex[:16], "name": "Test visitor", "password": "Test-Only-Strong-Passphrase"}).status_code == 201
         shell = client.get("/static/trip-planner.html").text
         assert 'class="market-account" href="/login"' in shell
-        assert "/static/account-nav.js?v=1" in shell
+        assert "/static/account-nav.js?v=2" in shell
+
+
+def test_required_login_on_home_services_and_direct_links(monkeypatch):
+    from urllib.parse import urlsplit, parse_qs
+    monkeypatch.setenv("MARKET_GOOGLE_CLIENT_ID", CLIENT)
+    with TestClient(app) as client:
+        for path in ("/", "/services", "/services?service=medical", "/static/trip-planner.html", "/marketplace/local", "/mazatlan", "/odontologia"):
+            denied = client.get(path, follow_redirects=False)
+            assert denied.status_code == 303, path
+            assert denied.headers["cache-control"] == "private, no-store"
+            destination = urlsplit(denied.headers["location"])
+            assert destination.path == "/login"
+            assert parse_qs(destination.query)["return"] == [path]
+        assert client.get("/login").status_code == 200
+        assert client.get("/register").status_code == 200
+        assert client.get("/marketplace/privacy").status_code == 200
+        assert client.get("/static/account.css").status_code == 200
+        # Invalid cookie is not a session.
+        client.cookies.set("growa_market_session", "invalid-session")
+        assert client.get("/", follow_redirects=False).status_code == 303
+        challenge = client.post(API + "/google/challenge", json={}).json()
+        claims = {"sub": uuid4().hex, "nonce": challenge["nonce"], "given_name": "Traveler",
+                  "email": "visitor@example.test", "email_verified": True}
+        monkeypatch.setattr(marketplace_google, "verified_claims", lambda *_: claims)
+        assert client.post(API + "/google/session", json={"credential": "mock"}).status_code == 200
+        result = client.get("/", follow_redirects=False)
+        assert result.status_code == 307
+        assert result.headers["location"] == "/static/trip-planner.html#home"
+        assert client.get("/static/trip-planner.html").status_code == 200
+        assert client.get("/services", follow_redirects=False).status_code == 307
+        csrf = {"x-csrf-token": client.cookies["growa_market_csrf"]}
+        assert client.post(API + "/logout", headers=csrf).status_code == 200
+        assert client.get("/", follow_redirects=False).status_code == 303

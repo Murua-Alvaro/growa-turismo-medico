@@ -2,8 +2,11 @@
  const $=id=>document.getElementById(id);
  function safeReturn(raw){
   try{const u=new URL(raw||'/',location.origin);if(u.origin!==location.origin||u.username||u.password)return '/';
-   if(!['/','/services','/services/','/static/trip-planner.html','/marketplace/local'].includes(u.pathname))return '/';
-   return u.pathname+u.search+u.hash;
+   const path=u.pathname.replace(/\/$/,'')||'/';
+   const allowed=['/','/services','/marketplace','/static/trip-planner.html','/marketplace/local','/hospitality','/explorar','/planificar','/comunidad','/itinerarios','/aliados','/mazatlan','/odontologia','/static/index.html','/static/explorar.html','/static/mazatlan.html','/static/dental.html','/static/marketplace-local.html'];
+   if(!allowed.includes(path)&&!path.startsWith('/mazatlan/')&&!path.startsWith('/odontologia/'))return '/';
+   const inherited=path==='/static/trip-planner.html'&&!u.hash&&/^#(?:home|services(?:-(?:medical|transportation|tourism|accommodation))?|marketplace(?:-services)?|how-it-works|discover-mazatlan|offer-(?:(?:package|clinic|stay|tour)-\d+|airport-pickup)|trip-[a-z-]+)$/.test(location.hash)?location.hash:'';
+   return u.pathname+u.search+(u.hash||inherited);
   }catch{return '/'}
  }
  const returnTo=safeReturn(new URLSearchParams(location.search).get('return'));
@@ -21,7 +24,7 @@
  document.querySelectorAll('[data-return]').forEach(a=>a.href=returnTo);
  document.querySelectorAll('[data-mode]').forEach(a=>{a.href=linkMode(a.dataset.mode);if(a.closest('.auth-tabs')&&a.dataset.mode===mode)a.setAttribute('aria-current','page')});
  if(mode==='register'){
-  document.title='Create account · Growa';$('auth-heading').textContent='Your journey starts here.';$('auth-description').textContent='Create your Growa account securely with Google. One account to explore our marketplace and join the community.';$('legacy-panel').hidden=true;$('switch-text').textContent='Already have an account?';$('switch-link').textContent='Sign in →';$('switch-link').href=linkMode('login');
+  document.title='Create account · Growa';$('auth-heading').textContent='Your journey starts here.';$('auth-description').textContent='Create your Growa account securely with Google. One account to explore our marketplace and join the community.';$('legacy-panel').hidden=true;$('switch-text').textContent='Already have an account?';$('switch-link').textContent='Sign in →';$('switch-link').href=linkMode('login');$('header-account-link').textContent='Sign in ↗';$('header-account-link').href=linkMode('login');
  }
  let library=null,revision=0,busy=false,challengeTimer=null;
  function googleLibrary(){
@@ -36,7 +39,7 @@
  function showMember(account,google){
   clearTimeout(challengeTimer);revision++;$('guest-panel').hidden=true;$('member-panel').hidden=false;
   const name=account.name||'Traveler';$('member-name').textContent=name;$('member-greeting').textContent='Welcome, '+name+'. Continue to your Growa workspace.';$('member-avatar').textContent=Array.from(name.trim())[0]?.toUpperCase()||'G';$('member-google').textContent=google.linked?'Google account connected · Identity verified at sign-in':'Growa account · Existing sign-in';
-  document.title='Your account · Growa';
+  document.title='Your account · Growa';$('header-account-link').textContent='Back to Growa ↗';$('header-account-link').href=returnTo;
  }
  async function setupGoogle(){
   if(busy)return;
@@ -59,6 +62,6 @@
  $('password-toggle').onclick=()=>{const input=$('legacy-form').elements.password;const reveal=input.type==='password';input.type=reveal?'text':'password';$('password-toggle').textContent=reveal?'Hide':'Show';$('password-toggle').setAttribute('aria-label',reveal?'Hide password':'Show password')};
  $('legacy-form').onsubmit=async e=>{e.preventDefault();if(busy||mode==='register')return;busy=true;const form=e.currentTarget,button=form.querySelector('[type=submit]');button.disabled=true;$('legacy-status').textContent='Signing in…';try{await api('/login','POST',Object.fromEntries(new FormData(form)));form.reset();finish()}catch(error){$('legacy-status').textContent=error.message}finally{busy=false;button.disabled=false}};
  $('logout').onclick=async()=>{const b=$('logout');b.disabled=true;$('member-status').textContent='Signing out…';try{await api('/logout','POST');window.google?.accounts?.id?.disableAutoSelect();location.replace(linkMode('login'))}catch(error){$('member-status').textContent=error.message;b.disabled=false}};
- async function init(){try{const result=await api('/session');if(result.account){const google=await api('/google/status').catch(()=>({linked:false}));showMember(result.account,google);return}}catch{}await setupGoogle()}
+ async function init(){try{const result=await api('/session');if(result.account){if(['/login','/register'].includes(location.pathname.replace(/\/$/,''))){finish();return}const google=await api('/google/status').catch(()=>({linked:false}));showMember(result.account,google);return}}catch{}await setupGoogle()}
  init();
 })();

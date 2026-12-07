@@ -12,8 +12,16 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 
-def test_dentistry_page_and_assets_are_public():
+
+from uuid import uuid4
+
+def sign_in_visitor(client):
+    result = client.post("/api/marketplace/register", json={"username": "test-" + uuid4().hex[:16], "name": "Test visitor", "password": "Test-Only-Strong-Passphrase"})
+    assert result.status_code == 201, result.text
+
+def test_dentistry_page_and_assets_after_signin():
     with TestClient(app) as client:
+        sign_in_visitor(client)
         home=client.get("/odontologia")
         assert home.status_code==200
         assert 'id="quote-form"' in home.text
@@ -48,6 +56,7 @@ def test_dental_directory_filters_and_procedure_disclaimer():
 
 def test_individual_dental_pages_and_anonymous_quote_preview():
     with TestClient(app) as client:
+        sign_in_visitor(client)
         clinic=client.get("/api/dental/clinics").json()["items"][0]
         target=clinic["id"]
         page=client.get("/odontologia/clinicas/"+target)
@@ -74,6 +83,7 @@ def test_individual_dental_pages_and_anonymous_quote_preview():
 
 def test_dental_photo_sources_are_identified_as_illustrative():
     with TestClient(app) as client:
+        sign_in_visitor(client)
         html=client.get("/odontologia").text
         assert "Pexels" in html
         assert "no corresponden a las clínicas ficticias" in html

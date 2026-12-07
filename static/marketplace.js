@@ -113,6 +113,7 @@ const GrowaMarketplace = (() => {
             <small>Mazatlán, Mexico</small>
             <h1 id="marketplace-title">Find care.<br><em>Plan your stay.</em></h1>
             <p>Compare care packages, clinic visits, hotels and airport transfers for your Mazatlán trip.</p>
+            <a class="local-market-link" href="#marketplace-services">Explore the local services map</a>
           </div>
           <img src="${esc(heroPhoto)}" alt="Olas Altas waterfront in Mazatlán">
         </section>
@@ -139,6 +140,7 @@ const GrowaMarketplace = (() => {
               <button class="action" data-market-compare>Compare offers</button></div>
           </aside>
         </section>
+        <section id="marketplace-services" class="marketplace-local" aria-labelledby="local-services-heading"></section>
         <section class="marketplace-guide" aria-labelledby="marketplace-guide-title">
           <h2 id="marketplace-guide-title">Before you book</h2>
           <div class="marketplace-guide-grid">
@@ -175,6 +177,7 @@ const GrowaMarketplace = (() => {
       cover.alt = 'Illustrated Mazatlán waterfront';
     };
     order.value = filters.sort;
+    GrowaLocalServices.mount(view.querySelector('#marketplace-services'), esc);
 
     const inGroup = offer => filters.group === groups[0] || offer.group === filters.group;
 

@@ -75,7 +75,7 @@ def test_standalone_account_pages_and_google_integration():
             assert response.headers["cache-control"] == "no-store"
             assert response.headers["cross-origin-opener-policy"] == "same-origin-allow-popups"
             assert 'id="google-button"' in response.text
-            assert "/static/account.js?v=2" in response.text
+            assert "/static/account.js?v=3" in response.text
         source = client.get("/static/account.js").text
         assert "https://accounts.google.com/gsi/client" in source
         assert "'/google/challenge'" in source

@@ -94,7 +94,7 @@ def test_standalone_navigation_and_assets():
         assert 'servicesView.hidden=isHome' in marketplace
         assert 'class="marketplace-entry-grid"' not in marketplace
         assert 'Included &amp; important details' not in marketplace
-        assert 'marketplace.js?v=service-studio-2' in shell
+        assert 'marketplace.js?v=partner-market-1' in shell
         services=client.get("/services?service=medical", follow_redirects=False)
         assert services.status_code==307
         assert services.headers["location"].endswith("#services-medical")

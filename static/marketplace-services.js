@@ -1,5 +1,5 @@
 const GrowaLocalServices = (() => {
-  const dataUrl = new URL('marketplace-services.json', document.currentScript.src);
+  const dataUrl = new URL('marketplace-services.json?v=food-1', document.currentScript.src);
   const sourceUrl = 'https://www.inegi.org.mx/app/mapa/denue/';
   const zones = {
     'zona-dorada': 'Zona Dorada',
@@ -19,7 +19,10 @@ const GrowaLocalServices = (() => {
     dental: ['Dental care', '#9a4f65'],
     pharmacies: ['Pharmacies', '#965a15'],
     rehab: ['Rehab & orthopedic supplies', '#6e5298'],
-    lodging: ['Hotels', '#307980']
+    lodging: ['Hotels', '#307980'],
+    restaurants: ['Restaurants', '#953c2c'],
+    cafes: ['Cafés & dessert', '#6d5835'],
+    bars: ['Bars & nightlife', '#534c83']
   };
   const pageSize = 24;
   let dispose = () => {};
@@ -188,6 +191,8 @@ const GrowaLocalServices = (() => {
     let ready = false;
     let active = true;
     let searchTimer;
+    const ratings = new Map();
+    const pendingRatings = new Set();
 
     function dot(color) {
       return `<span class="local-dot" style="--local-color:${color}" aria-hidden="true"></span>`;
@@ -200,8 +205,38 @@ const GrowaLocalServices = (() => {
 
     function links(place) {
       const [lng, lat] = place.coord;
-      return `<a class="local-directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=${lat},${lng}" target="_blank" rel="noopener" aria-label="Directions to ${esc(place.name)}">Directions</a>
+      return `<a class="local-reviews" href="/marketplace/local?business=${place.id}" aria-label="Reviews and offers for ${esc(place.name)}">Reviews &amp; offers</a>
+        <a class="local-directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=${lat},${lng}" target="_blank" rel="noopener" aria-label="Directions to ${esc(place.name)}">Directions</a>
         <a href="https://www.inegi.org.mx/app/mapa/denue/default.aspx?id=${place.id}" target="_blank" rel="noopener" aria-label="View DENUE record for ${esc(place.name)}">DENUE record</a>`;
+    }
+
+    function ratingMarkup(place) {
+      return `<p class="local-rating" data-local-rating="${place.id}" hidden></p>`;
+    }
+
+    function showRatings() {
+      const nodes = [...section.querySelectorAll('[data-local-rating]')];
+      for (const node of nodes) {
+        const rating = ratings.get(node.dataset.localRating);
+        if (!rating?.count) continue;
+        node.textContent = '★ ' + rating.score.toFixed(1) + ' / 5 (' + rating.count +
+          (rating.count === 1 ? ' review)' : ' reviews)');
+        node.hidden = false;
+      }
+      const keys = [...new Set(nodes.map(node => node.dataset.localRating))]
+        .filter(key => !ratings.has(key) && !pendingRatings.has(key));
+      for (let index = 0; index < keys.length; index += 40) {
+        const batch = keys.slice(index, index + 40);
+        batch.forEach(key => pendingRatings.add(key));
+        fetch('/api/marketplace/ratings?ids=' + batch.join(',')).then(result => {
+          if (!result.ok) throw new Error('Ratings unavailable');
+          return result.json();
+        }).then(data => {
+          batch.forEach(key => ratings.set(key, data[key] ?? null));
+          batch.forEach(key => pendingRatings.delete(key));
+          if (active) showRatings();
+        }).catch(() => batch.forEach(key => pendingRatings.delete(key)));
+      }
     }
 
     function zoomToResults() {
@@ -232,6 +267,7 @@ const GrowaLocalServices = (() => {
         <li class="local-place" data-local-result="${place.id}" data-active="${place.id === selected?.id}">
           ${kind(place)}<h4>${esc(place.name)}</h4>
           <p class="local-address">${esc(place.address || 'Address details in DENUE')}</p>
+          ${ratingMarkup(place)}
           <div class="local-card-links">
             <button type="button" class="secondary local-show-on-map" data-local-place="${place.id}" aria-label="Show ${esc(place.name)} on the map">Show on map</button>
             ${links(place)}
@@ -239,6 +275,7 @@ const GrowaLocalServices = (() => {
         </li>`).join('') : '<li class="local-empty">No services match these filters.</li>';
       showMore.hidden = included.length >= matched.length;
       showMore.textContent = mode === 'map' ? 'See all ' + matched.length + ' in the list' : 'Show more businesses';
+      showRatings();
     }
 
     function setPressed(items, field, value) {
@@ -316,12 +353,14 @@ const GrowaLocalServices = (() => {
           ${kind(place)}
           <h3 tabindex="-1">${esc(place.name)}</h3>
           <p>${esc(place.address || 'Address details in DENUE')}</p>
+          ${ratingMarkup(place)}
         </div>
         <div class="local-card-links">
           ${links(place)}
           <button type="button" class="local-map-close" aria-label="Close business details">Close</button>
         </div>`;
       mapCard.hidden = false;
+      showRatings();
       if (recenter) {
         mapFrame.scrollIntoView({ block: 'start', behavior: noMotion ? 'instant' : 'smooth' });
         mapCard.querySelector('h3').focus({ preventScroll: true });

@@ -32,6 +32,9 @@ SERVICE_CLASSES = {
     "pharmacies": {"464111", "464112"},
     "rehab": {"621341", "464122"},
     "lodging": {"721111", "721112"},
+    "restaurants": {"722511", "722512", "722513", "722514", "722516", "722517", "722518", "722519"},
+    "cafes": {"722515"},
+    "bars": {"722411", "722412"},
 }
 CLASSES = {code: service for service, codes in SERVICE_CLASSES.items() for code in codes}
 NON_VISITOR = re.compile(r"\b(SIN NOMBRE|BODEGA|ALMAC[EÉ]N|CASA HABITACI[OÓ]N|OFICINA)\b", re.I)

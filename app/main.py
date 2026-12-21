@@ -145,7 +145,7 @@ def marketplace_privacy_page():
 
 @app.get("/")
 def home():
-    return RedirectResponse("/static/trip-planner.html#home")
+    return RedirectResponse("/account")
 
 @app.get("/hospitality", include_in_schema=False)
 def hospitality_archive():

@@ -12,12 +12,14 @@
       title: 'El puerto recibe más de 12 mil cruceristas en tres días',
       body: 'Turismo estatal destaca el beneficio para transportistas, restaurantes y comercios del Centro Histórico y la Zona Dorada.',
       url: 'https://sinaloa.gob.mx/visitan-mazatlan-mas-de-12-mil-cruceristas-en-tres-dias/',
+      image: '/static/mazatlan-olas-altas.webp', alt: 'Paseo costero de Olas Altas, Mazatlán',
     },
     {
       kind: 'news', author: 'Gobierno de Sinaloa', created_at: '2026-09-01T18:00:00Z',
       title: 'Camino del Arte abre galerías y talleres del Centro Histórico',
       body: 'La temporada anunciada comenzó en noviembre de 2026 y se extiende hasta el 2 de abril de 2027.',
       url: 'https://sinaloa.gob.mx/presentan-la-temporada-2026-2027-del-camino-del-arte-en-mazatlan/',
+      image: '/static/mazatlan-plazuela-machado.webp', alt: 'Fachada iluminada en la Plazuela Machado, Centro Histórico de Mazatlán',
     },
   ];
   let account = null;
@@ -37,9 +39,12 @@
     return item;
   }
 
-  function action(label) {
-    const item = node('button', label);
+  function action(label, glyph) {
+    const item = node('button');
     item.type = 'button';
+    const icon = node('span', '', 'glyph ' + glyph);
+    icon.setAttribute('aria-hidden', 'true');
+    item.append(icon, node('span', label));
     return item;
   }
 
@@ -89,7 +94,6 @@
     const canPublish = view === 'all' || view === 'posts';
     $('guest-composer').hidden = !canPublish || !!account;
     $('composer').hidden = !canPublish || !account;
-    $('new-post').hidden = !canPublish;
     $('feed-status').textContent = shown ? '' : !loaded ? 'Cargando publicaciones…' :
       postsFailed && view === 'posts' ? 'No se pudieron cargar las publicaciones.' : 'Aún no hay publicaciones en esta vista.';
   }
@@ -154,9 +158,10 @@
     const endpoint = '/api/marketplace/threads/' + encodeURIComponent(post.id);
     const forum = '/marketplace/local?thread=' + encodeURIComponent(post.id);
     let { likes = 0, liked = false, replies = 0 } = activity;
-    const bar = node('div', '', 'post-footer');
-    const like = action('Me gusta');
-    const comments = action('Comentarios');
+    const metrics = node('p', '', 'post-metrics');
+    const bar = node('div', '', 'post-footer social-actions');
+    const like = action('Me gusta', 'like');
+    const comments = action('Comentar', 'comment');
     const repliesPanel = node('section', '', 'reply-section');
     repliesPanel.id = 'comentarios-' + post.id;
     repliesPanel.setAttribute('aria-label', 'Comentarios');
@@ -172,9 +177,9 @@
     let loadingReplies = false;
 
     function labels() {
-      like.textContent = likes ? `Me gusta · ${likes}` : 'Me gusta';
       like.setAttribute('aria-pressed', String(liked));
-      comments.textContent = replies ? `Comentarios · ${replies}` : 'Comentarios';
+      metrics.textContent = [likes ? `${likes} Me gusta` : '',
+        replies ? `${replies} ${replies === 1 ? 'comentario' : 'comentarios'}` : ''].filter(Boolean).join(' · ');
     }
 
     like.addEventListener('click', async () => {
@@ -222,7 +227,7 @@
     labels();
     bar.append(like, comments, link('Ver en el foro', forum));
     repliesPanel.append(list, replyStatus);
-    return [bar, status, repliesPanel];
+    return [metrics, bar, status, repliesPanel];
   }
 
   function card(post, activity = {}) {
@@ -238,7 +243,14 @@
     head.append(avatar, heading);
     item.append(head, node('h3', post.title, 'post-title'), node('p', post.body, 'post-body'));
     if (news) {
-      const footer = node('div', '', 'post-footer');
+      if (post.image) {
+        const image = node('img', '', 'post-photo');
+        image.src = post.image;
+        image.alt = post.alt;
+        image.loading = 'lazy';
+        item.append(image);
+      }
+      const footer = node('div', '', 'post-footer news-actions');
       footer.append(link(post.url ? 'Leer la nota original' : 'Ver noticias de Growa', post.url || '/marketplace/local?view=news'));
       item.append(footer);
     } else {
@@ -300,12 +312,6 @@
     const button = event.target.closest('button[data-view]');
     if (button) selectView(button.dataset.view);
   });
-  $('new-post').addEventListener('click', event => {
-    if (!account) return;
-    event.preventDefault();
-    $('composer').open = true;
-    $('post-title').focus();
-  });
   $('post-form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -323,7 +329,7 @@
       $('composer').open = false;
       $('feed-notice').textContent = 'Publicación compartida.';
       selectView('posts');
-      $('new-post').focus();
+      $('composer').querySelector('summary').focus();
     } catch (error) {
       status.textContent = error.message;
     } finally {

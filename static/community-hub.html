@@ -3,53 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8f7">
+  <meta name="theme-color" content="#f3f1f5">
   <title>Comunidad de Mazatlán · Growa</title>
-  <link rel="stylesheet" href="/static/community-hub.css?v=3">
-  <script defer src="/static/community-hub.js?v=3"></script>
+  <link rel="stylesheet" href="/static/community-hub.css?v=4">
+  <script defer src="/static/community-hub.js?v=4"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="shell topbar">
-      <a class="brand" href="/" aria-label="Inicio de Growa">growa<span>.</span></a>
-      <nav aria-label="Navegación principal">
-        <a href="/">Volver al portal</a>
-        <a id="header-account" class="button outline" href="/login?return=%2Fcomunidad%2Fmazatlan">Iniciar sesión</a>
+      <div class="brand-group">
+        <a class="brand" href="/" aria-label="Ir al portal de Growa">growa<span>.</span></a>
+        <h1>Comunidad <span>de Mazatlán</span></h1>
+      </div>
+      <nav class="feed-tabs" aria-label="Vistas de Comunidad" id="feed-filters">
+        <button type="button" data-view="all" aria-pressed="true"><span class="glyph home" aria-hidden="true"></span>Inicio</button>
+        <button type="button" data-view="posts" aria-pressed="false"><span class="glyph posts" aria-hidden="true"></span>Publicaciones</button>
+        <button type="button" data-view="news" aria-pressed="false"><span class="glyph news" aria-hidden="true"></span>Noticias</button>
+        <button type="button" data-view="members" aria-pressed="false"><span class="glyph people" aria-hidden="true"></span>Miembros</button>
       </nav>
+      <div class="top-actions">
+        <a id="header-account" class="button outline" href="/login?return=%2Fcomunidad%2Fmazatlan">Iniciar sesión</a>
+      </div>
     </div>
   </header>
   <main class="shell">
-    <section class="community-banner" aria-labelledby="community-title">
-      <div class="banner-copy">
-        <h1 id="community-title">Comunidad de Mazatlán</h1>
-        <p>Noticias del puerto y conversaciones entre viajeros y residentes.</p>
-      </div>
-      <figure>
-        <img src="/static/mazatlan-plazuela-machado.webp" alt="Plazuela Machado en el Centro Histórico de Mazatlán" fetchpriority="high">
-        <figcaption>Plazuela Machado</figcaption>
-      </figure>
-    </section>
-
     <div class="hub-layout" id="hub-layout" data-view="all">
-      <nav class="panel filters" aria-label="Vistas de Comunidad" id="feed-filters">
-        <button type="button" data-view="all" aria-pressed="true">Todo</button>
-        <button type="button" data-view="posts" aria-pressed="false">Publicaciones</button>
-        <button type="button" data-view="news" aria-pressed="false">Noticias</button>
-        <button type="button" data-view="members" aria-pressed="false">Miembros</button>
-        <a href="/marketplace/local">Abrir el foro</a>
-      </nav>
+      <aside class="portal-rail">
+        <figure class="rail-cover">
+          <img src="/static/mazatlan-plazuela-machado.webp" alt="Plazuela Machado iluminada en el Centro Histórico de Mazatlán" width="960" height="640">
+          <figcaption>Plazuela Machado</figcaption>
+        </figure>
+        <nav class="portal-links" aria-label="Más de Growa">
+          <a href="/"><span class="glyph home" aria-hidden="true"></span>Portal de Growa</a>
+          <a href="/marketplace/local"><span class="glyph comment" aria-hidden="true"></span>Foro de viajeros</a>
+          <a href="/static/trip-planner.html#marketplace-services"><span class="glyph directory" aria-hidden="true"></span>Directorio de negocios</a>
+        </nav>
+      </aside>
 
       <section class="feed-column" aria-labelledby="feed-title">
-        <div class="feed-heading"><h2 id="feed-title">Publicaciones y noticias</h2><a class="text-link" id="new-post" href="/login?return=%2Fcomunidad%2Fmazatlan">Publicar</a></div>
         <p id="feed-notice" class="feed-notice" role="status"></p>
-        <div class="panel" id="guest-composer">
-          <div class="guest-composer">
-            <p><strong>¿Qué quieres compartir?</strong><span>Inicia sesión para publicar, comentar o dar Me gusta.</span></p>
-            <a class="button outline" href="/login?return=%2Fcomunidad%2Fmazatlan">Iniciar sesión</a>
+        <div class="panel composer" id="guest-composer">
+          <div class="composer-row">
+            <span class="avatar guest-avatar" aria-hidden="true"><span class="glyph people"></span></span>
+            <a class="compose-trigger" href="/login?return=%2Fcomunidad%2Fmazatlan">¿Qué quieres compartir?</a>
           </div>
+          <p class="composer-note"><a href="/login?return=%2Fcomunidad%2Fmazatlan">Inicia sesión</a> para publicar, comentar o dar Me gusta.</p>
         </div>
         <details class="panel composer" id="composer" hidden>
-          <summary><span class="avatar" id="composer-avatar" aria-hidden="true"></span><span>Escribe una publicación</span></summary>
+          <summary class="composer-row"><span class="avatar" id="composer-avatar" aria-hidden="true"></span><span class="compose-trigger">¿Qué quieres compartir?</span></summary>
           <form id="post-form">
             <label for="post-title">Título</label>
             <input id="post-title" name="title" minlength="4" maxlength="120" required>
@@ -58,6 +59,7 @@
             <div class="form-actions"><p class="form-status" role="status"></p><button class="button primary" type="submit">Publicar</button></div>
           </form>
         </details>
+        <div class="feed-heading"><h2 id="feed-title">Publicaciones y noticias</h2></div>
         <p id="feed-status" class="feed-status" role="status">Cargando publicaciones…</p>
         <div id="social-feed" class="social-feed" aria-label="Publicaciones de la comunidad" hidden></div>
       </section>
@@ -72,8 +74,9 @@
     <noscript><p>Activa JavaScript para cargar las publicaciones de Comunidad.</p></noscript>
   </main>
   <footer class="shell site-footer">
-    <span>Growa · Mazatlán, México</span>
-    <a href="https://commons.wikimedia.org/wiki/File:Plazuela_Machado_Mazatl%C3%A1n.jpg">Foto de Gzzz · CC BY-SA 4.0</a>
+    <a href="/">Portal de Growa</a>
+    <span><a href="https://commons.wikimedia.org/wiki/File:Plazuela_Machado_Mazatl%C3%A1n.jpg">Foto de la Plazuela Machado</a> · Gzzz · CC BY-SA 4.0</span>
+    <span><a href="https://commons.wikimedia.org/wiki/File:Olas_Altas%2C_Mazatl%C3%A1n.jpg">Foto de Olas Altas</a> · David Adame · CC BY-SA 4.0</span>
   </footer>
 </body>
 </html>

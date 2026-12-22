@@ -26,9 +26,9 @@
   function safeReturn(raw) {
     const allowed = new Set([
       '/', '/account', '/partners', '/partners/review', '/services', '/marketplace', '/marketplace/local',
-      '/hospitality', '/explorar', '/planificar', '/comunidad', '/itinerarios', '/aliados', '/mazatlan', '/odontologia',
+      '/hospitality', '/explorar', '/planificar', '/comunidad', '/comunidad/perfiles', '/itinerarios', '/aliados', '/mazatlan', '/odontologia',
       '/static/index.html', '/static/explorar.html', '/static/mazatlan.html', '/static/dental.html',
-      '/static/trip-planner.html', '/static/marketplace-local.html',
+      '/static/trip-planner.html', '/static/marketplace-local.html', '/static/community-hub.html',
     ]);
     try {
       const url = new URL(raw || '/', location.origin);

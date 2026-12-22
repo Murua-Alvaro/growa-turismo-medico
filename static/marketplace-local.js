@@ -247,7 +247,7 @@
   }
 
   function composer(form, title, label, submit, hint = '') {
-    return '<form class="form panel" data-form="' + form + '"><h2>' + title + '</h2>' +
+    return '<form class="form panel" data-form="' + form + '"' + (form === 'thread' ? ' id="nueva-conversacion"' : '') + '><h2>' + title + '</h2>' +
       (hint ? '<p class="meta">' + esc(hint) + '</p>' : '') + input('Título', 'title') + textarea(label) +
       button(submit) + status() + '</form>';
   }
@@ -266,7 +266,8 @@
   function postCard(post, href, summary = false) {
     const title = href ? '<a href="' + href + '">' + esc(post.title) + '</a>' : esc(post.title);
     const body = summary && post.body.length > 270 ? post.body.slice(0, 270) + '…' : post.body;
-    return '<article class="card">' + (title ? '<h3>' + title + '</h3>' : '') +
+    const id = view === 'news' ? ' id="noticia-' + esc(post.id) + '"' : '';
+    return '<article class="card"' + id + '>' + (title ? '<h3>' + title + '</h3>' : '') +
       '<p class="meta">' + esc(post.author) + ' · ' + day(post.created_at) + '</p>' +
       '<p class="copy">' + esc(body) + '</p>' + moderation('hide-post', post.id) + '</article>';
   }
@@ -431,6 +432,7 @@
       main.innerHTML = (message ? '<p class="notice" role="status">' + esc(message) + '</p>' : '') + html;
       const pageTitle = main.querySelector('h1')?.textContent;
       if (pageTitle) document.title = pageTitle + ' · Growa';
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } catch (error) {
       if (version !== revision) return;
       main.innerHTML = heading('Growa Marketplace') + notice(error.message) +

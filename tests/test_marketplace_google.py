@@ -92,7 +92,7 @@ def test_required_login_on_home_services_and_direct_links(monkeypatch):
     from urllib.parse import urlsplit, parse_qs
     monkeypatch.setenv("MARKET_GOOGLE_CLIENT_ID", CLIENT)
     with TestClient(app) as client:
-        for path in ("/", "/services", "/services?service=medical", "/static/trip-planner.html", "/marketplace/local", "/mazatlan", "/odontologia"):
+        for path in ("/", "/services", "/services?service=medical", "/static/trip-planner.html", "/marketplace/local", "/mazatlan", "/odontologia", "/comunidad", "/comunidad/perfiles", "/static/community-hub.html"):
             denied = client.get(path, follow_redirects=False)
             assert denied.status_code == 303, path
             assert denied.headers["cache-control"] == "private, no-store"
@@ -118,6 +118,11 @@ def test_required_login_on_home_services_and_direct_links(monkeypatch):
         account_page = client.get("/account")
         assert 'id="forum-preview"' in account_page.text
         assert 'id="business-preview"' in account_page.text
+        hub = client.get("/comunidad")
+        assert hub.status_code == 200
+        for section in ("noticias", "foro", "miembros"):
+            assert f'id="{section}"' in hub.text
+        assert 'id="community-directory"' in client.get("/comunidad/perfiles").text
         assert client.get("/static/trip-planner.html").status_code == 200
         assert client.get("/services", follow_redirects=False).status_code == 307
         csrf = {"x-csrf-token": client.cookies["growa_market_csrf"]}

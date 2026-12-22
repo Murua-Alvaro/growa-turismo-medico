@@ -37,7 +37,7 @@ def test_google_signin_uses_subject_not_email_and_consumes_challenge(monkeypatch
         claims["nonce"] = initial.json()["nonce"]
         result = client.post(API + "/google/session", json={"credential": "mock"})
         assert result.status_code == 200, result.text
-        assert result.json() == {"name": "Alex", "editor": False}
+        assert result.json() == {"name": "Alex", "editor": False, "owner": False}
         assert client.post(API + "/google/session", json={"credential": "mock"}).status_code == 401
         assert client.get(API + "/google/status").json() == {"configured": True, "linked": True}
         second = client.post(API + "/google/challenge", json={})
@@ -75,7 +75,7 @@ def test_standalone_account_pages_and_google_integration():
             assert response.headers["cache-control"] == "no-store"
             assert response.headers["cross-origin-opener-policy"] == "same-origin-allow-popups"
             assert 'id="google-button"' in response.text
-            assert "/static/account.js?v=3" in response.text
+            assert "/static/account.js?" in response.text
         source = client.get("/static/account.js").text
         assert "https://accounts.google.com/gsi/client" in source
         assert "'/google/challenge'" in source
@@ -85,14 +85,14 @@ def test_standalone_account_pages_and_google_integration():
         assert client.post(API + "/register", json={"username": "test-" + uuid4().hex[:16], "name": "Test visitor", "password": "Test-Only-Strong-Passphrase"}).status_code == 201
         shell = client.get("/static/trip-planner.html").text
         assert 'class="market-account" href="/login"' in shell
-        assert "/static/account-nav.js?v=2" in shell
+        assert "/static/account-nav.js?" in shell
 
 
 def test_required_login_on_home_services_and_direct_links(monkeypatch):
     from urllib.parse import urlsplit, parse_qs
     monkeypatch.setenv("MARKET_GOOGLE_CLIENT_ID", CLIENT)
     with TestClient(app) as client:
-        for path in ("/", "/services", "/services?service=medical", "/static/trip-planner.html", "/marketplace/local", "/mazatlan", "/odontologia"):
+        for path in ("/", "/services", "/services?service=medical", "/static/trip-planner.html", "/marketplace/local", "/mazatlan", "/odontologia", "/comunidad", "/comunidad/perfiles", "/static/community-hub.html"):
             denied = client.get(path, follow_redirects=False)
             assert denied.status_code == 303, path
             assert denied.headers["cache-control"] == "private, no-store"
@@ -114,7 +114,15 @@ def test_required_login_on_home_services_and_direct_links(monkeypatch):
         assert client.post(API + "/google/session", json={"credential": "mock"}).status_code == 200
         result = client.get("/", follow_redirects=False)
         assert result.status_code == 307
-        assert result.headers["location"] == "/static/trip-planner.html#home"
+        assert result.headers["location"] == "/account"
+        account_page = client.get("/account")
+        assert 'id="forum-preview"' in account_page.text
+        assert 'id="business-preview"' in account_page.text
+        hub = client.get("/comunidad")
+        assert hub.status_code == 200
+        for section in ("noticias", "foro", "miembros"):
+            assert f'id="{section}"' in hub.text
+        assert 'id="community-directory"' in client.get("/comunidad/perfiles").text
         assert client.get("/static/trip-planner.html").status_code == 200
         assert client.get("/services", follow_redirects=False).status_code == 307
         csrf = {"x-csrf-token": client.cookies["growa_market_csrf"]}

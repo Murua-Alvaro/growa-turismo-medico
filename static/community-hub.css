@@ -1,0 +1,43 @@
+.community-hub { padding-top: clamp(1rem, 3vw, 2.4rem); }
+.site-header [aria-current="page"] { color: var(--accent); }
+.community-banner { display: grid; grid-template-columns: .95fr 1fr; overflow: hidden; border: 1px solid #e3d2dc; border-radius: 1.35rem; background: #f5e8ee; }
+.banner-copy { align-self: center; padding: clamp(1.4rem, 5vw, 3.5rem); }
+.banner-copy h1 { max-width: 14ch; font-size: clamp(2.5rem, 5.2vw, 4.1rem); }
+.banner-copy p { max-width: 35ch; color: var(--muted); line-height: 1.5; margin-block: 1rem 1.4rem; }
+.community-banner figure { position: relative; min-height: 17rem; margin: 0; background: #593548; }
+.community-banner figure img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: center 58%; }
+.community-banner figcaption { position: absolute; inset: auto 1rem 1rem auto; padding: .4rem .65rem; border-radius: .35rem; background: #261c29e8; color: white; font-size: .875rem; }
+.jump-links { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
+.jump-links a { min-height: 44px; display: inline-flex; align-items: center; padding: .55rem 1rem; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; text-decoration: none; font-weight: 650; }
+.jump-links a:hover { border-color: var(--accent); color: var(--accent); }
+.hub-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); grid-template-areas: "news members" "forum members"; gap: 1rem; align-items: start; }
+.hub-panel { min-width: 0; border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1.1rem, 2.6vw, 1.6rem); background: var(--surface); scroll-margin-top: 1rem; }
+.hub-panel:target { border-color: #bd749a; }
+#noticias { grid-area: news; }
+.forum-panel { grid-area: forum; }
+.members-panel { grid-area: members; }
+.panel-title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; }
+.hub-panel h2 { font-size: clamp(1.3rem, 2.8vw, 1.7rem); letter-spacing: -.035em; }
+.panel-title > a { color: var(--accent); text-underline-offset: .2rem; font-size: .9rem; font-weight: 650; }
+.section-description, .feed-status { margin-top: .65rem; line-height: 1.5; color: var(--muted); }
+.feed-status { font-size: .9rem; }
+.feed-status:empty { display: none; }
+.local-news { margin-block-start: .85rem; }
+.hub-posts > article { padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.hub-posts > article:last-child { border-bottom: 0; padding-bottom: .35rem; }
+.hub-posts .post-title { display: block; margin: .23rem 0; font-size: 1.05rem; font-weight: 700; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+.hub-posts .post-title:hover { color: var(--accent); text-decoration: underline; }
+.post-meta { color: var(--accent); font-size: .84rem; font-weight: 650; }
+.post-summary { color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.member-list { padding: 0; list-style: none; margin: .85rem 0 .4rem; }
+.member-list li { display: grid; grid-template-columns: 2.65rem 1fr; align-items: start; gap: .7rem; padding: .72rem 0; }
+.member-list li + li { border-top: 1px solid var(--line); }
+.member-list .initials { display: grid; place-items: center; background: #f1e0eb; color: #802650; border-radius: 50%; aspect-ratio: 1; font-weight: 750; }
+.member-list strong { display: block; font-size: .98rem; overflow-wrap: anywhere; }
+.member-list span:not(.initials) { display: block; font-size: .86rem; color: var(--muted); margin-top: .2rem; overflow-wrap: anywhere; }
+.members-panel > .button { margin-top: 1rem; }
+@media (max-width: 700px) {
+  .community-banner, .hub-grid { grid-template-columns: minmax(0, 1fr); }
+  .hub-grid { grid-template-areas: "news" "forum" "members"; }
+  .community-banner figure { min-height: 10rem; }
+}

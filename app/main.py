@@ -70,10 +70,10 @@ login_attempts=defaultdict(list)
 # Keep public assets, Google sign-in, privacy and separate permissioned professional APIs accessible.
 VISITOR_PAGES = {
     "/", "/marketplace", "/services", "/marketplace/local", "/hospitality",
-    "/explorar", "/planificar", "/comunidad", "/itinerarios", "/aliados",
+    "/explorar", "/planificar", "/comunidad", "/comunidad/perfiles", "/itinerarios", "/aliados",
     "/mazatlan", "/odontologia",
     "/static/trip-planner.html", "/static/marketplace-local.html",
-    "/static/index.html", "/static/explorar.html", "/static/mazatlan.html", "/static/dental.html",
+    "/static/index.html", "/static/explorar.html", "/static/mazatlan.html", "/static/dental.html", "/static/community-hub.html",
 }
 
 def visitor_page(path: str) -> bool:
@@ -145,7 +145,7 @@ def marketplace_privacy_page():
 
 @app.get("/")
 def home():
-    return RedirectResponse("/static/trip-planner.html#home")
+    return RedirectResponse("/account")
 
 @app.get("/hospitality", include_in_schema=False)
 def hospitality_archive():
@@ -182,8 +182,13 @@ def explore_page():
     # Public directory renders without depending on the multi-workspace SPA startup.
     return FileResponse(ROOT/"static"/"explorar.html")
 
-@app.get("/planificar")
 @app.get("/comunidad")
+@app.get("/comunidad/")
+def community_hub():
+    return FileResponse(ROOT / "static" / "community-hub.html")
+
+@app.get("/planificar")
+@app.get("/comunidad/perfiles")
 @app.get("/itinerarios")
 @app.get("/aliados")
 def app_workspace():

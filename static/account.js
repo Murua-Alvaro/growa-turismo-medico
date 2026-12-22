@@ -4,7 +4,7 @@
   try{const u=new URL(raw||'/',location.origin);if(u.origin!==location.origin||u.username||u.password)return '/';
    const path=u.pathname.replace(/\/$/,'')||'/';
    const allowed=['/','/partners','/partners/review','/services','/marketplace','/static/trip-planner.html','/marketplace/local','/hospitality','/explorar','/planificar','/comunidad','/itinerarios','/aliados','/mazatlan','/odontologia','/static/index.html','/static/explorar.html','/static/mazatlan.html','/static/dental.html','/static/marketplace-local.html'];
-   if(!allowed.includes(path)&&!path.startsWith('/mazatlan/')&&!path.startsWith('/odontologia/'))return '/';
+   if(path!=='/comunidad/mazatlan'&&!allowed.includes(path)&&!path.startsWith('/mazatlan/')&&!path.startsWith('/odontologia/'))return '/';
    const inherited=path==='/static/trip-planner.html'&&!u.hash&&/^#(?:home|services(?:-(?:medical|transportation|tourism|accommodation))?|marketplace(?:-services)?|how-it-works|discover-mazatlan|offer-(?:(?:package|clinic|stay|tour)-\d+|airport-pickup)|trip-[a-z-]+)$/.test(location.hash)?location.hash:'';
    return u.pathname+u.search+(u.hash||inherited);
   }catch{return '/'}

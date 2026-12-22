@@ -7,11 +7,13 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from pydantic import BaseModel, Field, StringConstraints
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, String, Text, func, select
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, String, Text, delete, func, select
+from sqlalchemy.dialects.postgresql import insert as postgres_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .db import Base, ROOT, SessionLocal, now, uid
+from .db import Base, ROOT, SessionLocal, now, sqlite, uid
 from .marketplace_auth import is_editor, MarketAccount, attempt, csrf, editor, member, optional_member
 
 router = APIRouter(prefix="/api/marketplace", tags=["Local marketplace"])
@@ -43,6 +45,12 @@ class MarketPost(Base):
     hidden: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     __table_args__ = (Index("market_posts_feed", "kind", "created_at"),)
+
+
+class MarketPostLike(Base):
+    __tablename__ = "market_post_likes"
+    post_id: Mapped[str] = mapped_column(ForeignKey("market_posts.id", ondelete="CASCADE"), primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("market_accounts.id", ondelete="CASCADE"), primary_key=True)
 
 
 class MarketClaim(Base):
@@ -209,6 +217,48 @@ def public_thread(db, thread_id: str):
     if post is None or post.kind != "forum" or post.hidden:
         raise HTTPException(404, "Discussion not found.")
     return post
+
+
+@router.get("/community/activity")
+def community_activity(
+    ids: Annotated[str, Query(max_length=659, pattern=r"^[a-f0-9]{32}(,[a-f0-9]{32}){0,19}$")],
+    account: MarketAccount | None = Depends(optional_member),
+):
+    with SessionLocal() as db:
+        visible_ids = db.scalars(select(MarketPost.id).where(
+            MarketPost.id.in_(ids.split(",")), MarketPost.kind == "forum", MarketPost.hidden.is_(False),
+        )).all()
+        likes = dict(db.execute(select(MarketPostLike.post_id, func.count()).where(
+            MarketPostLike.post_id.in_(visible_ids),
+        ).group_by(MarketPostLike.post_id)).all())
+        replies = dict(db.execute(select(MarketPost.parent_id, func.count()).where(
+            MarketPost.parent_id.in_(visible_ids), MarketPost.kind == "reply", MarketPost.hidden.is_(False),
+        ).group_by(MarketPost.parent_id)).all())
+        mine = set(db.scalars(select(MarketPostLike.post_id).where(
+            MarketPostLike.post_id.in_(visible_ids), MarketPostLike.account_id == account.id,
+        ))) if account else set()
+        return {key: {"likes": likes.get(key, 0), "replies": replies.get(key, 0), "liked": key in mine}
+                for key in visible_ids}
+
+
+class LikeInput(BaseModel):
+    liked: bool
+
+
+@router.put("/threads/{thread_id}/like", dependencies=[Depends(csrf)])
+def like_thread(thread_id: RecordId, body: LikeInput, request: Request, account: MarketAccount = Depends(member)):
+    attempt(request, f"like-{account.id}", 90)
+    insert = sqlite_insert if sqlite else postgres_insert
+    with SessionLocal.begin() as db:
+        public_thread(db, thread_id)
+        if body.liked:
+            db.execute(insert(MarketPostLike).values(post_id=thread_id, account_id=account.id).on_conflict_do_nothing())
+        else:
+            db.execute(delete(MarketPostLike).where(
+                MarketPostLike.post_id == thread_id, MarketPostLike.account_id == account.id,
+            ))
+        count = db.scalar(select(func.count()).select_from(MarketPostLike).where(MarketPostLike.post_id == thread_id))
+        return {"likes": count, "liked": body.liked}
 
 
 @router.get("/threads/{thread_id}")

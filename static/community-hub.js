@@ -14,7 +14,7 @@
     const date = new Date(post.created_at);
     const title = element('a', post.title, 'post-title');
     const key = encodeURIComponent(post.id);
-    title.href = kind === 'news' ? '/marketplace/local?view=news#noticia-' + key : '/marketplace/local?thread=' + key;
+    title.href = kind === 'news' ? '/marketplace/local?view=news' : '/marketplace/local?thread=' + key;
     const author = kind === 'news' ? 'Growa' : post.author;
     const meta = Number.isNaN(date.getTime()) ? author : `${author} · ${dateFormat.format(date)}`;
     const summary = post.body.replace(/\s+/g, ' ').trim();

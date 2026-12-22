@@ -34,7 +34,7 @@ function hideModal(id){
  if(!$$('.modal-backdrop').some(el=>!el.hidden))returnFocus?.focus?.();
 }
 function canOperate(){return state.user && ['admin','coordinator'].includes(state.user.role);}
-const WORKSPACE_PATHS={home:'/',explore:'/explorar',planner:'/planificar',community:'/comunidad/perfiles',trips:'/itinerarios',partners:'/aliados'};
+const WORKSPACE_PATHS={home:'/',explore:'/explorar',planner:'/planificar',community:'/comunidad',trips:'/itinerarios',partners:'/aliados'};
 const PATH_WORKSPACES=Object.fromEntries(Object.entries(WORKSPACE_PATHS).map(([k,v])=>[v,k]));
 function go(view,writeHistory=true){
  if(view==='explore' && window.location.pathname!=='/explorar'){

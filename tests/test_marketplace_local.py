@@ -18,7 +18,7 @@ def account(client, name):
         "username": username, "name": name, "password": PASSWORD,
     })
     assert response.status_code == 201, response.text
-    assert response.json() == {"name": name, "editor": False, "owner": False}
+    assert response.json() == {"name": name, "editor": False}
     return username
 
 

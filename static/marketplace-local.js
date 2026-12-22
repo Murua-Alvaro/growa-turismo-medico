@@ -20,9 +20,9 @@
   const offset = /^\d{1,5}$/.test(params.get('offset') || '') ? Number(params.get('offset')) : 0;
   const activation = view === 'editor' && new URLSearchParams(location.hash.slice(1)).get('activate');
   const zones = { 'zona-dorada': 'Zona Dorada', centro: 'Centro', cerritos: 'Cerritos', reforma: 'Reforma' };
-  const kinds = { restaurants: 'Restaurante', cafes: 'Café', bars: 'Bar', lodging: 'Hospedaje',
-    medical: 'Clínica u hospital', diagnostics: 'Diagnóstico', dental: 'Odontología',
-    pharmacies: 'Farmacia', rehab: 'Rehabilitación y suministros' };
+  const kinds = { restaurants: 'Restaurant', cafes: 'Café', bars: 'Bar & nightlife', lodging: 'Hotel',
+    medical: 'Clinic or hospital', diagnostics: 'Diagnostics', dental: 'Dental care',
+    pharmacies: 'Pharmacy', rehab: 'Rehabilitation & supplies' };
   const translations = { pending: 'En revisión', approved: 'Aprobado', declined: 'No aprobado' };
   let account;
   let google = { configured: false, linked: false };
@@ -67,7 +67,7 @@
 
   function day(value) {
     const date = new Date(value.length === 10 ? value + 'T12:00:00Z' : value);
-    return new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'America/Mazatlan' }).format(date);
+    return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'America/Mazatlan' }).format(date);
   }
 
   function sideNav() {
@@ -77,9 +77,9 @@
     });
     sessionNav.innerHTML = account
       ? (account.editor ? '<a class="text-button" href="' + link({ view: 'editor' }) + '">Editor</a>' : '') +
-        (google.configured && !google.linked ? '<button type="button" class="outline link-google" data-auth="link">Conectar Google</button>' : '') +
-        '<a class="session-name" href="/account">Mi espacio</a><button type="button" class="outline" data-action="logout">Cerrar sesión</button>'
-      : '<button type="button" class="outline" data-auth="register">Crear cuenta</button><button type="button" class="primary" data-auth="login">Iniciar sesión</button>';
+        (google.configured && !google.linked ? '<button type="button" class="outline link-google" data-auth="link">Connect Google</button>' : '') +
+        '<span class="session-name">' + esc(account.name) + '</span><button type="button" class="outline" data-action="logout">Sign out</button>'
+      : '<button type="button" class="outline" data-auth="register">Create account</button><button type="button" class="primary" data-auth="login">Sign in</button>';
   }
 
   async function refreshGoogle() {
@@ -173,7 +173,7 @@
   function showAuth(mode) {
     const register = mode === 'register';
     const linking = mode === 'link';
-    const spanish = document.documentElement.lang.startsWith('es');
+    const spanish = view === 'owner' || view === 'editor';
     auth.lang = spanish ? 'es' : 'en';
     authForm.reset();
     authForm.dataset.form = mode;
@@ -216,7 +216,7 @@
 
   function welcome(title, description) {
     return '<header class="welcome"><div class="welcome-copy"><h1>' + esc(title) +
-      '</h1><p>' + esc(description) + '</p></div><img class="welcome-image" src="/static/mazatlan-plazuela-machado.webp" alt="Plazuela Machado en el centro histórico de Mazatlán" width="960" height="640"></header>';
+      '</h1><p>' + esc(description) + '</p></div><img class="welcome-image" src="/static/mazatlan-plazuela-machado.webp" alt="Plazuela Machado in the historic center of Mazatlán" width="960" height="640"></header>';
   }
 
   function notice(text) {
@@ -247,27 +247,26 @@
   }
 
   function composer(form, title, label, submit, hint = '') {
-    return '<form class="form panel" data-form="' + form + '"' + (form === 'thread' ? ' id="nueva-conversacion"' : '') + '><h2>' + title + '</h2>' +
-      (hint ? '<p class="meta">' + esc(hint) + '</p>' : '') + input('Título', 'title') + textarea(label) +
+    return '<form class="form panel" data-form="' + form + '"><h2>' + title + '</h2>' +
+      (hint ? '<p class="meta">' + esc(hint) + '</p>' : '') + input('Title', 'title') + textarea(label) +
       button(submit) + status() + '</form>';
   }
 
   function pager(next, search, label) {
-    const previous = offset > 0 ? '<a class="outline" href="' + link({ ...search, offset: Math.max(0, offset - (threadId ? 30 : 20)) }) + '">Página anterior</a>' : '';
+    const previous = offset > 0 ? '<a class="outline" href="' + link({ ...search, offset: Math.max(0, offset - (threadId ? 30 : 20)) }) + '">Previous page</a>' : '';
     const advance = next !== null ? '<a class="outline" href="' + link({ ...search, offset: next }) + '">' + label + '</a>' : '';
-    return previous || advance ? '<nav class="actions" aria-label="Paginación">' + previous + advance + '</nav>' : '';
+    return previous || advance ? '<nav class="actions" aria-label="Pagination">' + previous + advance + '</nav>' : '';
   }
 
   function moderation(action, id) {
     return account?.editor ? '<button type="button" class="text-button" data-action="' + action +
-      '" data-id="' + esc(id) + '">Ocultar publicación</button>' : '';
+      '" data-id="' + esc(id) + '">Hide from public view</button>' : '';
   }
 
   function postCard(post, href, summary = false) {
     const title = href ? '<a href="' + href + '">' + esc(post.title) + '</a>' : esc(post.title);
     const body = summary && post.body.length > 270 ? post.body.slice(0, 270) + '…' : post.body;
-    const id = view === 'news' ? ' id="noticia-' + esc(post.id) + '"' : '';
-    return '<article class="card"' + id + '>' + (title ? '<h3>' + title + '</h3>' : '') +
+    return '<article class="card">' + (title ? '<h3>' + title + '</h3>' : '') +
       '<p class="meta">' + esc(post.author) + ' · ' + day(post.created_at) + '</p>' +
       '<p class="copy">' + esc(body) + '</p>' + moderation('hide-post', post.id) + '</article>';
   }
@@ -276,32 +275,32 @@
     const news = view === 'news';
     const { items, next_offset } = await api('/feed?kind=' + (news ? 'news' : 'forum') + '&offset=' + offset);
     const lead = news
-      ? welcome('Noticias de Mazatlán', 'Novedades e información de viaje del equipo de Growa.')
-      : welcome('Foro de viajeros', 'Comparte experiencias sobre hospedaje, transporte y servicios en Mazatlán.');
+      ? welcome('Mazatlán news', 'Local updates and travel information from the Growa team.')
+      : welcome('Mazatlán travelers’ forum', 'Compare notes with other travelers about neighborhoods, food, transport and getting around.');
     const articles = items.map(item => postCard(item, news ? '' : link({ thread: item.id }), !news)).join('');
-    const content = '<section class="stack"><h2>' + (news ? 'Últimas noticias' : 'Conversaciones recientes') + '</h2>' +
-      (articles || notice(news ? 'Todavía no hay noticias.' : 'Todavía no hay conversaciones. Inicia la primera.')) +
-      pager(next_offset, news ? { view: 'news' } : {}, news ? 'Más noticias' : 'Más conversaciones') + '</section>';
+    const content = '<section class="stack"><h2>' + (news ? 'Latest updates' : 'Recent discussions') + '</h2>' +
+      (articles || notice(news ? 'There are no news posts yet.' : 'Start the first discussion.')) +
+      pager(next_offset, news ? { view: 'news' } : {}, news ? 'More updates' : 'More discussions') + '</section>';
     if (news && !account?.editor) return lead + content;
-    const form = news ? composer('news', 'Publicar una noticia', 'Noticia', 'Publicar noticia') :
-      account ? composer('thread', 'Iniciar una conversación', 'Mensaje', 'Publicar conversación',
-        'Tu comentario será visible en el foro. Mantén tus datos personales y médicos en privado.') :
-        '<aside class="panel"><h2>Únete a la conversación</h2>' + loginPrompt('Inicia sesión para abrir una conversación o responder.', true) + '</aside>';
+    const form = news ? composer('news', 'Publish an update', 'Update', 'Publish news') :
+      account ? composer('thread', 'Start a discussion', 'Message', 'Publish discussion',
+        'This is a public space. Keep personal and medical details private.') :
+        '<aside class="panel"><h2>Join the conversation</h2>' + loginPrompt('Sign in to start a discussion or reply.') + '</aside>';
     return lead + '<div class="columns">' + content + form + '</div>';
   }
 
   async function thread() {
     const result = await api('/threads/' + encodeURIComponent(threadId) + '?offset=' + offset);
     const { thread, replies, next_offset } = result;
-    const content = '<section class="stack" aria-label="Conversación"><article class="panel"><h2>' + esc(thread.title) +
+    const content = '<section class="stack" aria-label="Discussion"><article class="panel"><h2>' + esc(thread.title) +
       '</h2><p class="meta">' + esc(thread.author) + ' · ' + day(thread.created_at) + '</p><p class="copy">' +
-      esc(thread.body) + '</p>' + moderation('hide-post', thread.id) + '</article><h2>Respuestas</h2>' +
-      (replies.map(item => postCard(item, '')).join('') || notice('Sé la primera persona en responder.')) +
-      pager(next_offset, { thread: threadId }, 'Más respuestas') + '</section>';
-    const form = account ? '<form class="form panel" data-form="reply"><h2>Escribe una respuesta</h2>' +
-      '<p class="meta">Tu respuesta será visible en el foro.</p>' + textarea('Respuesta') + button('Publicar respuesta') + status() + '</form>' :
-      '<aside class="panel"><h2>Únete a la conversación</h2>' + loginPrompt('Inicia sesión para responder.', true) + '</aside>';
-    return '<header class="page-head"><a class="back" href="' + page + '">Volver al foro</a><h1>Conversación</h1></header>' +
+      esc(thread.body) + '</p>' + moderation('hide-post', thread.id) + '</article><h2>Replies</h2>' +
+      (replies.map(item => postCard(item, '')).join('') || notice('Be the first to reply.')) +
+      pager(next_offset, { thread: threadId }, 'More replies') + '</section>';
+    const form = account ? '<form class="form panel" data-form="reply"><h2>Write a reply</h2>' +
+      '<p class="meta">Your reply will be public.</p>' + textarea('Reply') + button('Post reply') + status() + '</form>' :
+      '<aside class="panel"><h2>Join the conversation</h2>' + loginPrompt('Sign in to reply.') + '</aside>';
+    return '<header class="page-head"><a class="back" href="' + page + '">← Travelers’ forum</a><h1>Discussion</h1></header>' +
       '<div class="columns">' + content + form + '</div>';
   }
 
@@ -313,13 +312,13 @@
   function reviewComposer(mine) {
     const options = Array.from({ length: 6 }, (_, score) =>
       '<label class="star-option' + (score === 0 ? ' zero' : '') + '"><input type="radio" name="score" value="' +
-      score + '" aria-label="' + score + (score === 1 ? ' estrella' : ' estrellas') + '" required' +
+      score + '" aria-label="' + score + (score === 1 ? ' star' : ' stars') + '" required' +
       (mine?.score === score ? ' checked' : '') + '><span aria-hidden="true">' + (score ? '★' : '0') +
       '</span></label>').join('');
-    return '<form class="form panel" data-form="review"><h2>' + (mine ? 'Editar reseña' : 'Escribir reseña') +
-      '</h2><fieldset class="rating-field"><legend>Tu calificación (0–5)</legend><div class="rating-options">' +
-      options + '</div></fieldset>' + textarea('Tu experiencia (opcional)', 'body', mine?.body, 1400, true) +
-      '<p class="meta">Tu nombre y reseña serán visibles en la ficha.</p>' + button(mine ? 'Guardar reseña' : 'Publicar reseña') + status() + '</form>';
+    return '<form class="form panel" data-form="review"><h2>' + (mine ? 'Edit your review' : 'Write a review') +
+      '</h2><fieldset class="rating-field"><legend>Your rating (0–5)</legend><div class="rating-options">' +
+      options + '</div></fieldset>' + textarea('Your experience (optional)', 'body', mine?.body, 1400, true) +
+      '<p class="meta">Your name and review will be public.</p>' + button(mine ? 'Save review' : 'Publish review') + status() + '</form>';
   }
 
   function promotionCard(row, managing = false) {
@@ -334,26 +333,26 @@
     const data = await api('/businesses/' + encodeURIComponent(businessId) + '?offset=' + offset);
     const { rating, reviews, my_review, promotions, next_offset } = data;
     const count = rating.count;
-    const label = count ? rating.score.toFixed(1) + ' / 5' : 'Aún sin calificaciones';
+    const label = count ? rating.score.toFixed(1) + ' / 5' : 'No ratings yet';
     const summary = '<div class="score">' + stars(rating.score ?? 0) + '<span>' + label + '</span>' +
-      (count ? '<span class="meta">(' + count + (count === 1 ? ' reseña)' : ' reseñas)') + '</span>' : '') + '</div>';
+      (count ? '<span class="meta">(' + count + (count === 1 ? ' review)' : ' reviews)') + '</span>' : '') + '</div>';
     const hero = '<header class="page-head"><a class="back" href="' + directoryLink +
-      '">Volver al directorio</a><span class="business-type">' + esc(kinds[data.category] + ' · ' + zones[data.zone]) +
+      '">← Local directory</a><span class="business-type">' + esc(kinds[data.category] + ' · ' + zones[data.zone]) +
       '</span><h1>' + esc(data.name) + '</h1><p class="section-lead">' + esc(data.address) + '</p>' + summary +
       '<div class="detail-links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
-      data.latitude + ',' + data.longitude + '">Cómo llegar</a><a href="https://www.inegi.org.mx/app/mapa/denue/default.aspx?id=' +
-      esc(data.id) + '" target="_blank" rel="noopener">Ficha DENUE</a><a href="' + link({ view: 'owner', business: data.id }) +
-      '">Reclamar esta ficha</a></div></header>';
-    const content = '<section class="stack"><h2>Reseñas</h2>' + (reviews.map(item =>
+      data.latitude + ',' + data.longitude + '">Directions ↗</a><a href="https://www.inegi.org.mx/app/mapa/denue/default.aspx?id=' +
+      esc(data.id) + '" target="_blank" rel="noopener">DENUE record ↗</a><a href="' + link({ view: 'owner', business: data.id }) +
+      '">Claim this business</a></div></header>';
+    const content = '<section class="stack"><h2>Reviews</h2>' + (reviews.map(item =>
       '<article class="card"><h3>' + esc(item.author) + '</h3><p class="meta">' + stars(item.score) + ' ' +
       item.score + ' / 5 · ' + day(item.updated_at) + '</p>' + (item.body ? '<p class="copy">' + esc(item.body) + '</p>' : '') +
-      moderation('hide-review', item.moderation_id) + '</article>').join('') || notice('Aún no se han publicado reseñas.')) +
-      pager(next_offset, { business: data.id }, 'Más reseñas') + '</section>';
+      moderation('hide-review', item.moderation_id) + '</article>').join('') || notice('No reviews have been published yet.')) +
+      pager(next_offset, { business: data.id }, 'More reviews') + '</section>';
     const published = promotions.map(item => promotionCard(item)).join('');
-    const deals = '<section class="stack"><h2>Ofertas y promociones</h2>' +
-      (published || notice('Este negocio no tiene promociones activas.')) + '</section>';
+    const deals = '<section class="stack"><h2>Offers &amp; promotions</h2>' +
+      (published || notice('This business has no active promotions.')) + '</section>';
     const form = account ? reviewComposer(my_review) :
-      '<aside class="panel"><h2>Comparte tu experiencia</h2>' + loginPrompt('Inicia sesión para calificar este negocio y escribir una reseña.', true) + '</aside>';
+      '<aside class="panel"><h2>Share your experience</h2>' + loginPrompt('Sign in to rate and review this business.') + '</aside>';
     return hero + '<div class="columns"><div class="stack">' + content + deals + '</div>' + form + '</div>';
   }
 
@@ -432,11 +431,10 @@
       main.innerHTML = (message ? '<p class="notice" role="status">' + esc(message) + '</p>' : '') + html;
       const pageTitle = main.querySelector('h1')?.textContent;
       if (pageTitle) document.title = pageTitle + ' · Growa';
-      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } catch (error) {
       if (version !== revision) return;
       main.innerHTML = heading('Growa Marketplace') + notice(error.message) +
-        '<p class="actions"><a class="outline" href="' + page + '">Volver al foro</a></p>';
+        '<p class="actions"><a class="outline" href="' + page + '">Return to the forum</a></p>';
     } finally {
       if (version === revision) main.setAttribute('aria-busy', 'false');
     }
@@ -469,7 +467,7 @@
           return await render('La cuenta editorial quedó activa.');
         case 'review':
           await api('/businesses/' + encodeURIComponent(businessId) + '/review', 'PUT', { ...data, score: Number(data.score) });
-          return await render('Reseña guardada.');
+          return await render('Review saved.');
         case 'thread': {
           const post = await api('/threads', 'POST', data);
           location.href = link({ thread: post.id });
@@ -477,7 +475,7 @@
         }
         case 'reply':
           await api('/threads/' + encodeURIComponent(threadId) + '/replies', 'POST', data);
-          return await render('Respuesta publicada.');
+          return await render('Reply published.');
         case 'news':
           await api('/editor/news', 'POST', data);
           return await render(view === 'editor' ? 'Noticia publicada.' : 'News published.');

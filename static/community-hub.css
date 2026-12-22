@@ -1,8 +1,35 @@
+:root {
+  --ink: #27202a;
+  --muted: #635866;
+  --paper: #faf8f7;
+  --surface: #fff;
+  --line: #e8e0e6;
+  --accent: #922b58;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, p { margin: 0; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.shell, .header-inner { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.header-inner { min-height: 64px; display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+.brand { font-size: 2rem; font-weight: 800; letter-spacing: -.075em; text-decoration: none; }
+.brand span, .site-header nav a { color: var(--accent); }
+.site-header nav a { font-weight: 650; text-underline-offset: .2rem; }
+.button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: .6rem; padding: .65rem 1rem; font-weight: 680; text-decoration: none; }
+.button.primary { background: var(--accent); color: #fff; }
+.button.primary:hover { background: #771d45; }
+.button.secondary { color: var(--accent); border-color: #e1cbd6; }
+.button.secondary:hover { background: #fcf1f6; }
+.site-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding-block: 1.3rem; font-size: .875rem; color: var(--muted); }
 .community-hub { padding-top: clamp(1rem, 3vw, 2.4rem); }
-.site-header [aria-current="page"] { color: var(--accent); }
 .community-banner { display: grid; grid-template-columns: .95fr 1fr; overflow: hidden; border: 1px solid #e3d2dc; border-radius: 1.35rem; background: #f5e8ee; }
 .banner-copy { align-self: center; padding: clamp(1.4rem, 5vw, 3.5rem); }
-.banner-copy h1 { max-width: 14ch; font-size: clamp(2.5rem, 5.2vw, 4.1rem); }
+.banner-copy h1 { max-width: 14ch; font-size: clamp(2.5rem, 5.2vw, 4.1rem); line-height: 1.05; letter-spacing: -.055em; }
 .banner-copy p { max-width: 35ch; color: var(--muted); line-height: 1.5; margin-block: 1rem 1.4rem; }
 .community-banner figure { position: relative; min-height: 17rem; margin: 0; background: #593548; }
 .community-banner figure img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: center 58%; }

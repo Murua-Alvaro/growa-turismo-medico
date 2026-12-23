@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Growa Viaje Médico",
+    "slug": "growa-viaje-medico",
+    "owner": "alvaromuruams-team",
+    "scheme": "growaviajemedico",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/app-icon.png",
+    "android": { "package": "com.growa.viajemedico" },
+    "ios": { "bundleIdentifier": "com.growa.viajemedico", "supportsTablet": true },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/app-icon.png" }
+  }
+}

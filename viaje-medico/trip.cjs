@@ -1,18 +1,18 @@
 const directory = require('./data/directory.json');
 
 const categories = {
-  medical: { label: 'Clínicas', detail: 'Atención médica', symbol: '+', color: '#7d315d', tint: '#f4e7ef' },
-  dental: { label: 'Dental', detail: 'Atención dental', symbol: '✧', color: '#395d6c', tint: '#e9f1f3' },
-  diagnostics: { label: 'Laboratorios', detail: 'Laboratorio o diagnóstico', symbol: '◇', color: '#60548a', tint: '#efecf6' },
-  lodging: { label: 'Hospedaje', detail: 'Hospedaje', symbol: '⌂', color: '#7b5734', tint: '#f6ede1' },
-  pharmacies: { label: 'Farmacias', detail: 'Farmacia', symbol: '+', color: '#466756', tint: '#e8f1eb' },
-  rehab: { label: 'Rehabilitación', detail: 'Rehabilitación', symbol: '○', color: '#724a69', tint: '#f3eaf2' },
+  medical: { label: 'Clinics', detail: 'Clinic or hospital', icon: 'medical', keywords: 'clínica hospital atención médica health care' },
+  dental: { label: 'Dental', detail: 'Dental care', icon: 'medical', keywords: 'dentista odontología dentist' },
+  diagnostics: { label: 'Diagnostics', detail: 'Diagnostics and labs', icon: 'medical', keywords: 'diagnóstico laboratorio lab imaging' },
+  lodging: { label: 'Stays', detail: 'Accommodation', icon: 'hotel', keywords: 'hospedaje hotel lodging' },
+  pharmacies: { label: 'Pharmacies', detail: 'Pharmacy', icon: 'medical', keywords: 'farmacia farmacias' },
+  rehab: { label: 'Rehabilitation', detail: 'Rehabilitation', icon: 'medical', keywords: 'rehabilitación terapia therapy' },
 };
-const districts = { centro: 'Centro', 'zona-dorada': 'Zona Dorada', cerritos: 'Cerritos', reforma: 'Reforma' };
+const districts = { centro: ['Centro', 'Downtown'], 'zona-dorada': ['Zona Dorada', 'Golden Zone'], cerritos: ['Cerritos'], reforma: ['Reforma'] };
 const checklist = {
-  confirm: 'Confirmar la cita con el prestador',
-  stay: 'Revisar fechas de hospedaje',
-  transport: 'Organizar el traslado de llegada',
+  confirm: 'Confirm your appointment with the provider',
+  stay: 'Check your accommodation dates',
+  transport: 'Arrange your arrival transfer',
 };
 
 function normalize(value) {
@@ -20,16 +20,32 @@ function normalize(value) {
 }
 
 const places = directory.places.map(([id, name, area, category, address, longitude, latitude]) => {
-  const district = districts[area] || area;
-  const search = normalize([name, district, address, categories[category].label, categories[category].detail].join(' '));
+  const areaNames = districts[area] || [area];
+  const district = areaNames[0];
+  const { label, detail, keywords } = categories[category];
+  const search = normalize([name, ...areaNames, address, label, detail, keywords].join(' '));
   return { id, name, district, category, address, longitude, latitude, search };
 });
 const byId = new Map(places.map(place => [place.id, place]));
+const careCategories = new Set(['medical', 'dental', 'diagnostics', 'rehab']);
 
 function searchPlaces(query, category) {
   const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-  return places.filter(place => (category === 'all' || place.category === category) &&
+  return places.filter(place => (category === 'all' || place.category === category ||
+    (category === 'care' && careCategories.has(place.category))) &&
     terms.every(term => place.search.includes(term)));
+}
+
+const acronyms = new Set(['IMSS', 'ISSSTE', 'DIF', 'UMF', 'UNEME', 'INEGI', 'CV', 'SA', 'AC']);
+
+function displayName(value) {
+  if (value !== value.toLocaleUpperCase('es-MX')) return value;
+  return value.replace(/[\p{L}]+/gu, (word, index) => {
+    if (acronyms.has(word)) return word;
+    const lower = word.toLocaleLowerCase('es-MX');
+    return index > 0 && ['de', 'del', 'la', 'las', 'y'].includes(lower) ? lower :
+      lower[0].toLocaleUpperCase('es-MX') + lower.slice(1);
+  });
 }
 
 function toggle(items, key) {
@@ -48,4 +64,4 @@ function restoreTrip(raw) {
   }
 }
 
-module.exports = { categories, checklist, directory, byId, searchPlaces, toggle, restoreTrip };
+module.exports = { categories, checklist, directory, byId, searchPlaces, displayName, toggle, restoreTrip };

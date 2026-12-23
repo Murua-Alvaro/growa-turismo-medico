@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Growa Viaje Médico",
+    "name": "Growa Medical Travel",
     "slug": "growa-viaje-medico",
     "owner": "alvaromuruams-team",
     "scheme": "growaviajemedico",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/app-icon.png",

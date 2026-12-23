@@ -97,7 +97,11 @@ async def headers(request,call_next):
     else:
         result=await call_next(request)
     result.headers["X-Content-Type-Options"]="nosniff"
-    result.headers["X-Frame-Options"]="DENY"
+    if request.url.path == "/static/medical-travel/app.html":
+        result.headers["X-Frame-Options"] = "SAMEORIGIN"
+        result.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
+    else:
+        result.headers["X-Frame-Options"] = "DENY"
     result.headers["Referrer-Policy"]="strict-origin-when-cross-origin"
     result.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
     result.headers["Cache-Control"]="no-store" if request.url.path.startswith(("/api/","/auth/")) else "public, max-age=120"
@@ -150,6 +154,10 @@ def home():
 @app.get("/comunidad/mazatlan", include_in_schema=False)
 def mazatlan_community():
     return FileResponse(ROOT / "static" / "community-hub.html")
+
+@app.get("/studio.html", include_in_schema=False)
+def medical_travel_studio():
+    return FileResponse(ROOT / "static" / "medical-travel" / "studio.html")
 
 @app.get("/hospitality", include_in_schema=False)
 def hospitality_archive():

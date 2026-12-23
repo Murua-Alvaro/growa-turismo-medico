@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Growa App Studio · Medical Travel</title>
+  <link rel="stylesheet" href="/static/medical-travel/studio.css?v=1">
+  <script defer src="/static/medical-travel/studio.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/studio.html" aria-label="Growa Medical Travel App Studio">
+      <span class="mark" aria-hidden="true">g<span>.</span></span>
+      <span><strong>growa / studio</strong><small>Mobile app preview</small></span>
+    </a>
+    <div class="header-actions">
+      <span class="status" id="preview-status" role="status">Web preview</span>
+      <a class="button primary" href="/static/medical-travel/app.html" target="_blank" rel="noopener">Open app</a>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="controls" aria-labelledby="workspace-title">
+      <h2 id="workspace-title" class="section-label">Workspace</h2>
+      <div class="project">
+        <span class="mark project-mark" aria-hidden="true">g<span>.</span></span>
+        <div><strong>Medical Travel</strong><small>Growa · Mazatlán</small></div>
+      </div>
+      <div class="selectors">
+        <div>
+          <label for="device">Device</label>
+          <select id="device">
+            <option value="iphone">iPhone · 390 × 844</option>
+            <option value="iphone-max">iPhone Max · 430 × 932</option>
+            <option value="android">Android · 412 × 915</option>
+            <option value="compact">Compact phone · 360 × 800</option>
+            <option value="tablet">Tablet · 768 × 1024</option>
+          </select>
+        </div>
+        <div>
+          <label for="zoom">Zoom</label>
+          <select id="zoom">
+            <option value="fit">Fit to workspace</option>
+            <option value="0.6">60%</option>
+            <option value="0.8">80%</option>
+            <option value="1">100%</option>
+          </select>
+        </div>
+      </div>
+      <div class="control-actions">
+        <button class="button" type="button" id="rotate" aria-pressed="false">Rotate</button>
+        <button class="button" type="button" id="reload">Reload</button>
+      </div>
+      <nav class="workspace-links" aria-label="Project links">
+        <a href="https://github.com/Murua-Alvaro/growa-turismo-medico/tree/growa-viaje-medico-app/viaje-medico">Expo source code</a>
+        <a href="/">Growa Medical Travel portal</a>
+      </nav>
+    </aside>
+
+    <section class="stage" aria-labelledby="stage-title">
+      <div class="stage-heading">
+        <h1 id="stage-title">Medical Travel preview</h1>
+        <span class="dimension-chip" id="dimensions">390 × 844</span>
+      </div>
+      <div class="preview-scroll">
+        <div class="preview-area" id="preview-area">
+          <div class="frame-slot" id="frame-slot">
+            <div class="device-shell" id="device-shell">
+              <div class="camera" aria-hidden="true"><span></span></div>
+              <iframe title="Interactive Growa Medical Travel app" id="app" class="app-frame" width="390" height="844" src="/static/medical-travel/app.html"></iframe>
+              <div class="home-indicator" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-labelledby="inspector-title">
+      <h2 class="section-label" id="inspector-title">Inspector</h2>
+      <h3>Device preview</h3>
+      <dl>
+        <dt>Viewport</dt><dd id="inspector-size">390 × 844 px</dd>
+        <dt>Orientation</dt><dd id="inspector-orientation">Portrait</dd>
+        <dt>Zoom level</dt><dd id="inspector-zoom">Fit to workspace</dd>
+        <dt>Platform</dt><dd>Interactive web preview</dd>
+      </dl>
+      <h3 class="module-title">App sections</h3>
+      <div class="module"><strong>Services</strong><p>Search the Mazatlán directory for care and accommodation.</p></div>
+      <div class="module"><strong>My Trip</strong><p>Save places and track preparations on this device.</p></div>
+      <div class="module"><strong>Community</strong><p>Open local news and the Growa traveler forum.</p></div>
+    </aside>
+  </main>
+</body>
+</html>

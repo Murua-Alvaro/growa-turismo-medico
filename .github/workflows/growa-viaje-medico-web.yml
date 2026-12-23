@@ -1,0 +1,34 @@
+name: Growa Viaje Médico · Expo web
+
+on:
+  push:
+    branches: [growa-viaje-medico-app]
+    paths: ['viaje-medico/**', '.github/workflows/growa-viaje-medico-web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  expo-web:
+    if: github.ref_name == 'growa-viaje-medico-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: viaje-medico
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build:web
+      - run: test -s dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Growa-Viaje-Medico-Web
+          path: viaje-medico/dist/
+          if-no-files-found: error
+          retention-days: 14

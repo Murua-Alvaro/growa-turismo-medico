@@ -11,7 +11,7 @@ const surfaceShadow = Platform.select({
 });
 
 export const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.white },
+  safe: { flex: 1, minHeight: 0, backgroundColor: colors.white },
   header: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
   headerInner: { width: '100%', maxWidth: 1220, alignSelf: 'center', minHeight: 63, paddingHorizontal: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   headerInnerWide: { minHeight: 73, paddingHorizontal: 40 },
@@ -39,8 +39,9 @@ export const s = StyleSheet.create({
   searchButton: { minWidth: 43, minHeight: 43, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 11, borderRadius: 23, backgroundColor: colors.accent },
   searchButtonLabel: { color: colors.white, fontSize: 14, fontWeight: '700', marginRight: 3 },
   quickCategories: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'center', gap: 6 },
-  quickCategory: { flex: 1, minWidth: 0, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, minHeight: 54, gap: 3, justifyContent: 'center', alignItems: 'center', paddingVertical: 5 },
-  quickCategoryWide: { flex: 0, flexDirection: 'row', gap: 7, minHeight: 42, borderRadius: 22, paddingHorizontal: 17 },
+  quickCategory: { minWidth: 0, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, minHeight: 54, gap: 3, justifyContent: 'center', alignItems: 'center', paddingVertical: 5 },
+  quickCategoryCompact: { flex: 1 },
+  quickCategoryWide: { flexDirection: 'row', gap: 7, minHeight: 44, borderRadius: 22, paddingHorizontal: 17 },
   quickLabel: { color: colors.ink, fontSize: 12, fontWeight: '600', textAlign: 'center' },
   hero: { flexDirection: 'column-reverse', borderRadius: 20, overflow: 'hidden', backgroundColor: '#f7edf4', borderWidth: 1, borderColor: colors.line },
   heroWide: { flexDirection: 'row', borderRadius: 24, minHeight: 296 },

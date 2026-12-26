@@ -119,7 +119,7 @@ function Home({ openDirectory, go, savedCount, wide }) {
       <SearchBar query={search} setQuery={setSearch} wide={wide} onSubmit={() => openDirectory('all', search)} />
       <View style={s.quickCategories}>
         {quickCategories.map(([key, label, icon]) => <Pressable key={key} accessibilityRole="button" onPress={() => openDirectory(key)}
-          style={({ pressed }) => [s.quickCategory, wide && s.quickCategoryWide, pressed && s.pressed]}>
+          style={({ pressed }) => [s.quickCategory, wide ? s.quickCategoryWide : s.quickCategoryCompact, pressed && s.pressed]}>
           <Icon name={icon} size={19} color={colors.accent} />
           <Text style={s.quickLabel}>{label}</Text>
         </Pressable>)}

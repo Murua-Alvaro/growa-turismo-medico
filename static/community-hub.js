@@ -6,22 +6,6 @@
   const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'America/Mazatlan' });
   const viewTitles = { all: 'Publicaciones y noticias', posts: 'Publicaciones de miembros', news: 'Noticias de Mazatlán' };
   const linkedViews = { '#foro': 'posts', '#publicaciones': 'posts', '#noticias': 'news', '#miembros': 'members' };
-  const localNews = [
-    {
-      kind: 'news', author: 'Gobierno de Sinaloa', created_at: '2026-12-03T18:00:00Z',
-      title: 'El puerto recibe más de 12 mil cruceristas en tres días',
-      body: 'Turismo estatal destaca el beneficio para transportistas, restaurantes y comercios del Centro Histórico y la Zona Dorada.',
-      url: 'https://sinaloa.gob.mx/visitan-mazatlan-mas-de-12-mil-cruceristas-en-tres-dias/',
-      image: '/static/mazatlan-olas-altas.webp', alt: 'Paseo costero de Olas Altas, Mazatlán',
-    },
-    {
-      kind: 'news', author: 'Gobierno de Sinaloa', created_at: '2026-09-01T18:00:00Z',
-      title: 'Camino del Arte abre galerías y talleres del Centro Histórico',
-      body: 'La temporada anunciada comenzó en noviembre de 2026 y se extiende hasta el 2 de abril de 2027.',
-      url: 'https://sinaloa.gob.mx/presentan-la-temporada-2026-2027-del-camino-del-arte-en-mazatlan/',
-      image: '/static/mazatlan-plazuela-machado.webp', alt: 'Fachada iluminada en la Plazuela Machado, Centro Histórico de Mazatlán',
-    },
-  ];
   let account = null;
   let loaded = false;
   let postsFailed = false;
@@ -260,13 +244,15 @@
   }
 
   async function loadFeed() {
-    const [articles, threads] = await Promise.allSettled([
+    const [articles, threads, stories] = await Promise.allSettled([
       request('/api/marketplace/feed?kind=news'), request('/api/marketplace/feed?kind=forum'),
+      request('/static/community-news.json'),
     ]);
     postsFailed = threads.status === 'rejected';
     const posts = postsFailed ? [] : threads.value.items;
     const news = articles.status === 'fulfilled' ? articles.value.items.map(post => ({ ...post, kind: 'news' })) : [];
     const activity = posts.length ? await request('/api/marketplace/community/activity?ids=' + posts.map(post => post.id).join(',')).catch(() => ({})) : {};
+    const localNews = stories.status === 'fulfilled' ? stories.value : [];
     const items = [...localNews, ...news, ...posts].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     $('social-feed').replaceChildren(...items.map(post => card(post, activity[post.id])));
     loaded = true;

@@ -6,10 +6,12 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Icon from './Icon';
+import Community from './Community';
+import { PORTAL, initialTab } from './community-api';
+import { Button } from './ui';
 import { colors, s } from './styles';
 
 const { categories, checklist, directory, byId, searchPlaces, displayName, toggle, restoreTrip } = require('./trip.cjs');
-const PORTAL = 'https://growa-turismo-medico-qoon.onrender.com';
 const STORAGE_KEY = 'growa-viaje-medico:plan:v1';
 const directoryDate = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${directory.edition}-01T00:00:00Z`));
@@ -34,15 +36,6 @@ const featured = [
   { key: 'lodging', title: 'Places to stay', detail: 'Hotels and accommodation', image: photos.stay },
   { key: 'community', title: 'Mazatlán community', detail: 'Local news and traveler discussions', image: photos.plaza },
 ];
-
-function Button({ children, onPress, icon, variant = 'primary', style, disabled = false }) {
-  const lightText = variant === 'primary';
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [s.button, s[`${variant}Button`], style, (pressed || disabled) && s.pressed]}>
-    {icon ? <Icon name={icon} size={17} color={lightText ? colors.white : colors.accent} /> : null}
-    <Text style={[s.buttonText, lightText && s.lightText]}>{children}</Text>
-  </Pressable>;
-}
 
 function Heading({ title, subtitle }) {
   return <View style={s.heading}>
@@ -258,26 +251,6 @@ function Trip({ trip, openDirectory, setPlace, toggleTask, togglePlace, ready })
   </>;
 }
 
-function Community({ open, wide }) {
-  return <>
-    <Heading title="Mazatlán Community" subtitle="Local updates and conversations for your trip." />
-    <Image source={photos.plaza} accessibilityLabel="Plazuela Machado, Mazatlán"
-      style={[s.communityPhoto, wide && s.communityPhotoWide]} resizeMode="cover" />
-    <View style={[s.communityLinks, wide && s.communityLinksWide]}>
-      {[
-        ['Local news', 'Read updates from the Growa community in Mazatlán.', 'external', '/marketplace/local?view=news'],
-        ['Traveler forum', 'Ask questions and read about other travelers’ experiences.', 'community', '/marketplace/local'],
-        ['Community hub', 'Explore the community and meet its members.', 'account', '/comunidad/mazatlan'],
-      ].map(([title, detail, icon, route]) => <Pressable key={route} accessibilityRole="button" onPress={() => open(PORTAL + route)}
-        style={({ pressed }) => [s.communityLink, wide && s.communityLinkWide, pressed && s.pressed]}>
-        <IconTile name={icon} />
-        <View style={s.placeText}><Text style={s.rowTitle}>{title}</Text><Text style={s.small}>{detail}</Text></View>
-        <Icon name="chevron" color={colors.accent} size={17} />
-      </Pressable>)}
-    </View>
-  </>;
-}
-
 function PlaceDetails({ place, close, saved, ready, save, open }) {
   if (!place) return null;
   const info = categories[place.category];
@@ -325,7 +298,7 @@ function AppScreen() {
   const desktop = width >= 860;
   const scroll = useRef(null);
   const writes = useRef(Promise.resolve());
-  const [tab, setTab] = useState('home');
+  const [tab, setTab] = useState(initialTab);
   const [trip, setTrip] = useState({ saved: [], completed: [] });
   const [ready, setReady] = useState(false);
   const [persist, setPersist] = useState(false);
@@ -382,7 +355,7 @@ function AppScreen() {
       saved={trip.saved} setPlace={setPlace} togglePlace={togglePlace} ready={ready} wide={wide} />,
     trip: <Trip trip={trip} openDirectory={openDirectory} setPlace={setPlace}
       togglePlace={togglePlace} toggleTask={id => changeTrip('completed', id)} ready={ready} />,
-    community: <Community open={open} wide={wide} />,
+    community: <Community open={open} wide={desktop} />,
   };
 
   return <SafeAreaView style={s.safe} edges={['top', 'bottom', 'left', 'right']}>

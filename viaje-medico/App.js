@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Image, ImageBackground, Linking, Modal, Platform, Pressable, ScrollView, StatusBar,
+  Image, Linking, Modal, Pressable, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -20,12 +20,19 @@ const photos = {
   stay: require('./assets/marketplace-stay.webp'),
 };
 const tabs = [
-  ['home', 'Home', 'home'], ['directory', 'Services', 'services'],
-  ['trip', 'My Trip', 'trip'], ['community', 'Community', 'community'],
+  ['home', 'Explore', 'home'], ['directory', 'Services', 'services'],
+  ['trip', 'My Trip', 'bookmark'], ['community', 'Community', 'community'],
 ];
+const filters = [['all', 'All'], ...Object.entries(categories).map(([key, item]) => [key, item.label]), ['care', 'All medical care']];
+const quickCategories = [
+  ['medical', 'Clinics', 'medical'], ['dental', 'Dental', 'medical'],
+  ['lodging', 'Stays', 'hotel'], ['pharmacies', 'Pharmacies', 'medical'],
+];
+const neighborhoods = [...new Set([...byId.values()].map(place => place.district))].sort((a, b) => a.localeCompare(b, 'es'));
 const featured = [
-  { key: 'care', icon: 'medical', title: 'Medical services', detail: 'Clinics, dental care and diagnostics', image: photos.care },
-  { key: 'lodging', icon: 'hotel', title: 'Accommodation', detail: 'Find a place to stay in Mazatlán', image: photos.stay },
+  { key: 'care', title: 'Medical care', detail: 'Clinics, dental care and labs', image: photos.care },
+  { key: 'lodging', title: 'Places to stay', detail: 'Hotels and accommodation', image: photos.stay },
+  { key: 'community', title: 'Mazatlán community', detail: 'Local news and traveler discussions', image: photos.plaza },
 ];
 
 function Button({ children, onPress, icon, variant = 'primary', style, disabled = false }) {
@@ -57,6 +64,33 @@ function IconTile({ name }) {
   return <View style={s.iconTile}><Icon name={name} size={19} color={colors.accent} /></View>;
 }
 
+function SearchBar({ query, setQuery, onSubmit, wide }) {
+  return <View style={[s.searchRow, wide && s.searchRowWide]}>
+    <View style={s.searchLocation}>
+      <Icon name="pin" size={18} color={colors.accent} />
+      {wide ? <Text style={s.searchPlace}>Mazatlán</Text> : null}
+    </View>
+    <TextInput accessibilityLabel="Search services" autoCapitalize="none" autoCorrect={false}
+      value={query} onChangeText={setQuery} placeholder="Clinics, stays, or neighborhoods" placeholderTextColor={colors.muted}
+      returnKeyType="search" onSubmitEditing={onSubmit} style={s.search} />
+    {query ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')} style={s.clearSearch}>
+      <Icon name="close" size={17} color={colors.muted} />
+    </Pressable> : null}
+    {onSubmit ? <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={onSubmit}
+      style={({ pressed }) => [s.searchButton, pressed && s.pressed]}>
+      <Icon name="search" size={19} color={colors.white} />
+      {wide ? <Text style={s.searchButtonLabel}>Search</Text> : null}
+    </Pressable> : null}
+  </View>;
+}
+
+function FilterPill({ label, active, onPress }) {
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress}
+    style={({ pressed }) => [s.filter, active && s.filterActive, pressed && s.pressed]}>
+    <Text style={[s.filterText, active && s.filterTextActive]}>{label}</Text>
+  </Pressable>;
+}
+
 function PlaceCard({ place, saved, ready, onOpen, onSave }) {
   const info = categories[place.category];
   const name = displayName(place.name);
@@ -78,30 +112,48 @@ function PlaceCard({ place, saved, ready, onOpen, onSave }) {
 }
 
 function Home({ openDirectory, go, savedCount, wide }) {
+  const [search, setSearch] = useState('');
+
   return <>
-    <ImageBackground source={photos.coast} resizeMode="cover" style={[s.hero, wide && s.heroWide]} imageStyle={s.heroImage}>
-      <View pointerEvents="none" style={s.heroShade} />
+    <View style={s.discovery}>
+      <SearchBar query={search} setQuery={setSearch} wide={wide} onSubmit={() => openDirectory('all', search)} />
+      <View style={s.quickCategories}>
+        {quickCategories.map(([key, label, icon]) => <Pressable key={key} accessibilityRole="button" onPress={() => openDirectory(key)}
+          style={({ pressed }) => [s.quickCategory, wide && s.quickCategoryWide, pressed && s.pressed]}>
+          <Icon name={icon} size={19} color={colors.accent} />
+          <Text style={s.quickLabel}>{label}</Text>
+        </Pressable>)}
+      </View>
+    </View>
+
+    <View style={[s.hero, wide && s.heroWide]}>
       <View style={[s.heroContent, wide && s.heroContentWide]}>
         <View style={s.location}>
-          <Icon name="pin" size={16} color={colors.blush} />
-          <Text style={s.locationLabel}>MAZATLÁN, MEXICO</Text>
+          <Icon name="pin" size={14} color={colors.accent} />
+          <Text style={s.locationLabel}>Mazatlán, Mexico</Text>
         </View>
-        <Text accessibilityRole="header" style={[s.heroTitle, wide && s.heroTitleWide]}>Find care.{'\n'}<Text style={s.heroAccent}>Plan your stay.</Text></Text>
-        <Text style={s.heroCopy}>Explore local care and accommodation, and keep your travel plans in one place.</Text>
-        <Button variant="inverse" icon="search" style={s.heroButton} onPress={() => openDirectory('all')}>Find services</Button>
+        <Text accessibilityRole="header" style={[s.heroTitle, wide && s.heroTitleWide]}>Plan your medical trip.</Text>
+        <Text style={s.heroCopy}>Find local care, choose a place to stay, and keep your plans together.</Text>
+        <Button icon="chevron" style={s.heroButton} onPress={() => openDirectory('all')}>Browse services</Button>
       </View>
-    </ImageBackground>
+      <View style={[s.heroMedia, wide && s.heroMediaWide]}>
+        <Image source={photos.coast} accessibilityLabel="Olas Altas promenade in Mazatlán" resizeMode="cover" style={s.heroPhoto} />
+        <View style={s.photoBadge}><Text style={s.photoLabel}>Olas Altas, Mazatlán</Text></View>
+      </View>
+    </View>
 
     <View style={s.section}>
-      <SectionHeader title="Explore services" action="View directory" onPress={() => openDirectory('all')} />
-      <View style={s.featureGrid}>
-        {featured.map(item => <Pressable key={item.key} accessibilityRole="button" onPress={() => openDirectory(item.key)}
-          style={({ pressed }) => [s.featureCard, pressed && s.pressed]}>
+      <SectionHeader title="Explore Mazatlán" />
+      <View style={[s.featureGrid, wide && s.featureGridWide]}>
+        {featured.map(item => <Pressable key={item.key} accessibilityRole="button"
+          onPress={item.key === 'community' ? () => go('community') : () => openDirectory(item.key)}
+          style={({ pressed }) => [s.featureCard, wide && s.featureCardWide,
+            !wide && item.key === 'community' && s.featureCardFull, pressed && s.pressed]}>
           <Image source={item.image} accessible={false} resizeMode="cover" style={[s.featurePhoto, wide && s.featurePhotoWide]} />
           <View style={s.featureInfo}>
             <View style={s.featureTitleRow}>
               <Text style={s.featureTitle}>{item.title}</Text>
-              <Icon name="chevron" color={colors.accent} size={15} />
+              <View style={s.featureArrow}><Icon name="chevron" color={colors.accent} size={15} /></View>
             </View>
             <Text style={s.small}>{item.detail}</Text>
           </View>
@@ -120,31 +172,41 @@ function Home({ openDirectory, go, savedCount, wide }) {
   </>;
 }
 
-function Directory({ query, setQuery, category, setCategory, saved, setPlace, togglePlace, ready, wide }) {
+function Directory({ query, setQuery, category, setCategory, district, setDistrict, saved, setPlace, togglePlace, ready, wide }) {
   const [limit, setLimit] = useState(16);
-  const matches = useMemo(() => searchPlaces(query, category), [query, category]);
-  useEffect(() => setLimit(16), [query, category]);
-  const sections = [['all', 'All services'], ['care', 'Medical care'], ...Object.entries(categories).map(([key, item]) => [key, item.label])];
+  const [showAreas, setShowAreas] = useState(false);
+  const matches = useMemo(() => searchPlaces(query, category, district), [query, category, district]);
+  useEffect(() => setLimit(16), [query, category, district]);
+  const filtered = Boolean(query || district || category !== 'all');
+  function reset() {
+    setQuery('');
+    setCategory('all');
+    setDistrict('');
+  }
 
   return <>
     <Heading title="Find services" subtitle="Mazatlán, Mexico" />
-    <View style={s.searchRow}>
-      <Icon name="search" size={20} color={colors.muted} />
-      <TextInput accessibilityLabel="Search services" autoCapitalize="none" autoCorrect={false}
-        value={query} onChangeText={setQuery} placeholder="Search by name, service or area" placeholderTextColor={colors.muted}
-        returnKeyType="search" style={s.search} />
-      {query ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')} style={s.clearSearch}>
-        <Icon name="close" size={17} color={colors.muted} />
-      </Pressable> : null}
+    <SearchBar query={query} setQuery={setQuery} wide={wide} />
+    <View style={s.filters}>
+      {filters.map(([key, label]) => <FilterPill key={key} label={label} active={category === key} onPress={() => setCategory(key)} />)}
     </View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.filterScroll} contentContainerStyle={s.filters}>
-      {sections.map(([key, label]) => <Pressable key={key} accessibilityRole="button"
-        accessibilityState={{ selected: category === key }} onPress={() => setCategory(key)}
-        style={[s.filter, category === key && s.filterActive]}>
-        <Text style={[s.filterText, category === key && s.filterTextActive]}>{label}</Text>
-      </Pressable>)}
-    </ScrollView>
-    <Text accessibilityLiveRegion="polite" style={s.count}>{matches.length} {matches.length === 1 ? 'result' : 'results'}</Text>
+    <View style={s.resultsToolbar}>
+      <Text accessibilityLiveRegion="polite" style={s.count}>{matches.length} {matches.length === 1 ? 'place' : 'places'}{district ? ` in ${district}` : ''}</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAreas }}
+        onPress={() => setShowAreas(previous => !previous)} style={s.areaButton}>
+        <Icon name="pin" size={16} color={colors.accent} />
+        <Text style={s.linkText}>Neighborhoods</Text>
+      </Pressable>
+    </View>
+    {showAreas ? <View style={s.areaPanel}>
+      <View style={s.filters}>
+        <FilterPill label="All areas" active={!district} onPress={() => setDistrict('')} />
+        {neighborhoods.map(name => <FilterPill key={name} label={name} active={name === district} onPress={() => setDistrict(name)} />)}
+      </View>
+    </View> : null}
+    {filtered && matches.length > 0 ? <Pressable accessibilityRole="button" style={s.resetAction} onPress={reset}>
+      <Text style={s.linkText}>Clear filters</Text>
+    </Pressable> : null}
     {matches.length ? <View style={wide ? s.resultGrid : s.rows}>
       {matches.slice(0, limit).map(place => <View key={place.id} style={wide ? s.resultCell : undefined}>
         <PlaceCard place={place} ready={ready} saved={saved.includes(place.id)} onOpen={() => setPlace(place)} onSave={() => togglePlace(place.id)} />
@@ -152,7 +214,7 @@ function Directory({ query, setQuery, category, setCategory, saved, setPlace, to
     </View> : <View style={s.panel}>
       <Text style={s.rowTitle}>No matches found</Text>
       <Text style={s.muted}>Try a different name, area or category.</Text>
-      <Button variant="secondary" onPress={() => { setQuery(''); setCategory('all'); }}>Clear filters</Button>
+      <Button variant="secondary" onPress={reset}>Clear filters</Button>
     </View>}
     {matches.length > limit ? <Button variant="secondary" onPress={() => setLimit(limit + 16)}>Show more results</Button> : null}
     <Text style={s.credit}>Source: Growa local directory · INEGI DENUE, {directoryDate}.</Text>
@@ -196,17 +258,22 @@ function Trip({ trip, openDirectory, setPlace, toggleTask, togglePlace, ready })
   </>;
 }
 
-function Community({ open }) {
+function Community({ open, wide }) {
   return <>
     <Heading title="Mazatlán Community" subtitle="Local updates and conversations for your trip." />
-    <View style={s.communityCard}>
-      <Image source={photos.plaza} accessibilityLabel="Plazuela Machado, Mazatlán" style={s.communityPhoto} resizeMode="cover" />
-      <View style={s.panelBody}>
-        <Text accessibilityRole="header" style={s.sectionTitle}>News and traveler discussions</Text>
-        <Text style={s.muted}>Explore Mazatlán news, read traveler experiences and join the conversation with your Growa account.</Text>
-        <Button icon="external" onPress={() => open(PORTAL + '/comunidad/mazatlan')}>Open Community</Button>
-        <Button variant="secondary" icon="community" onPress={() => open(PORTAL + '/marketplace/local')}>Traveler forum</Button>
-      </View>
+    <Image source={photos.plaza} accessibilityLabel="Plazuela Machado, Mazatlán"
+      style={[s.communityPhoto, wide && s.communityPhotoWide]} resizeMode="cover" />
+    <View style={[s.communityLinks, wide && s.communityLinksWide]}>
+      {[
+        ['Local news', 'Read updates from the Growa community in Mazatlán.', 'external', '/marketplace/local?view=news'],
+        ['Traveler forum', 'Ask questions and read about other travelers’ experiences.', 'community', '/marketplace/local'],
+        ['Community hub', 'Explore the community and meet its members.', 'account', '/comunidad/mazatlan'],
+      ].map(([title, detail, icon, route]) => <Pressable key={route} accessibilityRole="button" onPress={() => open(PORTAL + route)}
+        style={({ pressed }) => [s.communityLink, wide && s.communityLinkWide, pressed && s.pressed]}>
+        <IconTile name={icon} />
+        <View style={s.placeText}><Text style={s.rowTitle}>{title}</Text><Text style={s.small}>{detail}</Text></View>
+        <Icon name="chevron" color={colors.accent} size={17} />
+      </Pressable>)}
     </View>
   </>;
 }
@@ -216,7 +283,7 @@ function PlaceDetails({ place, close, saved, ready, save, open }) {
   const info = categories[place.category];
   return <Modal transparent visible animationType="fade" onRequestClose={close}>
     <View style={s.modalBackdrop}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close listing" style={StyleSheet.absoluteFill} onPress={close} />
+      <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={close} />
       <View style={s.sheet} accessibilityViewIsModal>
         <View style={s.sectionHeader}>
           <IconTile name={info.icon} />
@@ -227,18 +294,35 @@ function PlaceDetails({ place, close, saved, ready, save, open }) {
         <Text accessibilityRole="header" style={s.detailTitle}>{displayName(place.name)}</Text>
         <Text style={s.muted}>{info.detail} · {place.district}</Text>
         <View style={s.addressRow}><Icon name="pin" color={colors.accent} size={19} /><Text style={s.address}>{place.address}</Text></View>
-        <Button disabled={!ready} variant={saved ? 'secondary' : 'primary'} icon={saved ? 'saved' : 'bookmark'}
+        <Button disabled={!ready} variant="secondary" icon={saved ? 'saved' : 'bookmark'}
           onPress={save}>{saved ? 'Remove from My Trip' : 'Save to My Trip'}</Button>
-        <Button variant="secondary" icon="pin" onPress={() => open(`https://www.google.com/maps/search/?api=1&query=${place.latitude}%2C${place.longitude}`)}>Open map</Button>
+        <Button icon="pin" onPress={() => open(`https://www.google.com/maps/search/?api=1&query=${place.latitude}%2C${place.longitude}`)}>Open map</Button>
         <Button variant="secondary" icon="external" onPress={() => open(PORTAL + '/marketplace/local?business=' + encodeURIComponent(place.id))}>Full listing on Growa</Button>
       </View>
     </View>
   </Modal>;
 }
 
+function Navigation({ tab, go, wide }) {
+  return <View accessibilityRole="tablist" style={wide ? s.desktopNav : s.tabInner}>
+    {tabs.map(([key, label, icon]) => {
+      const active = tab === key;
+      return <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: active }}
+        onPress={() => go(key)} style={({ pressed }) => [wide ? s.desktopTab : s.tab,
+          wide && active && s.desktopTabActive, pressed && s.pressed]}>
+        {!wide ? <View style={[s.tabIcon, active && s.tabActive]}>
+          <Icon name={icon} size={21} color={active ? colors.accent : colors.muted} />
+        </View> : null}
+        <Text style={[wide ? s.desktopTabLabel : s.tabLabel, active && s.activeText]}>{label}</Text>
+      </Pressable>;
+    })}
+  </View>;
+}
+
 function AppScreen() {
   const { width } = useWindowDimensions();
   const wide = width >= 720;
+  const desktop = width >= 860;
   const scroll = useRef(null);
   const writes = useRef(Promise.resolve());
   const [tab, setTab] = useState('home');
@@ -248,7 +332,9 @@ function AppScreen() {
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
+  const [district, setDistrict] = useState('');
   const [place, setPlace] = useState(null);
+  const closePlace = useCallback(() => setPlace(null), []);
 
   useEffect(() => {
     let active = true;
@@ -273,9 +359,10 @@ function AppScreen() {
     setTab(next);
   }
 
-  function openDirectory(nextCategory) {
-    setQuery('');
+  function openDirectory(nextCategory, terms = '') {
+    setQuery(terms);
     setCategory(nextCategory);
+    setDistrict('');
     go('directory');
   }
 
@@ -291,21 +378,22 @@ function AppScreen() {
   const togglePlace = id => changeTrip('saved', id);
   const screens = {
     home: <Home openDirectory={openDirectory} go={go} savedCount={trip.saved.length} wide={wide} />,
-    directory: <Directory query={query} setQuery={setQuery} category={category} setCategory={setCategory}
+    directory: <Directory query={query} setQuery={setQuery} category={category} setCategory={setCategory} district={district} setDistrict={setDistrict}
       saved={trip.saved} setPlace={setPlace} togglePlace={togglePlace} ready={ready} wide={wide} />,
     trip: <Trip trip={trip} openDirectory={openDirectory} setPlace={setPlace}
       togglePlace={togglePlace} toggleTask={id => changeTrip('completed', id)} ready={ready} />,
-    community: <Community open={open} />,
+    community: <Community open={open} wide={wide} />,
   };
 
   return <SafeAreaView style={s.safe} edges={['top', 'bottom', 'left', 'right']}>
     <StatusBar barStyle="dark-content" backgroundColor={colors.white} />
     <View style={s.header}>
-      <View style={s.headerInner}>
+      <View style={[s.headerInner, desktop && s.headerInnerWide]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Growa Medical Travel Home" onPress={() => go('home')} style={s.brand}>
           <Text style={s.logo}>growa<Text style={s.logoDot}>.</Text></Text>
           <Text style={s.brandName}>Medical Travel</Text>
         </Pressable>
+        {desktop ? <Navigation tab={tab} go={go} wide /> : null}
         <Pressable accessibilityRole="button" accessibilityLabel="My account" onPress={() => open(PORTAL + '/account')}
           style={({ pressed }) => [s.account, pressed && s.pressed]}>
           <Icon name="account" size={19} color={colors.accent} />
@@ -317,21 +405,12 @@ function AppScreen() {
       <View style={[s.content, wide && s.contentWide]}>
         {notice ? <Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text> : null}
         {screens[tab]}
-        {(tab === 'home' || tab === 'community') ? <Text style={s.credit}>
-          {tab === 'home' ? 'Olas Altas photo: David Adame' : 'Plazuela Machado photo: Gzzz'} · CC BY-SA 4.0
-        </Text> : null}
+        {tab === 'home' ? <Text style={s.credit}>Olas Altas photo by David Adame and Plazuela Machado photo by Gzzz · CC BY-SA 4.0</Text> : null}
+        {tab === 'community' ? <Text style={s.credit}>Plazuela Machado photo by Gzzz · CC BY-SA 4.0</Text> : null}
       </View>
     </ScrollView>
-    <View style={s.tabBar}>
-      <View style={s.tabInner}>
-        {tabs.map(([key, label, icon]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: tab === key }}
-          onPress={() => go(key)} style={({ pressed }) => [s.tab, pressed && s.pressed]}>
-          <View style={[s.tabIcon, tab === key && s.tabActive]}><Icon name={icon} size={21} color={tab === key ? colors.accent : colors.muted} /></View>
-          <Text style={[s.tabLabel, tab === key && s.activeText]}>{label}</Text>
-        </Pressable>)}
-      </View>
-    </View>
-    <PlaceDetails place={place} close={() => setPlace(null)} saved={!!place && trip.saved.includes(place.id)}
+    {!desktop ? <View style={s.tabBar}><Navigation tab={tab} go={go} /></View> : null}
+    <PlaceDetails place={place} close={closePlace} saved={!!place && trip.saved.includes(place.id)}
       ready={ready} save={() => togglePlace(place.id)} open={open} />
   </SafeAreaView>;
 }

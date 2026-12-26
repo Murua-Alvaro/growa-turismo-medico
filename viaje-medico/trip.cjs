@@ -29,9 +29,10 @@ const places = directory.places.map(([id, name, area, category, address, longitu
 const byId = new Map(places.map(place => [place.id, place]));
 const careCategories = new Set(['medical', 'dental', 'diagnostics', 'rehab']);
 
-function searchPlaces(query, category) {
+function searchPlaces(query, category, district = '') {
   const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-  return places.filter(place => (category === 'all' || place.category === category ||
+  return places.filter(place => (!district || place.district === district) &&
+    (category === 'all' || place.category === category ||
     (category === 'care' && careCategories.has(place.category))) &&
     terms.every(term => place.search.includes(term)));
 }

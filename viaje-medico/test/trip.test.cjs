@@ -11,6 +11,8 @@ test('filters the complete directory by English and Spanish search terms', () =>
   assert.deepEqual(searchPlaces('golden zone pharmacy', 'pharmacies'), results);
   assert.ok(searchPlaces('', 'care').some(place => place.category === 'dental'));
   assert.ok(searchPlaces('', 'care').every(place => place.category !== 'lodging' && place.category !== 'pharmacies'));
+  assert.deepEqual(searchPlaces('pharmacy', 'pharmacies', 'Zona Dorada'), results);
+  assert.deepEqual(searchPlaces('golden zone pharmacy', 'pharmacies', 'Cerritos'), []);
   assert.deepEqual(searchPlaces('zzxyzzxy', 'all'), []);
 });
 

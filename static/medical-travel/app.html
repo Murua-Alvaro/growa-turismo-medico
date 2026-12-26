@@ -2,9 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Growa Medical Travel</title><style>
 * { box-sizing: border-box }
-body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #211a24; background: #f7f5f7 }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #251d2b; background: #fffcfe }
 input, button { font: inherit }
 input { border: 0; background: transparent; padding: 0 }
 a, button { -webkit-tap-highlight-color: transparent }
-:focus-visible { outline: 2px solid #8e2d54; outline-offset: 2px }
-</style></head><body><div id="root"></div><script defer src="/static/medical-travel/app.js"></script></body></html>
+:focus-visible { outline: 2px solid #8b315d; outline-offset: 2px }
+button { transition: opacity .15s ease, filter .15s ease }
+@media (hover: hover) { button:enabled:hover { filter: brightness(.97) } }
+@media (prefers-reduced-motion: reduce) { button { transition: none } }
+</style></head><body><div id="root"></div><script defer src="/static/medical-travel/app.js?v=a1474d790855"></script></body></html>
